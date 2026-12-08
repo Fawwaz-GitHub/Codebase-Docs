@@ -12,5 +12,7 @@ Use these exact terms in page copy, component names and code. They match the kit
 | set up / audit / phase upgrade | `setup` / `audit` / `phaseUpgrade` | The skill's three jobs | "generate", "scan", "migrate" |
 | project type | `projectType` | Client work, SaaS, open source, internal tool, library | "category", "use case" |
 | phase | `phase` | Start · first version · before real users · grow/maintain | "stage", "level" |
+| template gallery | `TemplateGallery` | The section that shows the kit's templates, loaded from `kit/` at build time | "samples", "library" |
+| file picker | `FilePicker` | The section where a visitor picks project type + phase and sees which files they need (from `selection.md`) | "wizard", "generator", "quiz" |
 | AI coding agent | — | Claude Code, Cursor, Copilot, etc. working on a repo | "AI" on its own |
 | source of truth | — | `AGENTS.md`; tool files like `CLAUDE.md` only point to it | — |

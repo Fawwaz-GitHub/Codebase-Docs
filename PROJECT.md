@@ -25,7 +25,7 @@ The kit's GitHub README does the job for people who already landed on the repo, 
 4. The site is **fast and accessible**: TODO: confirm targets. Proposed: Lighthouse ≥ 95 in every category, WCAG 2.1 AA.
 
 ## Non-goals: do NOT build
-- **A copy of the guide, templates or skill.** The kit repo is the source of truth; the site links to it. (Might come back as build-time rendering from the kit repo; that needs a spec and ADR first.)
+- **Hand-edited copies of kit content.** The kit repo is the source of truth. The template gallery and file picker are rendered at build time from the kit (pinned submodule, [ADR-0001](docs/decisions/0001-content-source.md)), never copied or edited here. The full guide isn't rendered on the site in v1; link to it.
 - Accounts, login, newsletter sign-up, comments, or any backend / database.
 - A paid tier, pricing page or "pro" content (the kit has no paid tier).
 - A blog in v1. TODO: confirm.
@@ -34,7 +34,7 @@ The kit's GitHub README does the job for people who already landed on the repo, 
 
 ## Constraints
 - Solo maintainer: keep it small enough for one person to keep correct, with no build step or service that needs babysitting.
-- Static output only, so it can be hosted for free. Stack and hosting: see [ADR-0001](docs/decisions/0001-stack-and-hosting.md) (Proposed).
+- Static output only, so it can be hosted for free. Stack and hosting: [ADR-0002](docs/decisions/0002-stack-and-hosting.md) (Next.js static export).
 - Examples or screenshots use the kit's fictional examples only (fitzone-booking, sunrise-dental, taskboard-audit). No real client data.
 - TODO: launch date, if there is one.
 - TODO: domain name.
@@ -47,4 +47,4 @@ Accuracy (matches the kit) > Clarity > Speed/accessibility > Visual polish > Mor
 - No reported mismatch between the site and the kit repo.
 
 ## Status
-Phase 0: docs set up and brand palette and fonts set (see `DESIGN.md`), no code yet. Waiting on stack approval (ADR-0001).
+Phase 0: docs, design and stack set; scaffolding next. Waiting on approval of the content pipeline (ADR-0001) and the setup plan.

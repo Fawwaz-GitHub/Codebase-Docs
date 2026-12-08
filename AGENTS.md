@@ -3,61 +3,66 @@
 Rules for AI coding agents (and humans) working on this repo. This file is the source of truth; `CLAUDE.md` points here.
 
 ## Start here
-1. Read `PROJECT.md` for goals, **non-goals** and priorities. Don't build anything listed as a non-goal: no backend, accounts, sign-up forms, pricing page, copied guide/templates, or invented social proof.
-2. Use the terms in `docs/GLOSSARY.md` in copy and code (e.g. "the kit", "skill", "plugin", "set up / audit / phase upgrade").
+1. Read `PROJECT.md` for goals, **non-goals** and priorities. Don't build anything listed as a non-goal: no backend, accounts, sign-up forms, pricing page, hand-edited copies of kit content, or invented social proof.
+2. Use the terms in `docs/GLOSSARY.md` in copy and code (e.g. "the kit", "skill", "plugin", "template gallery", "file picker").
 3. For anything bigger than a bug fix or copy tweak, work from `docs/specs/NNN-name/`. If there's no spec, write `spec.md` from `docs/specs/_template.md` and ask for approval before coding.
-4. Check `docs/decisions/` before changing the stack or hosting. Propose a new ADR rather than "improving" an accepted one.
+4. Check `docs/decisions/` before changing the stack (ADR-0002) or the content pipeline (ADR-0001). Propose a new ADR rather than "improving" an accepted one.
 
 ## The one rule that matters most
-**The site describes a product that lives in another repo.** Every command, file name, version number, feature and example name on the site must match [codebase-docs-kit](https://github.com/Fawwaz-GitHub/codebase-docs-kit) exactly. Copy them from the kit repo's `README.md`, `PROJECT.md`, `CHANGELOG.md` and `.claude-plugin/plugin.json`. Never paraphrase a command or write it from memory. If you can't check a fact, leave a visible `TODO: verify` and say so in the PR.
+**The site describes a product that lives in another repo, and it's checked out at `kit/` (git submodule).**
+- Templates and picker data are **read from `kit/` at build time** by `src/content/`. Never copy, retype or "fix" kit text in this repo. If the kit is wrong, the fix goes to the kit repo.
+- Never edit files inside `kit/`. Never bump the submodule unless the task says so.
+- Prose facts (install commands, file names, version) must match the kit exactly. Read them from `kit/` where possible. Otherwise copy them verbatim from `kit/README.md` and leave a `TODO: verify` if you can't check them.
 
-## Project map (planned; update when scaffolded)
-- `src/pages/`: routes (`index.astro` = landing page)
-- `src/layouts/`: page shell (head/meta, header, footer)
-- `src/components/`: shared UI (see `DESIGN.md`); interactive bits are small islands
-- `src/content/`: page copy and facts pulled from the kit (install commands, file list, examples) in one place, so a kit change is a one-file edit
-- `src/styles/global.css`: Tailwind v4 `@theme` tokens (the only place colour values live)
-- `public/`: static assets (favicon, OG image)
+## Project map (planned; update after scaffolding)
+- `kit/`: codebase-docs-kit submodule (read-only)
+- `src/app/`: `layout.tsx` (fonts, metadata, theme), `page.tsx` (composes sections), `globals.css` (Tailwind `@theme` tokens, the only place colours live)
+- `src/components/sections/`: one file per page section
+- `src/components/ui/`: Button, CodeBlock, Tabs, Badge, Card (see `DESIGN.md`)
+- `src/content/`: typed loader + zod schemas for kit content; `generated/kit.json` is build output (git-ignored, never edit)
+- `scripts/`: build-time scripts (`build-content.ts`)
 - `docs/`: architecture, glossary, decisions, specs
 
-## Commands (TODO: verify against `package.json` once scaffolded)
-- Install: `pnpm install` · Dev: `pnpm dev` (http://localhost:4321)
-- Typecheck: `pnpm check` · Lint/format: `pnpm lint` (TODO: choose tool)
-- Build: `pnpm build` · Preview build: `pnpm preview`
-- Tests: none yet. TODO: add a link check and Playwright smoke test before launch.
+## Commands (TODO: verify against `package.json` after scaffolding)
+- First clone: `git submodule update --init` · Install: `pnpm install`
+- Dev: `pnpm dev` (http://localhost:3000; runs `pnpm content` first)
+- Kit content only: `pnpm content` (fails on drift)
+- Typecheck: `pnpm typecheck` · Lint: `pnpm lint`
+- Test all: `pnpm test` · One file: `pnpm test <path>` (Vitest; parser tests live next to the loader)
+- Build: `pnpm build` (static export to `out/`) · Preview the build: `pnpm preview`
 
 ## Conventions
-- TypeScript strict. Astro components by default; ship client JS only where needed (`client:visible`), and never a whole UI framework for one widget.
-- Styling: Tailwind with the semantic tokens from `DESIGN.md`. No raw hex, no arbitrary values (`bg-[#123456]`, `p-[13px]`).
-- Facts about the kit (commands, version, file list, example names) live once in `src/content/`, never hard-coded in several components.
-- External links to the kit point at the repo on GitHub (`https://github.com/Fawwaz-GitHub/codebase-docs-kit/...`), using `blob/main` paths that exist.
-- Every page has a unique `<title>`, meta description and Open Graph image.
-- Semantic HTML first: one `<h1>` per page, landmarks, real `<button>`/`<a>`.
+- TypeScript strict. No `any` without a comment saying why.
+- Server Components by default. `"use client"` only on leaf components that need it (copy button, Tabs, file picker).
+- Static export only: no route handlers with dynamic data, middleware, ISR, cookies or `headers()`.
+- Sections get their data as props from `page.tsx`, which reads `src/content/`. Sections never read the filesystem.
+- Styling: Tailwind with the semantic tokens from `DESIGN.md`. No raw hex, no arbitrary values.
+- File names in UI are always rendered with the mono file-name style from `DESIGN.md`.
+- Semantic HTML first: one `<h1>`, landmarks, real `<button>`/`<a>`.
 
 ## Guardrails: never
-- Invent testimonials, quotes, user/star/download counts, company logos or "as used by" claims.
-- Copy the guide, templates or skill text into this repo (link to them instead). Short quotes of one or two lines are fine.
-- Add a backend, database, form handler, auth, cookies or third-party tracking script.
-- Use real client or personal data in screenshots, examples or copy. Use only the kit's fictional examples.
-- Commit `.env*` files or secrets.
-- Add a dependency without justifying it in the PR.
-- Add a font, image or script from a third-party CDN at runtime; self-host assets.
+- Edit anything in `kit/` or `src/content/generated/`.
+- Hard-code template text or picker rows in components; a loader change belongs in `src/content/`.
+- Swallow a parse error, or fall back to stale or empty content. The build must fail.
+- Invent testimonials, user/star/download counts or "used by" logos.
+- Add a backend, form handler, auth, cookies or third-party tracking/CDN script.
+- Use real client or personal data in copy or screenshots; use the kit's fictional examples only.
+- Commit `.env*` files or secrets. Add a dependency without justifying it in the PR.
 
 ## Stop and ask a human when
-- A spec is ambiguous or conflicts with `PROJECT.md`, or a TODO in `PROJECT.md` / `DESIGN.md` blocks the work (colours, domain, analytics).
-- The kit repo and the site disagree and it's unclear which is right.
-- A change would add a page, a dependency over ~50 kB, or anything near a non-goal.
+- A spec is ambiguous or conflicts with `PROJECT.md`, or a `TODO:` in `PROJECT.md` / `DESIGN.md` blocks the work.
+- The kit's format changed and the loader needs a new shape (a phase, column or template added or removed).
+- A change adds a page, a client-side dependency over ~30 kB gzipped, or anything near a non-goal.
 
 ## Definition of done
-1. `pnpm check && pnpm lint && pnpm build` pass.
-2. Every kit fact touched was checked against the kit repo; install commands copied verbatim.
-3. Page checked at 360px and desktop widths, with keyboard only, and in dark mode if `DESIGN.md` supports it.
-4. No broken links (TODO: add a link-check script).
-5. Vercel preview deploy builds. User-facing change → `CHANGELOG.md` "Unreleased" (once it exists).
+1. `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
+2. No kit text was hand-copied; facts not loaded from `kit/` were checked against it.
+3. Checked at 360px and desktop, keyboard only, and in both dark and light themes.
+4. Vercel preview deploy builds. User-facing change → `CHANGELOG.md` "Unreleased" (once it exists).
 
 ## Commits & PRs
-- Small PRs, one spec task or fix each. Conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `content:`).
-- PR description: what & why, linked spec, how tested, screenshots for any visual change.
+- Small PRs, one spec task or fix each. Conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `content:`). A submodule bump is its own PR: `chore(kit): bump to vX.Y.Z`.
+- PR description: what & why, linked spec, how tested, screenshots for visual changes.
 
 ## More context
 UI: `DESIGN.md` · Architecture: `docs/ARCHITECTURE.md` · Terms: `docs/GLOSSARY.md` · Decisions: `docs/decisions/`

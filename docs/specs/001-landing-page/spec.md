@@ -16,9 +16,11 @@ There's no single page to share that explains the kit and gets someone to instal
 - [ ] **Problem:** agents start every session knowing nothing and guess confidently (wording from the kit's PROJECT.md, not invented).
 - [ ] **What's in the kit:** guide, skill, templates, examples, each linking to its folder on GitHub.
 - [ ] **What it writes:** the core files (`PROJECT.md`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, …) with one line each, plus "AGENTS.md is the source of truth; CLAUDE.md points to it".
+- [ ] **File picker:** choose a project type and phase and see the files that apply, with their "when" notes. Data comes from `selection.md` via the loader. TODO: maintainer to confirm the behaviour (cumulative across phases?).
+- [ ] **Template gallery:** every template in `kit/.../templates/`, rendered from the kit, with a copy button and a link to the file on GitHub.
 - [ ] **Three jobs:** set up, audit, phase upgrade, each linking to its fictional example.
 - [ ] **Install:** Option A (plugin) and Option B (copy the skill folder), copied verbatim from the kit README, each in a CodeBlock with a copy button; "Not using Claude?" line linking to the templates.
-- [ ] **Footer:** GitHub, MIT license, current version (from the kit's CHANGELOG), "issues only, no PRs for now" note linking to CONTRIBUTING.
+- [ ] **Footer:** GitHub, MIT license, current version (from `kit/.claude-plugin/plugin.json`), "issues only, no PRs for now" note linking to CONTRIBUTING.
 - [ ] All kit facts come from `src/content/`; none are hard-coded in components.
 - [ ] Works without JS (except copy), passes AA contrast in all themes, keyboard-navigable, no layout shift.
 - [ ] Unique title, meta description and Open Graph image.
@@ -28,7 +30,7 @@ There's no single page to share that explains the kit and gets someone to instal
 - Very narrow screens (320px) → code blocks scroll horizontally, never wrap commands mid-token.
 
 ## Out of scope
-- Extra pages (per-example pages, rendered guide), blog, newsletter, analytics. Each needs its own spec.
+- Extra pages (per-example pages, the full rendered guide), blog, newsletter, analytics. Each needs its own spec.
 
 ## Open questions
 - None on design: colours and fonts are settled in DESIGN.md.
