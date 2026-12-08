@@ -16,9 +16,10 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 
 ## Project map (planned; update after scaffolding)
 - `kit/`: codebase-docs-kit submodule (read-only)
-- `src/app/`: `layout.tsx` (fonts, metadata, theme), `page.tsx` (composes sections), `globals.css` (Tailwind `@theme` tokens, the only place colours live)
+- `src/app/`: `layout.tsx` (Google Fonts links, the brand `:root` block, taste assets, metadata), `page.tsx` (composes sections), `globals.css` (Tailwind mapped onto the taste `--p-*` tokens)
 - `src/components/sections/`: one file per page section
-- `src/components/ui/`: Button, CodeBlock, Tabs, Badge, Card (see `DESIGN.md`)
+- `src/components/ui/`: Button, CodeBlock, Tabs, Badge, Card: thin wrappers over the taste skill's markup and classes (see `DESIGN.md`)
+- `public/assets/`: the taste skill's assets (`system.css`, motion, ui, layout, icons), copied in as plain files. Don't edit them to pass a check
 - `src/content/`: typed loader + zod schemas for kit content; `generated/kit.json` is build output (git-ignored, never edit)
 - `scripts/`: build-time scripts (`build-content.ts`)
 - `docs/`: architecture, glossary, decisions, specs
@@ -34,9 +35,9 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 ## Conventions
 - TypeScript strict. No `any` without a comment saying why.
 - Server Components by default. `"use client"` only on leaf components that need it (copy button, Tabs, file picker).
-- Static export only: no route handlers with dynamic data, middleware, ISR, cookies or `headers()`.
+- Static export only (the taste skill says the same for Next.js: `output: 'export'`, checked on `out/`): no route handlers with dynamic data, middleware, ISR, cookies or `headers()`.
 - Sections get their data as props from `page.tsx`, which reads `src/content/`. Sections never read the filesystem.
-- Styling: Tailwind with the semantic tokens from `DESIGN.md`. No raw hex, no arbitrary values.
+- **Design: follow the taste skill (`design-taste-frontend`) and the deal recorded in `DESIGN.md`. Don't override it.** Use its classes and `--p-*` tokens. Tailwind only maps to those tokens; no raw hex, no arbitrary values.
 - File names in UI are always rendered with the mono file-name style from `DESIGN.md`.
 - Semantic HTML first: one `<h1>`, landmarks, real `<button>`/`<a>`.
 
@@ -45,7 +46,7 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 - Hard-code template text or picker rows in components; a loader change belongs in `src/content/`.
 - Swallow a parse error, or fall back to stale or empty content. The build must fail.
 - Invent testimonials, user/star/download counts or "used by" logos.
-- Add a backend, form handler, auth, cookies or third-party tracking/CDN script.
+- Add a backend, form handler, auth, cookies or a third-party tracking script. (The Google Fonts `<link>` printed by the taste skill is the one allowed third-party request.)
 - Use real client or personal data in copy or screenshots; use the kit's fictional examples only.
 - Commit `.env*` files or secrets. Add a dependency without justifying it in the PR.
 
@@ -57,7 +58,7 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 ## Definition of done
 1. `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 2. No kit text was hand-copied; facts not loaded from `kit/` were checked against it.
-3. Checked at 360px and desktop, keyboard only, and in both dark and light themes.
+3. The taste skill's gate passes on the built page: `node ~/.claude/skills/design-taste-frontend/scripts/gate.mjs out/index.html --root out` → `GATE: PASS` (or `OPEN` with reasoned waivers). TODO: verify path after scaffolding.
 4. Vercel preview deploy builds. User-facing change → `CHANGELOG.md` "Unreleased" (once it exists).
 
 ## Commits & PRs

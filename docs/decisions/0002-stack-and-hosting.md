@@ -13,7 +13,7 @@ The site is one mostly static page: a landing page, a template gallery and an in
 3. **Plain HTML + CSS**: nothing to upgrade / no components, and the build-time content loader would be hand-rolled.
 
 ## Decision
-Next.js (latest stable, App Router), TypeScript strict, Tailwind CSS v4, pnpm, `output: 'export'` (fully static `out/`). Fonts are loaded via `next/font` (self-hosted at build time). Hosting: Vercel (preview per PR). GitHub Pages or Netlify work too, because the output is plain files.
+Next.js (latest stable, App Router), TypeScript strict, Tailwind CSS v4, pnpm, `output: 'export'` (fully static `out/`). Design system and font loading follow the taste skill (see DESIGN.md). Hosting: Vercel (preview per PR). GitHub Pages or Netlify work too, because the output is plain files.
 
 ## Consequences
 - ✅ One static `out/` folder; hosting is swappable.

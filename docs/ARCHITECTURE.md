@@ -19,18 +19,19 @@ flowchart LR
 - **Content loader (`src/content/`)**: parses `kit/skills/codebase-docs/templates/*.md` (template gallery) and `kit/skills/codebase-docs/references/selection.md` (file picker) with a Markdown AST parser, validates the result with zod, and exports typed data. `scripts/build-content.ts` writes it to `src/content/generated/kit.json` and exits non-zero on any mismatch.
 - **Page (`src/app/page.tsx`)**: a Server Component. It imports the generated data and composes the sections in order, passing each one its data as props.
 - **Sections (`src/components/sections/`)**: one file per section. Server Components, except where a section embeds an interactive leaf.
-- **UI (`src/components/ui/`)**: Button, CodeBlock, Tabs, Badge, Card. CodeBlock's copy button and Tabs are client components.
-- **Tokens (`src/app/globals.css`)**: Tailwind v4 `@theme`; the only place visual values live.
+- **UI (`src/components/ui/`)**: Button, CodeBlock, Tabs, Badge, Card. They are thin wrappers over the taste skill's markup and classes. CodeBlock's copy button and Tabs are client components.
+- **Design system (`public/assets/`)**: the taste skill's `system.css`, motion layer, UI fragments, icons and the dealt effect/moments, loaded as plain files. The brand `:root` block (from `start.mjs brand`) sits in `layout.tsx`. Tailwind's theme maps onto those tokens.
 
 ## Boundaries
 - Only `src/content/` and `scripts/` touch the filesystem. Sections and UI get data via props.
 - Nothing in this repo edits or duplicates kit content; `kit/` and `src/content/generated/` are never hand-edited.
-- No runtime network calls. Fonts are self-hosted by `next/font`.
+- No runtime network calls except Google Fonts (taste skill's loading rule).
 
 ## Key flow: build
 1. `git submodule update --init` checks out `kit/` at the pinned tag.
 2. `pnpm build` runs `pnpm content` (prebuild): it parses, validates and writes `kit.json`, or **fails the build**.
-3. `next build` renders `/` to static HTML in `out/`; client components hydrate (copy, tabs, picker).
+3. `next build` renders `/` to static HTML in `out/`; client components hydrate (copy, tabs, picker); the taste motion layer runs from `public/assets`.
+4. The taste gate checks `out/index.html` (`--root out`).
 
 ## Key flow: visitor → install
 1. Visitor lands on `/`. The hero explains the problem and the kit in one screen.
