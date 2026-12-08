@@ -39,7 +39,8 @@
 
 /* C6: native smooth scroll for in-page links, never a library; instant under reduced motion */
 @media (prefers-reduced-motion: no-preference) {
-  html:root { scroll-behavior: smooth; }
+  /* not while moving by keyboard (HeaderBehaviour sets data-keyboard): focus lands at once, in view */
+  html:root:not([data-keyboard]) { scroll-behavior: smooth; }
 }
 
 /* C2: the hairline shows only once the page has scrolled (and while the sheet is open) */
@@ -124,7 +125,7 @@ html:not([data-theme="light"]) .tree-win { box-shadow: 0 0 0 1px var(--line-stro
 .tree__row--old, .tree__row--folder { color: var(--muted); }
 .tree__row--in .tree__name { padding-left: 2ch; }
 .tree__name { position: relative; display: inline-flex; align-items: baseline; white-space: nowrap; }
-.tree__add { width: 2ch; flex: none; color: var(--accent); font-weight: 600; }
+.tree__add { width: 2ch; flex: none; color: color-mix(in oklab, var(--accent) 72%, var(--ink)); font-weight: 600; }
 .tree__row--folder .tree__name::before, .tree__row--old .tree__name::before { content: ""; display: inline-block; width: 2ch; }
 .tree__comment { color: var(--muted); min-width: 0; }
 .tree__row--new { background: color-mix(in oklab, var(--accent) 7%, transparent); }
@@ -171,3 +172,36 @@ html:not([data-theme="light"]) .tree-win { box-shadow: 0 0 0 1px var(--line-stro
 @keyframes tree-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes tree-fade { from { opacity: 0; } }
 @keyframes tree-caret { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------------------------------------------------------------- problem (spec 004)
+ * The taste section, card and badge (system.css) on the dealt bg-band ground. Three across from
+ * 1024, two from 640, one on a phone. Each card links to its template: the taste lift on hover;
+ * here only the badge's border and the arrow answer (transform/colour, --dur/--ease), none under
+ * reduced motion. Nothing moves by itself or with the scroll.
+ */
+/* backgrounds.css gives a band min(88svh, 860px), which beats system.css's one-screen minimum from 640
+   to 1279 (a tall tablet then shows a short band): keep the section at least its screens there */
+@media (min-width: 640px) and (max-width: 1279px) {
+  main > section.section.bg-band:not(.hero, .section--hero) { min-height: calc(var(--h, 1) * 100svh); }
+}
+.problem__grid { list-style: none; margin: 0; padding: 0; }
+.problem__item { display: flex; }
+@media (min-width: 640px) and (max-width: 1023px) { .problem__grid > .problem__item { grid-column: auto / span 6; } }
+@media (max-width: 639px) { .problem__grid > .problem__item { grid-column: 1 / -1; } }
+a.problem__card { flex: 1; color: var(--ink); text-decoration: none; }
+.problem__icon { color: var(--muted); margin-bottom: var(--s-3); }
+.problem__fix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: auto 0 0; padding-top: var(--s-3); color: var(--muted); }
+.problem__arrow { display: inline-block; color: var(--accent); transition: transform var(--dur) var(--ease); }
+.problem__suffix { color: var(--ink); }
+
+/* the file-name badge (DESIGN.md): the taste .badge shape, mono, a line border and a faint ink fill */
+.badge.badge--file {
+  height: 26px; padding: 0 var(--s-2); border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink);
+  border: 1px solid var(--line); font: 400 var(--t-small)/1 var(--font-mono);
+  transition: border-color var(--dur) var(--ease);
+}
+a.problem__card:is(:hover, :focus-visible) .badge--file { border-color: var(--line-strong); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) a.problem__card:is(:hover, :focus-visible) .problem__arrow { transform: translateX(2px); }
+}

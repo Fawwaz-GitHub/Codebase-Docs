@@ -21,7 +21,7 @@ If this file and the code disagree, the code wins. Then fix this file.
 | Product UI in the window | one `app-frame` with live HTML: Claude Code running the skill and writing `AGENTS.md` / `PROJECT.md`. The small card shows the finished file list |
 | Lit ground | `sky` (`<html data-ground="sky">`) |
 | Effect (the one) | `silk-folds`, in the hero's art frame (`[data-visual]`) |
-| Moments | 1. `iris-opens` (section transition) · 2. `word-highlight` (one large statement, e.g. the problem) |
+| Moments | 1. `iris-opens` (section transition) · 2. `word-highlight` (one large statement of 12–40 words in a one-screen section of its own; not in #why, spec 004 P3: placed in a later section's spec) |
 | Section grounds | hero `bg-mist` · problem `bg-band` · the rest plain |
 | Nav · footer · close | `nav-mega` · `footer-columns` · `close-type` |
 | Rhythm · buttons · mark | `surface-pairs` · `arrow` · `initial` |
@@ -52,13 +52,17 @@ The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24
 
 **Hero** (spec 003): the dealt collage. The window shows the kit's fictional `fitzone-booking` repo with the six files arriving once, one by one (CSS only). The small card shows the skill's three steps (the taste step loop) from 1280 up; below that the window shows alone. The text takes six columns from 1024 to 1439 so the h1 stays at 3 lines.
 
-**Header** (spec 002): the taste `nav-mega` bar at **64px** (`--nav: 64px` from 640px up; 56px on a phone, as taste sets it). The bottom hairline shows only after scrolling. The section on screen is marked with the taste "current" line (`aria-current="location"`). Native smooth scroll on link clicks, off under reduced motion. Below 1024px: logo + Install + menu sheet. Templates opens the one small menu (template file names).
+**Problem** (spec 004, `#why`): `bg-band`, the heading and one line, then six linked failure → file cards (three across from 1024, two from 640, one on a phone), each with a lucide icon. Still: hover and focus only.
+
+**Header** (spec 002): the taste `nav-mega` bar at **64px** (`--nav: 64px` from 640px up; 56px on a phone, as taste sets it). The bottom hairline shows only after scrolling. The section on screen is marked with the taste "current" line (`aria-current="location"`). Native smooth scroll on link clicks, off under reduced motion and while moving by keyboard (`data-keyboard`, spec 004). Below 1024px: logo + Install + menu sheet. Templates opens the one small menu (template file names).
 
 ## Components
 Sections are Next.js components in `src/components/sections/` (one file each). Shared UI is in `src/components/ui/` (Button, CodeBlock with copy, Tabs, Badge, Card, ThemeToggle). Both **take the taste starter's markup and classes** (`assets/starter.html`, `assets/ui/*`, `system.css`). They are thin React wrappers, not a second design system.
 - Buttons: the dealt `arrow` style, one button pair across the page; labels are a verb + object ("Install the skill").
 - Cards: one card family (`cards.md`). Feature cards show UI fragments, real icons (`icons.mjs`), or pulsing diagram cards (0–2).
 - Tabs: the system's tabs (keyboard, never timed).
+- **File-name badge** (spec 004): `<Badge tone="file">` → the taste `.badge` shape in JetBrains Mono, `--r-sm` corners, a 1px `--line` border and a 6% ink fill. It's for every file or folder name shown as a tag. Inline file names in running text stay plain mono (`code.file`).
+- **Icons:** interface glyphs come from the taste `ui` set (lucide), drawn inline in `--muted`; see `public/icons/icons-credits.json`.
 
 ## Motion
 The taste motion layer (`assets/motion`), never stripped or overridden:

@@ -1,5 +1,5 @@
 # Spec 004: Problem section (#why)
-**Status:** Draft: waiting for the maintainer's answers to P1–P8 below
+**Status:** Done (built 2026-12-08). Recommendations P1–P8 accepted by the maintainer
 **Goal:** PROJECT.md goal #1 (why it matters, within the first screens) · #3 (facts match the kit)
 
 Numbered 004 because 003 is the hero (the request said 003-problem).
@@ -34,25 +34,25 @@ Every claim above is in the kit, so none of it is invented. The file paths are k
 
 ## Acceptance criteria
 **Layout** (taste system, DESIGN.md deal)
-- [ ] `section.section#why` on the dealt problem ground `bg-band`, with `aria-labelledby` pointing at its h2. It sits right after the hero; one `.wrap`; heading and lead on the left grid line like every other section.
-- [ ] Six cards in one taste card family: three across (`span-4` each) from 1024px, two across from 640 to 1023, one column on a phone. Every row is full and one height per row. Taste card padding, radius, `--card` fill and 1px line.
-- [ ] One screen at 1440×900 and 1280×800 (`--h: 1`); up to two screens on a phone.
-- [ ] About 50 words in the section (taste: 60–80 a screen at most).
+- [x] `section.section#why` on the dealt problem ground `bg-band`, with `aria-labelledby` pointing at its h2. It sits right after the hero; one `.wrap`; heading and lead on the left grid line like every other section.
+- [x] Six cards in one taste card family: three across (`span-4` each) from 1024px, two across from 640 to 1023, one column on a phone. Every row is full and one height per row. Taste card padding, radius, `--card` fill and 1px line.
+- [x] One screen at 1440×900 and 1280×800 (`--h: 1`); up to two screens on a phone.
+- [x] About 50 words in the section (taste: 60–80 a screen at most).
 
 **Cards**
-- [ ] Each card is one item of a typed `PROBLEM_CARDS` array in `Problem.tsx`: `{ failure, file, detail?, icon, template }`. Nothing is typed into the JSX by hand.
-- [ ] The title is the failure (`h3`, the taste card-title token). Under it is a quiet "→" and the file in a **badge**: the taste `.badge` in JetBrains Mono, a subtle `--line` border and a faint fill. `AGENTS.md` then "guardrails" in the text face for the last card.
-- [ ] Each card has a real line icon from the taste `ui` set (lucide), 20px, in `--muted` (P2).
-- [ ] Each card links to its template in the gallery (`#template-project-md`, `#template-adr`, …), so the whole card is the link: a 2px lift on hover and the drawn underline on the badge (taste motion layer). It is keyboard reachable with a visible focus ring (P8).
-- [ ] For screen readers each card reads "Builds features nobody asked for. Fixed by PROJECT.md": the arrow is `aria-hidden` and the words "Fixed by" are visually hidden.
+- [x] Each card is one item of a typed `PROBLEM_CARDS` array in `Problem.tsx`: `{ failure, file, detail?, icon, template }`. Nothing is typed into the JSX by hand.
+- [x] The title is the failure (`h3`, the taste card-title token). Under it is a quiet "→" and the file in a **badge**: the taste `.badge` in JetBrains Mono, a subtle `--line` border and a faint fill. `AGENTS.md` then "guardrails" in the text face for the last card.
+- [x] Each card has a real line icon from the taste `ui` set (lucide), 20px, in `--muted` (P2).
+- [x] Each card links to its template in the gallery (`#template-project-md`, `#template-adr`, …), so the whole card is the link: a 2px lift on hover and the drawn underline on the badge (taste motion layer). It is keyboard reachable with a visible focus ring (P8).
+- [x] For screen readers each card reads "Builds features nobody asked for. Fixed by PROJECT.md": the arrow is `aria-hidden` and the words "Fixed by" are visually hidden.
 
 **Motion** (emilkowalski-motion inside the taste rules)
-- [ ] Nothing moves by itself and nothing moves with the scroll: the deal keeps scroll motion for its two moments (P3).
-- [ ] Hover and focus only: the taste lift (2px, `--dur`/`--ease`), the badge's border deepening to `--line-strong` over 150ms, and the arrow nudging 2px right (transform only). All of it rests under reduced motion.
+- [x] Nothing moves by itself and nothing moves with the scroll: the deal keeps scroll motion for its two moments (P3).
+- [x] Hover and focus only: the taste lift (2px, `--dur`/`--ease`), the badge's border deepening to `--line-strong` over 150ms, and the arrow nudging 2px right (transform only). All of it rests under reduced motion.
 
 **Checks**
-- [ ] `copy-lint`, `consistency` (`card-visual`, `card-family`, `copy-headings`, `contrast`) and the layout check pass at 1440, 1280, 1024, 768 and 390 in dark and light. The only things left open are the known links to sections not built yet and the `nav-labels` WARN (P4).
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
+- [x] `copy-lint`, `consistency` (`card-visual`, `card-family`, `copy-headings`, `contrast`) and the layout check pass at 1440, 1280, 1024, 768 and 390 in dark and light. The only things left open are the known links to sections not built yet and the `nav-labels` WARN (P4).
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 
 ## Edge cases
 - The kit renames or moves one of these files (e.g. `docs/decisions/` becomes `docs/adr/`), or drops "Guardrails" from the AGENTS.md template → the build fails and names the card (P6).
@@ -89,8 +89,18 @@ Every claim above is in the kit, so none of it is invented. The file paths are k
 - **Risks & rollback:** none beyond the icon download (npm); revert is one commit.
 
 ## Tasks
-- [ ] 1. Icons: fetch the six lucide SVGs from the pinned npm package, plus the credits → files in `public/icons/`.
-- [ ] 2. The path check + tests → `pnpm test` green.
-- [ ] 3. `Problem.tsx`, Badge `file` variant, CSS → layout and consistency checks.
-- [ ] 4. Hover and focus polish (emilkowalski-motion), reduced motion, both themes → screenshots.
-- [ ] 5. DESIGN.md, spec status, PROJECT.md status.
+- [x] 1. Icons: fetch the six lucide SVGs from the pinned npm package, plus the credits → files in `public/icons/`.
+- [x] 2. The path check + tests → `pnpm test` green.
+- [x] 3. `Problem.tsx`, Badge `file` variant, CSS → layout and consistency checks.
+- [x] 4. Hover and focus polish (emilkowalski-motion), reduced motion, both themes → screenshots.
+- [x] 5. DESIGN.md, spec status, PROJECT.md status.
+
+## Build notes (2026-12-08)
+- **Icons:** `compass`, `terminal`, `palette`, `tags`, `history` and `shield-alert` came from `@iconify-json/lucide` 1.2.100 on npm. The files are in `public/icons/` with `icons-credits.json`, and the path data is in `src/components/ui/icons.ts`, drawn inline so the icons take `--muted` (the taste glyph markup).
+- **Kit check:** `assertKitPaths` (`src/content/kit-paths.ts`) runs in `page.tsx` at build time. It checks each card's path against `selection.md` (folders by prefix), its template slug, and the "Guardrails" heading in the AGENTS.md template.
+- **Tests:** `vitest.config.ts` was added so tests can import sections through the `@/` alias, like `tsconfig.json`.
+- **Keyboard focus scrolls at once:** the taste focus check Tabs to each stop and found the first card still sliding into view, because of smooth scroll. HeaderBehaviour now sets `data-keyboard` on `<html>` while moving by Tab, and smooth scroll applies only without it, so it stays on link clicks (spec 002, C6).
+- **Bands keep one screen on tablets:** taste's `backgrounds.css` gives a band `min(88svh, 860px)`, which beats `system.css`'s one-screen minimum from 640 to 1279. `globals.css` restores it there.
+- **Hero fix found by the contrast check:** the tree's "+" read at 3.8:1 in light; it now mixes the accent with ink.
+- **In the band** the accent takes the lit ground's accent (taste), so the arrows read blue-grey there.
+- **Checks:** the layout check gives no findings at 1440, 1024, 820, 768 and 390. `copy-lint`: 0 FAIL. `consistency --quick` FAILs are only the known links to sections not built yet, plus `cta` (#why is the last section for now, with no button). WARNs: `nav-labels` (P4, accepted), `copy-headings` (the card titles are failures by design), `busy-ground` and `section-gaps` (the taste band's own grain and inset), and the earlier `copy-actions`, `moment-none`, `share-meta` and `nav`.

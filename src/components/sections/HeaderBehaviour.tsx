@@ -8,6 +8,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
  * Adds to the taste nav (spec 002) what system.js doesn't do:
  * - `data-scrolled` on the header once the page has scrolled (the hairline shows; CSS in globals.css),
  * - `aria-current="location"` on the link of the section under the header (IntersectionObserver),
+ * - `data-keyboard` on <html> while moving by Tab, so focus scrolls into view at once,
  * - while the phone sheet is open (system.js sets `.is-open`): focus trapped in the header, main/footer inert.
  * Renders nothing. Everything it sets up is removed on unmount.
  */
@@ -73,6 +74,20 @@ export function HeaderBehaviour({ sectionIds }: { sectionIds: readonly string[] 
         window.removeEventListener("hashchange", markCurrent);
       });
     }
+
+    // --- keyboard: Tab focus scrolls at once (smooth scroll is for link clicks, C6) ----------
+    const root = document.documentElement;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") root.setAttribute("data-keyboard", "");
+    };
+    const onPointer = () => root.removeAttribute("data-keyboard");
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("pointerdown", onPointer, true);
+    cleanups.push(() => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", onPointer, true);
+      root.removeAttribute("data-keyboard");
+    });
 
     // --- phone sheet: focus trap + inert -------------------------------------------------
     const outside = () => [...document.querySelectorAll<HTMLElement>("body > main, body > footer")];
