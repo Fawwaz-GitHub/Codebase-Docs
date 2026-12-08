@@ -179,11 +179,17 @@ html:not([data-theme="light"]) .tree-win { box-shadow: 0 0 0 1px var(--line-stro
  * here only the badge's border and the arrow answer (transform/colour, --dur/--ease), none under
  * reduced motion. Nothing moves by itself or with the scroll.
  */
-/* backgrounds.css gives a band min(88svh, 860px), which beats system.css's one-screen minimum from 640
-   to 1279 (a tall tablet then shows a short band): keep the section at least its screens there */
+/* backgrounds.css gives a band min(88svh, 860px), which beats system.css's screen minimum below 1280
+   (a tall tablet shows a short band; a phone's two-screen band ends mid-screen): keep it at least its screens */
 @media (min-width: 640px) and (max-width: 1279px) {
   main > section.section.bg-band:not(.hero, .section--hero) { min-height: calc(var(--h, 1) * 100svh); }
 }
+@media (max-width: 639px) {
+  main > section.section.bg-band:not(.hero, .section--hero) { min-height: calc(var(--hm, var(--h, 1)) * 100lvh); }
+}
+/* the six cards fill about 60% of the band's screen: centred in it, so the space above and below the
+   band's content matches the gaps at the page's other changes of ground (taste section-gaps) */
+main > section#why > .wrap { justify-content: center; }
 .problem__grid { list-style: none; margin: 0; padding: 0; }
 .problem__item { display: flex; }
 @media (min-width: 640px) and (max-width: 1023px) { .problem__grid > .problem__item { grid-column: auto / span 6; } }
@@ -205,3 +211,72 @@ a.problem__card:is(:hover, :focus-visible) .badge--file { border-color: var(--li
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"]) a.problem__card:is(:hover, :focus-visible) .problem__arrow { transform: translateX(2px); }
 }
+
+/* ---------------------------------------------------------------- before / after (spec 005)
+ * Two panels side by side from 1024 (the tab row hidden); the taste tabs below that once JS has run
+ * (html[data-theme], set by the head script); without JS both panels stacked. Markers light up while
+ * their note is hovered or focused (--on, set per annotation in BeforeAfter.tsx): scale + ring, 160ms,
+ * the taste --ease; the ring alone under reduced motion. Nothing moves by itself or with the scroll.
+ */
+
+/* Tabs stackWithoutJs: no tab row without JS; with JS, the unselected panel is hidden from the first
+   paint by its tab's aria-selected (system.js then sets [hidden] the same way) */
+.tabs-stack > [role="tablist"] { display: none; }
+html[data-theme] .tabs-stack > [role="tablist"] { display: flex; }
+.tabs-stack > .tabs__panels { display: grid; gap: var(--s-8); }
+html[data-theme] .tabs-stack > .tabs__panels > [role="tabpanel"]:is(#panel-ba-before, #panel-ba-after) { display: none; }
+html[data-theme] .tabs-stack:has(#tab-ba-before[aria-selected="true"]) #panel-ba-before,
+html[data-theme] .tabs-stack:has(#tab-ba-after[aria-selected="true"]) #panel-ba-after { display: block; }
+
+/* from 1024: both panels side by side, whatever the tabs say */
+@media (min-width: 1024px) {
+  html[data-theme] .ba.tabs-stack > [role="tablist"] { display: none; }
+  .ba.tabs-stack > .tabs__panels { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+  html[data-theme] .ba.tabs-stack > .tabs__panels > [role="tabpanel"] { display: block !important; }
+}
+
+/* screens: a screenshot, its notes and its text don't fit one screen beside the other panel (from 1024),
+   nor stacked without JS; with the tabs one panel shows at a time, so one screen holds it */
+@media (min-width: 1024px) { main > .before-after--media { --h: 2; } }
+html:not([data-theme]) main > .before-after--media { --h: 2; --hm: 2; }
+.ba__panel { display: grid; gap: var(--s-4); align-content: start; }
+/* with the tab row showing (a phone or tablet with JS), the tab names the panel: its label is for screen readers only */
+@media (max-width: 1023px) {
+  html[data-theme] .ba .ba__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.ba__label { font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); }
+/* a taste .frame holding a real capture: no padding (the screenshot fills it), its own 1px line */
+.frame.ba__frame { margin: 0; padding: 0; display: block; }
+/* a placeholder frame is shorter than a real 16:10 capture, so the placeholder state keeps to one screen */
+.frame.ba__frame:has(> .ba__placeholder) { aspect-ratio: 2 / 1 !important; }
+.ba__shot { position: relative; width: 100%; height: 100%; }
+.ba__shot > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ba__placeholder { display: grid; place-items: center; height: 100%; padding: var(--s-5); text-align: center; color: var(--muted); font-size: var(--t-small); }
+.ba__placeholder--text { display: block; height: auto; padding: 0; text-align: left; }
+.ba__frame:has(.ba__placeholder) { border-style: dashed; border-color: var(--line-strong); }
+
+.ba__marker {
+  --on: 0;
+  position: absolute; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px;
+  border-radius: 50%; background: var(--action); color: var(--action-ink); font: 500 13px/1 var(--font-mono);
+  box-shadow: 0 0 0 calc(var(--on) * 3px) color-mix(in oklab, var(--action) 35%, transparent);
+  transition: box-shadow 160ms var(--ease), scale 160ms var(--ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .ba__marker { scale: calc(1 + var(--on) * .15); }
+}
+
+.ba__notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.ba__note { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--s-3); align-items: start; padding: var(--s-1) 0; border-radius: var(--r-sm); }
+.ba__note--placeholder { display: block; color: var(--muted); font-size: var(--t-small); }
+.ba__num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); font: 500 13px/1 var(--font-mono); color: var(--ink); }
+.ba__note:is(:hover, :focus-visible) .ba__num { border-color: var(--action); }
+
+.snippets { max-height: calc(12 * 1.5em); overflow: auto; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--t-small); line-height: 1.5; }
+.snippets > * + * { margin-top: var(--s-2); }
+.snippets :is(h4, h5, h6) { font: 500 var(--t-small)/1.4 var(--font-text); }
+.snippets :is(pre, code) { font-family: var(--font-mono); }
+.snippets pre { overflow-x: auto; white-space: pre; }
+.snippets :is(ul, ol) { padding-left: 2ch; }
+
+.ba__caption { margin-top: var(--s-6); color: var(--muted); font-size: var(--t-small); }

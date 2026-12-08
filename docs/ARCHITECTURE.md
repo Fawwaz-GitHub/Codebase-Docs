@@ -17,9 +17,10 @@ flowchart LR
 ## Components
 - **`kit/`**: the codebase-docs-kit repo as a git submodule, pinned to a release tag (ADR-0001). Read-only.
 - **Content loader (`src/content/`)**: parses `kit/skills/codebase-docs/templates/*.md` (template gallery) and `kit/skills/codebase-docs/references/selection.md` (file picker) with a Markdown AST parser, validates the result with zod, and exports typed data. `scripts/build-content.ts` writes it to `src/content/generated/kit.json` and exits non-zero on any mismatch.
+- **Demo media (`public/demo/`, spec 005)**: the maintainer's real before/after outputs (`before.png`, `after.png`, `*-snippets.md`), with the annotations and transcripts link typed in `src/content/before-after.ts`. `src/content/demo.ts` reads them at build time (PNG sizes from the header, snippets parsed with the same mdast parser) and checks them: each annotation's `file` must be a path the kit places. This is site media, not kit content, so ADR-0001 is unchanged. Missing files show labelled placeholders; `DEMO_REQUIRED=1` (production only) fails the build while any remain.
 - **Page (`src/app/page.tsx`)**: a Server Component. It imports the generated data and composes the sections in order, passing each one its data as props.
 - **Sections (`src/components/sections/`)**: one file per section. Server Components, except where a section embeds an interactive leaf.
-- **UI (`src/components/ui/`)**: Button, CodeBlock, Tabs, Badge, Card. They are thin wrappers over the taste skill's markup and classes. CodeBlock's copy button and Tabs are client components.
+- **UI (`src/components/ui/`)**: Button, CodeBlock, Tabs, Badge, Card, Snippets (mdast → React, raw HTML shown as text). They are thin wrappers over the taste skill's markup and classes. CodeBlock's copy button and Tabs are client components.
 - **Design system (`public/assets/`)**: the taste skill's `system.css`, motion layer, UI fragments, icons and the dealt effect/moments, loaded as plain files. The brand `:root` block (from `start.mjs brand`) sits in `layout.tsx`. Tailwind's theme maps onto those tokens.
 
 ## Boundaries
@@ -42,4 +43,4 @@ flowchart LR
 None at runtime. Kit updates arrive only as submodule bump PRs (later possibly opened by Dependabot).
 
 ## Environments
-local (`pnpm dev`) → Vercel preview per PR → production (TODO: domain).
+local (`pnpm dev`) → Vercel preview per PR → production (TODO: domain). Set `DEMO_REQUIRED=1` on the production environment only (spec 005).

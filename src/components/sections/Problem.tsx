@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { KitPathRef } from "@/content/kit-paths";
 import { Badge } from "@/components/ui/Badge";
 import { ICONS, type IconName } from "@/components/ui/icons";
@@ -33,7 +34,8 @@ export const PROBLEM_CARDS: readonly ProblemCard[] = [
 /** The problem section (spec 004): the dealt `bg-band` ground, six linked cards three across. */
 export function Problem() {
   return (
-    <section className="section bg-band problem" id="why" aria-labelledby="why-h">
+    // six stacked cards take two phone screens (--hm, system.css)
+    <section className="section bg-band problem" id="why" aria-labelledby="why-h" style={{ "--hm": 2 } as CSSProperties}>
       <div className="wrap">
         <div className="section-head">
           <h2 id="why-h">Without written context, agents guess.</h2>

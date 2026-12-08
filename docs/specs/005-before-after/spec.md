@@ -1,5 +1,5 @@
 # Spec 005: Before / after (the same prompt, with and without docs)
-**Status:** Draft: waiting for the maintainer's answers to B1–B9 below
+**Status:** Done (built 2026-12-08, placeholder state). Recommendations B1–B9 accepted by the maintainer
 **Goal:** PROJECT.md goal #1 (why it matters) · #3 (every fact matches: here, real outputs only)
 
 Numbered 005 because 004 is the problem section (the request said 004-before-after).
@@ -35,7 +35,7 @@ export const BEFORE_AFTER: BeforeAfterData = {
 };
 ```
 - `n` is the number on the marker. `panel` is `"before"` or `"after"`. `x` and `y` place the marker as a percentage of that screenshot. `text` is the difference, and `file` is the kit file behind it.
-- The renderer writes "1 · Non-goal respected: no payment step (`PROJECT.md`)".
+- The renderer writes "1 · Non-goal respected: no payment step" followed by `PROJECT.md` as the file-name badge (DESIGN.md), not in brackets.
 - **The array ships empty.** Annotations describe real outputs, so only the maintainer writes them. Your example above stays as a comment to copy.
 
 | Item | Text |
@@ -54,26 +54,26 @@ export const BEFORE_AFTER: BeforeAfterData = {
 
 ## Acceptance criteria
 **Layout** (taste system)
-- [ ] `section.section#before-after`, plain ground (DESIGN.md: "the rest plain"), `aria-labelledby` its h2, one `.wrap`. It is one screen, or two if the screenshots are tall (`--h: 2`).
-- [ ] **From 1024px:** two panels side by side (`span-6` each), each a taste `.frame` holding the screenshot at its true ratio, with the panel label above. Under each frame is its numbered annotation list, then its snippets.
-- [ ] **Under 1024px, with JS:** the taste tabs "Without docs" / "With docs" (the `Tabs` component; keyboard arrows, no timer). One panel shows at a time, with the taste 280ms fade on switching.
-- [ ] **Without JS, at any width:** no tabs; both panels show stacked, "Without docs" first. The tabs only show when the theme script has run (`html[data-theme]`), and the panels are never `hidden` in the HTML. On first paint CSS hides the unselected panel (`:has([aria-selected])`), so there's no flash and no layout shift.
-- [ ] The caption sits under the panels in `--muted` small text: "Real outputs · same prompt · same model · Read the transcripts" (a real link, opening in the same tab, B7).
+- [x] `section.section#before-after`, plain ground (DESIGN.md: "the rest plain"), `aria-labelledby` its h2, one `.wrap`. It is one screen, or two if the screenshots are tall (`--h: 2`).
+- [x] **From 1024px:** two panels side by side (`span-6` each), each a taste `.frame` holding the screenshot at its true ratio, with the panel label above. Under each frame is its numbered annotation list, then its snippets.
+- [x] **Under 1024px, with JS:** the taste tabs "Without docs" / "With docs" (the `Tabs` component; keyboard arrows, no timer). One panel shows at a time, with the taste 280ms fade on switching.
+- [x] **Without JS, at any width:** no tabs; both panels show stacked, "Without docs" first. The tabs only show when the theme script has run (`html[data-theme]`), and the panels are never `hidden` in the HTML. On first paint CSS hides the unselected panel (`:has([aria-selected])`), so there's no flash and no layout shift.
+- [x] The caption sits under the panels in `--muted` small text: "Real outputs · same prompt · same model · Read the transcripts" (a real link, opening in the same tab, B7).
 
 **Screenshots and markers**
-- [ ] `<img>` with `width`/`height` read from the PNG header at build time (no layout shift), `loading="lazy"`, and alt text naming the panel ("The agent's output without docs; the full text is below").
-- [ ] Markers are numbered discs (24px, accent fill, mono numerals), placed at `x%`/`y%`, `aria-hidden`. The numbered list below is the accessible version.
-- [ ] Hovering or focusing a list item highlights its marker: the disc scales to 1.15 and gains a 2px ring over 160ms with the taste `--ease`. Hovering a marker's list item on one panel doesn't touch the other panel. All of it rests under reduced motion (the ring only, no scale).
-- [ ] Nothing moves by itself or with the scroll.
+- [x] `<img>` with `width`/`height` read from the PNG header at build time (no layout shift), `loading="lazy"`, and alt text naming the panel ("The agent's output without docs; the full text is below").
+- [x] Markers are numbered discs (24px, accent fill, mono numerals), placed at `x%`/`y%`, `aria-hidden`. The numbered list below is the accessible version.
+- [x] Hovering or focusing a list item highlights its marker: the disc scales to 1.15 and gains a 2px ring over 160ms with the taste `--ease`. Hovering a marker's list item on one panel doesn't touch the other panel. All of it rests under reduced motion (the ring only, no scale).
+- [x] Nothing moves by itself or with the scroll.
 
 **Data and drift**
-- [ ] Annotations are typed (`BeforeAfterData`) in `src/content/before-after.ts`; the component never holds annotation text.
-- [ ] Build-time checks: each annotation's `file` is a path the kit places (the same `assertKitPaths` as spec 004, path only); `n` is unique; `x`/`y` are between 0 and 100. An annotation for a missing PNG fails the build ("annotation 3 is on before.png, which isn't there").
-- [ ] Snippets markdown is rendered from mdast (headings, paragraphs, lists, inline code, code blocks) with the existing remark parser: no new dependency, and no raw HTML passes through.
+- [x] Annotations are typed (`BeforeAfterData`) in `src/content/before-after.ts`; the component never holds annotation text.
+- [x] Build-time checks: each annotation's `file` is a path the kit places (the same `assertKitPaths` as spec 004, path only); `n` is unique; `x`/`y` are between 0 and 100. An annotation for a missing PNG fails the build ("annotation 3 is on before.png, which isn't there").
+- [x] Snippets markdown is rendered from mdast (headings, paragraphs, lists, inline code, code blocks) with the existing remark parser: no new dependency, and no raw HTML passes through.
 
 **Checks**
-- [ ] `copy-lint`, `consistency` and the layout check at 1440, 1024, 768 and 390 in both themes. Expected while placeholders show: `placeholder` FAILs (by design, B5).
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass; tests cover the loader (missing files → placeholders), the data checks and the snippet renderer.
+- [x] `copy-lint`, `consistency` and the layout check at 1440, 1024, 768 and 390 in both themes. Expected while placeholders show: `placeholder` FAILs (by design, B5).
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass; tests cover the loader (missing files → placeholders), the data checks and the snippet renderer.
 
 ## Edge cases
 - Only one PNG added → that panel shows its image, the other its placeholder; the caption stays a placeholder.
@@ -118,8 +118,23 @@ export const BEFORE_AFTER: BeforeAfterData = {
 - **Risks & rollback:** large PNGs → keep them under ~400 kB each (checked in `perf.mjs`); revert is one commit.
 
 ## Tasks
-- [ ] 1. `public/demo/README.md` + the demo loader + tests.
-- [ ] 2. Typed data file + build checks + the `DEMO_REQUIRED` guard + tests.
-- [ ] 3. `BeforeAfter.tsx`, the Snippets renderer, Tabs `stackWithoutJs`, CSS: desktop, phone, no-JS.
-- [ ] 4. Markers and hover/focus highlight (emilkowalski-motion), reduced motion.
-- [ ] 5. Checks at four widths, both themes, JS off; screenshots of the placeholder state; DESIGN.md, ARCHITECTURE.md, PROJECT.md status.
+- [x] 1. `public/demo/README.md` + the demo loader + tests.
+- [x] 2. Typed data file + build checks + the `DEMO_REQUIRED` guard + tests.
+- [x] 3. `BeforeAfter.tsx`, the Snippets renderer, Tabs `stackWithoutJs`, CSS: desktop, phone, no-JS.
+- [x] 4. Markers and hover/focus highlight (emilkowalski-motion), reduced motion.
+- [x] 5. Checks at four widths, both themes, JS off; screenshots of the placeholder state; DESIGN.md, ARCHITECTURE.md, PROJECT.md status.
+
+## Build notes (2026-12-08)
+- **Tabs and hydration:** motion.js adds its indicator inside the tab row before React hydrates, which raised React error #418 and wiped `html[data-theme]`. `Tabs` now renders the tab row as escaped server HTML, so React never compares it. Panels sit in `.tabs__panels`; with `stackWithoutJs` they are never `hidden`, and CSS hides the unselected one only when JS has run.
+- **Markers:** the taste `.frame` has padding and makes its children `position: relative`, which put markers off the image. The image and markers now sit in `.ba__shot`, and the frame has no padding. Checked with temporary fixture files (since removed): markers land on their `x%`/`y%`, and the highlight works.
+- **Placeholder frame** is 2:1, so the placeholder state fits one screen (taste `section-height`). A real PNG uses its own ratio.
+- **Section height:** two screens (`--h: 2`) from 1024 and without JS, and only once a real screenshot is in (`.before-after--media`); one screen per tab on a phone.
+- **#why changes found by the checks:** its content is now centred in the band at every width (taste `section-gaps`: 92px above and 558px below on a phone before). It takes two phone screens (`--hm: 2`, plus a phone rule in `globals.css` so the band's own minimum doesn't override it).
+- **Annotations:** the file is checked with `kitPlaces` (shared with spec 004's `assertKitPaths`). n, x/y, text, images and the URL are checked in `checkBeforeAfter`. `DEMO_REQUIRED=1 pnpm build` fails with the list of what's missing (checked).
+- **Checks:** the layout check gives no findings at 1440, 1024, 820, 768 and 390. `copy-lint`: 0 FAIL, 0 WARN. `consistency --quick` FAILs, all expected for now:
+  - `placeholder` (B5, by design; the taste guard outlines each "Placeholder" in red);
+  - `no-visual` on this section (it clears with the screenshots);
+  - `cta` (the last section has no button until the rest of spec 001);
+  - the known links to sections not built yet.
+  - The `section-gaps` WARNs at the band edges are the ones spec 004 accepted.
+- **Tests:** 59 pass (loader states, PNG header, every data check, the guard, the Snippets escaping, the Tabs row).

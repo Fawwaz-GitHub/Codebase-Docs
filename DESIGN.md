@@ -52,7 +52,9 @@ The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24
 
 **Hero** (spec 003): the dealt collage. The window shows the kit's fictional `fitzone-booking` repo with the six files arriving once, one by one (CSS only). The small card shows the skill's three steps (the taste step loop) from 1280 up; below that the window shows alone. The text takes six columns from 1024 to 1439 so the h1 stays at 3 lines.
 
-**Problem** (spec 004, `#why`): `bg-band`, the heading and one line, then six linked failure → file cards (three across from 1024, two from 640, one on a phone), each with a lucide icon. Still: hover and focus only.
+**Problem** (spec 004, `#why`): `bg-band`, the heading and one line, then six linked failure → file cards (three across from 1024, two from 640, one on a phone), each with a lucide icon. Still: hover and focus only. The content is centred in the band (taste `section-gaps`); two phone screens (`--hm: 2`).
+
+**Before / after** (spec 005, `#before-after`, plain ground): the same prompt without and with docs. From 1024 two panels side by side, each a `.frame` screenshot with numbered marker discs (24px, action colours, mono numerals), its numbered notes and a scrollable text version. Below 1024 the taste tabs "Without docs" / "With docs"; without JS both panels stacked. Hovering or focusing a note lights its marker (a ring, plus a 1.15 scale unless reduced motion; 160ms, `--ease`). Two screens where both panels show once a real screenshot is in. Missing media shows labelled placeholders, which the taste guard outlines in red on purpose.
 
 **Header** (spec 002): the taste `nav-mega` bar at **64px** (`--nav: 64px` from 640px up; 56px on a phone, as taste sets it). The bottom hairline shows only after scrolling. The section on screen is marked with the taste "current" line (`aria-current="location"`). Native smooth scroll on link clicks, off under reduced motion and while moving by keyboard (`data-keyboard`, spec 004). Below 1024px: logo + Install + menu sheet. Templates opens the one small menu (template file names).
 

@@ -19,11 +19,15 @@ const TEMPLATES = "skills/codebase-docs/templates/";
  * selection.md places (a folder: some file under it), each template must exist, and a named heading
  * must be in that template. Throws KitContentError, so a renamed file fails `pnpm build`.
  */
-export function assertKitPaths(content: KitContent, refs: readonly KitPathRef[], where: string): void {
+/** True when selection.md places this file (or, for a folder ending in "/", some file under it). */
+export function kitPlaces(content: KitContent, path: string): boolean {
   const files = content.selection.filesByPhase.flatMap((p) => p.rules.flatMap((r) => r.files));
+  return path.endsWith("/") ? files.some((f) => f.startsWith(path)) : files.includes(path);
+}
+
+export function assertKitPaths(content: KitContent, refs: readonly KitPathRef[], where: string): void {
   for (const ref of refs) {
-    const placed = ref.path.endsWith("/") ? files.some((f) => f.startsWith(ref.path)) : files.includes(ref.path);
-    if (!placed) throw new KitContentError(SELECTION, `${where} names ${ref.path}, but selection.md doesn't place a file there`);
+    if (!kitPlaces(content, ref.path)) throw new KitContentError(SELECTION, `${where} names ${ref.path}, but selection.md doesn't place a file there`);
     const template = content.templates.find((t) => t.slug === ref.template);
     if (!template) throw new KitContentError(TEMPLATES, `${where} links ${ref.path} to template "${ref.template}", which the kit doesn't have`);
     if (ref.heading) {
