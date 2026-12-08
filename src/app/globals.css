@@ -6,6 +6,10 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+/* the taste grid's column classes (start-1 … start-12, system.css) share names with Tailwind's inset
+   utilities; never generate those, so a taste class never moves a box */
+@source not inline("{-,}start-{0,1,2,3,4,5,6,7,8,9,10,11,12,13}");
+
 @theme inline {
   --color-*: initial;
   --font-*: initial;
@@ -84,3 +88,86 @@ header.nav .menu-col__file { font-family: var(--font-mono); font-weight: 400; fo
   }
 }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------------------------------------------------------------- hero (spec 003)
+ * On top of the taste hero--collage (layout.css). The window and the small card are this page's own
+ * UI in taste tokens (the collage demo's d-win / d-card shapes, without their raw colours).
+ * Motion: the files arrive once, one by one (CSS only, transform + opacity, the taste --ease);
+ * finished from the first paint under reduced motion, with data-motion="off", and in print.
+ */
+
+/* H6: the 51-character h1 keeps to 3 lines below 1440 with the text on six columns (5 from 1440) */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .hero--collage .hero__text.span-5 { grid-column: 1 / span 6; }
+}
+.hero--collage .hero__proof { margin-top: var(--s-5); font-size: var(--t-small); color: var(--muted); }
+code.file { font-family: var(--font-mono); font-size: .92em; color: var(--ink); }
+
+/* the window: the page's own colours on the lit ground */
+.tree-win {
+  container-type: inline-size;
+  background: var(--bg); color: var(--ink); border-radius: var(--r-md); overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 30px 70px -30px color-mix(in oklab, var(--ink) 35%, transparent);
+  font: 400 var(--t-small)/1.4 var(--font-mono);
+}
+html:not([data-theme="light"]) .tree-win { box-shadow: 0 0 0 1px var(--line-strong), 0 30px 70px -30px color-mix(in oklab, var(--bg) 90%, transparent); }
+.tree-win__bar { display: flex; align-items: center; gap: var(--s-3); height: 40px; padding: 0 var(--s-4); border-bottom: 1px solid var(--line); background: var(--surface); font-family: var(--font-text); color: var(--muted); white-space: nowrap; }
+.tree-win__dots { display: flex; gap: 6px; }
+.tree-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
+.tree-win__title b { font-weight: 500; color: var(--ink); }
+.tree {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; column-gap: var(--s-4);
+  list-style: none; margin: 0; padding: var(--s-4) var(--ly-cut-room, var(--s-5)) var(--s-8) var(--s-4); min-height: 760px;
+}
+.tree__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding: 4px var(--s-2); border-radius: var(--r-sm); }
+.tree__row + .tree__row { margin-top: 2px; }
+.tree__row--old, .tree__row--folder { color: var(--muted); }
+.tree__row--in .tree__name { padding-left: 2ch; }
+.tree__name { position: relative; display: inline-flex; align-items: baseline; white-space: nowrap; }
+.tree__add { width: 2ch; flex: none; color: var(--accent); font-weight: 600; }
+.tree__row--folder .tree__name::before, .tree__row--old .tree__name::before { content: ""; display: inline-block; width: 2ch; }
+.tree__comment { color: var(--muted); min-width: 0; }
+.tree__row--new { background: color-mix(in oklab, var(--accent) 7%, transparent); }
+.tree__caret { display: none; width: .6ch; height: 1.1em; margin-left: 2px; align-self: center; background: var(--accent); }
+
+/* a narrow window (a phone, or 640-1023): the comment goes under its file name, nothing is cut */
+@container (max-width: 480px) {
+  .tree { grid-template-columns: minmax(0, 1fr); }
+  .tree__row { grid-template-columns: minmax(0, 1fr); }
+  .tree__comment { padding-left: 2ch; font-size: .92em; }
+  .tree__row--in .tree__comment { padding-left: 4ch; }
+  .tree { padding-right: var(--ly-cut-room, var(--s-5)); }
+}
+
+/* the small card over the window's lower-left corner (taste collage: 300px, 32px in) */
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+/* below 1280 the window's rows stack (narrow window) and the card would cover them: the window alone,
+   as taste does with a split frame's second piece from 1024 to 1279 and on a phone */
+@media (min-width: 1280px) and (max-width: 1439px) { .hero__art > .ly-piece--note { left: var(--s-5); bottom: var(--s-4); width: 280px; } }
+@media (max-width: 1279px) { .hero__art > .ly-piece--note { display: none; } }
+.tree-card {
+  background: var(--card); color: var(--ink); border-radius: var(--r-md); padding: var(--s-4);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 18px 40px -20px color-mix(in oklab, var(--ink) 40%, transparent);
+  font-size: var(--t-small);
+}
+.tree-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-2); }
+.tree-card__title { font-family: var(--font-mono); font-weight: 500; }
+.tree-card__chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 var(--s-2); border-radius: 99px; font-weight: 500; background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--accent); }
+.tree-card__chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tree-card__line { display: flex; align-items: center; gap: var(--s-3); padding: 7px 0; border-top: 1px solid var(--line); }
+.tree-card__line i { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--accent); }
+.tree-card__line svg { width: 14px; height: 14px; }
+
+/* H3: the files arrive once, 300ms apart, after the h1 starts; a caret sits on the row being written */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .tree :is(.tree__row--new, .tree__row--folder) {
+    --at: calc(600ms + var(--i) * 300ms);
+    animation: tree-in 220ms var(--ease) var(--at) both;
+  }
+  html:not([data-motion="off"]) .tree .tree__comment { animation: tree-fade 220ms var(--ease) calc(var(--at) + 80ms) both; }
+  html:not([data-motion="off"]) .tree .tree__caret { display: inline-block; opacity: 0; animation: tree-caret 300ms linear var(--at) forwards; }
+  html:not([data-motion="off"]) .tree .tree__row--new:last-child .tree__caret { animation-duration: 500ms; }
+}
+@keyframes tree-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes tree-fade { from { opacity: 0; } }
+@keyframes tree-caret { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }

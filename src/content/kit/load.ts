@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { KitContentError } from "./errors";
 import { parseSelection, SELECTION_PATH } from "./parse-selection";
+import { LICENSE_PATH, parseLicense, parseSkillSteps, SKILL_PATH } from "./parse-skill";
 import { parseTemplate, TEMPLATES_DIR } from "./parse-template";
 import { KitContentSchema, type KitContent } from "./schema";
 
@@ -46,7 +47,8 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
   );
 
   const content = {
-    kit: { version, commit, repoUrl: KIT_REPO_URL },
+    kit: { version, commit, repoUrl: KIT_REPO_URL, license: parseLicense(read(LICENSE_PATH)) },
+    skillSteps: parseSkillSteps(read(SKILL_PATH)),
     templates,
     selection: parseSelection(read(SELECTION_PATH)),
   };

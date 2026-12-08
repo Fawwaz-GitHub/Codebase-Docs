@@ -6,6 +6,7 @@ import { KitContentError } from "./errors";
 import { loadKitContent } from "./load";
 import { applicability, parseSelection, SELECTION_PATH } from "./parse-selection";
 import { parseTemplate, templateSlug } from "./parse-template";
+import { parseLicense, parseSkillSteps, SKILL_PATH } from "./parse-skill";
 
 const KIT = path.resolve(__dirname, "../../../kit");
 const realSelection = readFileSync(path.join(KIT, SELECTION_PATH), "utf8");
@@ -105,5 +106,28 @@ describe("helpers", () => {
 
   it("rejects a template without a heading", () => {
     expect(() => parseTemplate("X.md", "just text\n", "https://example.com/x")).toThrowError(/no heading/);
+  });
+});
+
+describe("skill steps and license (spec 003)", () => {
+  const skill = readFileSync(path.join(KIT, SKILL_PATH), "utf8");
+
+  it("reads the real kit's three steps and MIT", () => {
+    const content = loadKitContent(KIT);
+    expect(content.skillSteps).toEqual(["Gather context", "Decide which files", "Write the files"]);
+    expect(content.kit.license).toBe("MIT");
+  });
+
+  it("fails when the step headings go", () => {
+    expect(() => parseSkillSteps(skill.replace(/^## Step \d+ — /gm, "## "))).toThrowError(/no "## Step N — Name" headings/);
+  });
+
+  it("fails when steps are out of order", () => {
+    expect(() => parseSkillSteps(skill.replace("## Step 2 —", "## Step 4 —"))).toThrowError(/not numbered/);
+  });
+
+  it("fails on a license line it can't read", () => {
+    expect(parseLicense("Apache License\n")).toBe("Apache");
+    expect(() => parseLicense("Copyright (c) someone\n")).toThrowError(/doesn't name a license/);
   });
 });

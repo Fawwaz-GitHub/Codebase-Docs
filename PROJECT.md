@@ -47,4 +47,4 @@ Accuracy (matches the kit) > Clarity > Speed/accessibility > Visual polish > Mor
 - No reported mismatch between the site and the kit repo.
 
 ## Status
-Phase 1: scaffolded (Next.js static export, kit submodule at v0.1.0, content loader, shared UI). No sections built yet; next is spec 001.
+Phase 1: scaffolded (Next.js static export, kit submodule at v0.1.0, content loader, shared UI). Header (spec 002) and hero (spec 003) built; next are the sections from spec 001 (Why first).

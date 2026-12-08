@@ -40,7 +40,7 @@ Keep the printed `:root` block as it is (`--p-bg`, `--p-surface #101c20`, `--p-m
   - light: `--bg #F3F8F8 --ink #071317 --accent #027D7D` (turquoise darkened for contrast; buttons are `#027d7d` with `#f3f8f8` text, 4.6:1)
   - `<html data-theme="dark|light">` is set before first paint from `localStorage.theme` (`light`, `dark` or `system`; default system). Without JS, `prefers-color-scheme` decides.
   - `surface-pairs` still adds inverse bands (`--p-inv-*`) in both themes.
-  - The hero effect (`silk-folds`) and `sky` ground were dealt for dark. When the hero is built, check them in light and re-deal with `effects.mjs --palette light` if needed; record it here.
+  - The hero effect (`silk-folds`) and `sky` ground were checked in light when the hero was built (spec 003): both read well, no re-deal.
 - **Checked:** dark: muted on bg 5.4:1, muted on surface 5.0:1, accent on surface 5.4:1, inverse muted 5.8:1, Midnight on turquoise buttons 5.9:1. Light: ink 17.6:1, accent 4.6:1, buttons 4.6:1. The gate re-checks all text contrast.
 
 ## Typography
@@ -49,6 +49,8 @@ Loaded from Google Fonts with `display=swap`, using the exact `<link>` lines `st
 
 ## Layout
 The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24px at 390), **one section per screen** (`--h: 1` or `2`), the hero alone on the first screen, equal left and right edges, ~60–80 words per screen. The earlier 1100px max width was dropped for the system's 1280px column (maintainer approved, 2026-12-08).
+
+**Hero** (spec 003): the dealt collage. The window shows the kit's fictional `fitzone-booking` repo with the six files arriving once, one by one (CSS only). The small card shows the skill's three steps (the taste step loop) from 1280 up; below that the window shows alone. The text takes six columns from 1024 to 1439 so the h1 stays at 3 lines.
 
 **Header** (spec 002): the taste `nav-mega` bar at **64px** (`--nav: 64px` from 640px up; 56px on a phone, as taste sets it). The bottom hairline shows only after scrolling. The section on screen is marked with the taste "current" line (`aria-current="location"`). Native smooth scroll on link clicks, off under reduced motion. Below 1024px: logo + Install + menu sheet. Templates opens the one small menu (template file names).
 
@@ -82,4 +84,4 @@ Built page `out/index.html`, run with `--root out`:
 These need the taste skill installed (`npx skills add Leonxlnx/taste-skill`).
 
 ## Tailwind
-`src/app/globals.css` loads Tailwind's theme and utilities only (no preflight), with its colours and fonts cleared. The only colour utilities are the taste tokens (`bg-bg`, `text-ink`, `text-muted`, `bg-card`, `border-line`, `text-accent`, `bg-action`…). Use them for small layout glue. Taste classes come first and win.
+`src/app/globals.css` loads Tailwind's theme and utilities only (no preflight), with its colours and fonts cleared, and never generates `start-*` (it would clash with the taste grid's `start-N` classes). The only colour utilities are the taste tokens (`bg-bg`, `text-ink`, `text-muted`, `bg-card`, `border-line`, `text-accent`, `bg-action`…). Use them for small layout glue. Taste classes come first and win.

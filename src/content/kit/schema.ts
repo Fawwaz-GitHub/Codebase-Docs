@@ -95,7 +95,11 @@ export const KitContentSchema = z.object({
     /** The submodule commit the site was built from. */
     commit: z.string().regex(/^[0-9a-f]{40}$/),
     repoUrl: z.url(),
+    /** From the first line of kit/LICENSE, e.g. "MIT". */
+    license: z.string().min(1),
   }),
+  /** The skill's steps, from SKILL.md's "## Step N — Name" headings (the hero's small card, spec 003). */
+  skillSteps: z.array(z.string().min(1)).min(1),
   templates: z.array(TemplateSchema).min(1),
   selection: SelectionSchema,
 });
