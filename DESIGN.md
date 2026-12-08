@@ -51,7 +51,14 @@ Only the three brand hexes come from the maintainer. The neutrals, `#027D7D` and
 Status colours: no separate success/warning/danger in v1. For do/don't comparisons, use turquoise ✅ and orange ❌ with the icon and word, so colour is never the only signal.
 
 ## Typography
-TODO: confirm fonts. Proposed: a self-hosted sans for text and a monospace for code and file names (`AGENTS.md` is always set in mono). Body 16–18px, line length ≤ 70ch. Weights 400 and 600 (700 for the hero only).
+**SUSE** for headings and body · **JetBrains Mono** for code, commands and file names (`AGENTS.md` is always set in mono).
+This is the pairing the taste skill (`design-taste-frontend`) dealt for a software/developer-tool page: "infrastructure, security and developer platforms: firm, slightly technical". Don't add a third family. Never use Inter, Roboto, Open Sans, Lato, Montserrat, Poppins, Space Grotesk, Plus Jakarta Sans or the system font stack.
+
+- **Loading:** self-host both (e.g. the `@fontsource-variable/suse` and `@fontsource-variable/jetbrains-mono` packages; TODO: verify package names when scaffolding), `font-display: swap`, at most four font files. The same faces are on Google Fonts (`SUSE:wght@400..700`, `JetBrains Mono:wght@400..500`), but `AGENTS.md` bans runtime third-party CDNs.
+- **Weights:** headings 500 · body 400 · buttons, labels and `<strong>` 500 · mono 400 (500 for emphasis). Never 600+ in UI; size and tight tracking carry the headlines, not boldness. No light weights.
+- **Tracking:** −3% on headings from 40px, −4% at hero size; body untouched.
+- **Sizes (desktop / mobile, px):** h1 72/38 · h2 48/30 · h3 28/24 · lead and card titles 20/18 · body 16, line-height 26 · small 14 · labels 13 (sentence case). Nothing under 13px. Each level ≥ 1.3× the next from 1024px up.
+- **Line length:** at most ~62 characters for prose.
 
 ## Spacing & shape
 Tailwind's 4px scale. Sections `py-16` (mobile) / `py-24` (desktop). Radius: `rounded-lg` for cards, buttons and code blocks. Shadows: none, or one subtle shadow on cards only.
