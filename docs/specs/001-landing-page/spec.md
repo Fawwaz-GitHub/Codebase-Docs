@@ -16,7 +16,7 @@ There's no single page to share that explains the kit and gets someone to instal
 - [ ] **Problem:** agents start every session knowing nothing and guess confidently (wording from the kit's PROJECT.md, not invented).
 - [ ] **What's in the kit:** guide, skill, templates, examples, each linking to its folder on GitHub.
 - [ ] **What it writes:** the core files (`PROJECT.md`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, …) with one line each, plus "AGENTS.md is the source of truth; CLAUDE.md points to it".
-- [ ] **File picker:** choose a project type and phase and see the files that apply, with their "when" notes. Data comes from `selection.md` via the loader. TODO: maintainer to confirm the behaviour (cumulative across phases?).
+- [ ] **File picker:** choose a project type and phase and see the files that apply, with their "when" notes. Data comes from `selection.md` via the loader. Picking a phase shows every file up to and including that phase, grouped by phase (default chosen 2026-12-08; maintainer may change).
 - [ ] **Template gallery:** every template in `kit/.../templates/`, rendered from the kit, with a copy button and a link to the file on GitHub.
 - [ ] **Three jobs:** set up, audit, phase upgrade, each linking to its fictional example.
 - [ ] **Install:** Option A (plugin) and Option B (copy the skill folder), copied verbatim from the kit README, each in a CodeBlock with a copy button; "Not using Claude?" line linking to the templates.

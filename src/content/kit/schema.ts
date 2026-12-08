@@ -1,0 +1,112 @@
+import { z } from "zod";
+
+/**
+ * Shapes of the kit content the site renders (ADR-0001).
+ * The parsers produce these; `build-content.ts` validates against them and fails the build on any mismatch.
+ */
+
+/** A run of inline Markdown, kept just rich enough to render file names in mono. */
+export const InlineSchema = z.array(
+  z.object({
+    kind: z.enum(["text", "code", "strong", "emphasis"]),
+    value: z.string(),
+  }),
+);
+
+export const PROJECT_TYPE_IDS = ["client", "saas", "open-source", "internal", "library"] as const;
+export const ProjectTypeIdSchema = z.enum(PROJECT_TYPE_IDS);
+
+export const ProjectTypeSchema = z.object({
+  id: ProjectTypeIdSchema,
+  /** Label as the kit's Phases table writes it, e.g. "Client work". */
+  label: z.string().min(1),
+});
+
+export const PhaseSchema = z.object({
+  /** 0–3, from the "Phases" table and the "## Phase N — …" headings. */
+  number: z.number().int().min(0),
+  /** e.g. "Start", "First version". */
+  name: z.string().min(1),
+  /** What this phase looks like for each project type, e.g. client → "Kickoff". */
+  byType: z.record(ProjectTypeIdSchema, z.string().min(1)),
+});
+
+/**
+ * How strongly a file applies to one project type.
+ * "yes" ✅ · "should" · "conditional" (e.g. "If users") · "no" (—).
+ */
+export const ApplicabilitySchema = z.object({
+  level: z.enum(["yes", "should", "conditional", "no"]),
+  /** The cell's wording without the ✅, e.g. "critical", "If users", "Per contract". */
+  note: z.string(),
+});
+
+export const FileRuleSchema = z.object({
+  /** File names / paths named in the row, e.g. ["docs/specs/NNN-name/"]. */
+  files: z.array(z.string().min(1)).min(1),
+  /** The row's File cell as inline Markdown (it can hold several files and a remark). */
+  label: InlineSchema,
+  /** When to add it. Phase tables with one "When" column apply it to every project type. */
+  when: InlineSchema.nullable(),
+  /** Extra notes column, where the table has one. */
+  notes: InlineSchema.nullable(),
+  /** Per-type applicability, for phase tables split by project type; otherwise null (applies to all). */
+  byType: z.record(ProjectTypeIdSchema, ApplicabilitySchema).nullable(),
+});
+
+export const PhaseFilesSchema = z.object({
+  phase: z.number().int().min(0),
+  /** Heading as written, e.g. "Phase 0 — every project". */
+  heading: z.string().min(1),
+  rules: z.array(FileRuleSchema).min(1),
+});
+
+export const SituationalSchema = z.object({
+  file: z.string().min(1),
+  note: z.string(),
+});
+
+export const SelectionSchema = z.object({
+  projectTypes: z.array(ProjectTypeSchema).length(PROJECT_TYPE_IDS.length),
+  phases: z.array(PhaseSchema).min(1),
+  filesByPhase: z.array(PhaseFilesSchema).min(1),
+  situational: z.array(SituationalSchema).min(1),
+  usuallySkip: InlineSchema.min(1),
+});
+
+export const TemplateSchema = z.object({
+  /** e.g. "agents-md", "adr". */
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  /** File name in the kit, e.g. "AGENTS.md", "adr.md". */
+  fileName: z.string().regex(/\.md$/),
+  /** First heading, e.g. "AGENTS.md" or "ADR-NNNN: <Decision as a short statement>". */
+  title: z.string().min(1),
+  /** Raw Markdown, exactly as in the kit. */
+  body: z.string().min(1),
+  lineCount: z.number().int().positive(),
+  /** Link to the file on GitHub at the pinned commit. */
+  githubUrl: z.url(),
+});
+
+export const KitContentSchema = z.object({
+  kit: z.object({
+    /** From kit/.claude-plugin/plugin.json. */
+    version: z.string().regex(/^\d+\.\d+\.\d+/),
+    /** The submodule commit the site was built from. */
+    commit: z.string().regex(/^[0-9a-f]{40}$/),
+    repoUrl: z.url(),
+  }),
+  templates: z.array(TemplateSchema).min(1),
+  selection: SelectionSchema,
+});
+
+export type Inline = z.infer<typeof InlineSchema>;
+export type ProjectTypeId = z.infer<typeof ProjectTypeIdSchema>;
+export type ProjectType = z.infer<typeof ProjectTypeSchema>;
+export type Phase = z.infer<typeof PhaseSchema>;
+export type Applicability = z.infer<typeof ApplicabilitySchema>;
+export type FileRule = z.infer<typeof FileRuleSchema>;
+export type PhaseFiles = z.infer<typeof PhaseFilesSchema>;
+export type Selection = z.infer<typeof SelectionSchema>;
+export type Template = z.infer<typeof TemplateSchema>;
+export type KitContent = z.infer<typeof KitContentSchema>;

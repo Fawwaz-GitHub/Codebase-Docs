@@ -11,10 +11,10 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 ## The one rule that matters most
 **The site describes a product that lives in another repo, and it's checked out at `kit/` (git submodule).**
 - Templates and picker data are **read from `kit/` at build time** by `src/content/`. Never copy, retype or "fix" kit text in this repo. If the kit is wrong, the fix goes to the kit repo.
-- Never edit files inside `kit/`. Never bump the submodule unless the task says so.
+- Never edit files inside `kit/` or `public/assets/` (the taste skill's files). Never bump the submodule unless the task says so.
 - Prose facts (install commands, file names, version) must match the kit exactly. Read them from `kit/` where possible. Otherwise copy them verbatim from `kit/README.md` and leave a `TODO: verify` if you can't check them.
 
-## Project map (planned; update after scaffolding)
+## Project map
 - `kit/`: codebase-docs-kit submodule (read-only)
 - `src/app/`: `layout.tsx` (Google Fonts links, the brand `:root` block, taste assets, metadata), `page.tsx` (composes sections), `globals.css` (Tailwind mapped onto the taste `--p-*` tokens)
 - `src/components/sections/`: one file per page section
@@ -22,15 +22,16 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 - `public/assets/`: the taste skill's assets (`system.css`, motion, ui, layout, icons), copied in as plain files. Don't edit them to pass a check
 - `src/content/`: typed loader + zod schemas for kit content; `generated/kit.json` is build output (git-ignored, never edit)
 - `scripts/`: build-time scripts (`build-content.ts`)
+- `src/content/kit/`: `schema.ts` (zod), `parse-selection.ts`, `parse-template.ts`, `load.ts`, `parse.test.ts`
 - `docs/`: architecture, glossary, decisions, specs
 
-## Commands (TODO: verify against `package.json` after scaffolding)
+## Commands
 - First clone: `git submodule update --init` · Install: `pnpm install`
 - Dev: `pnpm dev` (http://localhost:3000; runs `pnpm content` first)
 - Kit content only: `pnpm content` (fails on drift)
-- Typecheck: `pnpm typecheck` · Lint: `pnpm lint`
-- Test all: `pnpm test` · One file: `pnpm test <path>` (Vitest; parser tests live next to the loader)
-- Build: `pnpm build` (static export to `out/`) · Preview the build: `pnpm preview`
+- Typecheck: `pnpm typecheck` (content + `next typegen` + `tsc`) · Lint: `pnpm lint` (ESLint)
+- Test all: `pnpm test` · One file: `pnpm test src/content/kit/parse.test.ts` (Vitest)
+- Build: `pnpm build` (static export to `out/`) · Preview the build: `pnpm preview` (serves `out/` on http://localhost:3000)
 
 ## Conventions
 - TypeScript strict. No `any` without a comment saying why.
@@ -58,7 +59,7 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 ## Definition of done
 1. `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 2. No kit text was hand-copied; facts not loaded from `kit/` were checked against it.
-3. The taste skill's gate passes on the built page: `node ~/.claude/skills/design-taste-frontend/scripts/gate.mjs out/index.html --root out` → `GATE: PASS` (or `OPEN` with reasoned waivers). TODO: verify path after scaffolding.
+3. The taste skill's gate passes on the built page: `node ~/.claude/skills/design-taste-frontend/scripts/gate.mjs out/index.html --root out` → `GATE: PASS` (or `OPEN` with reasoned waivers). Arm it when the first section is built (taste SKILL.md, step 1).
 4. Vercel preview deploy builds. User-facing change → `CHANGELOG.md` "Unreleased" (once it exists).
 
 ## Commits & PRs
@@ -67,3 +68,21 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 
 ## More context
 UI: `DESIGN.md` · Architecture: `docs/ARCHITECTURE.md` · Terms: `docs/GLOSSARY.md` · Decisions: `docs/decisions/`
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

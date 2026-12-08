@@ -1,6 +1,6 @@
 # ADR-0001: Kit content comes from a git submodule pinned to a release tag, parsed at build time
 
-- **Status:** Proposed (TODO: maintainer to accept)
+- **Status:** Accepted (maintainer, 2026-12-08)
 - **Date:** 2026-12-08
 - **Deciders:** Fawwaz (maintainer)
 

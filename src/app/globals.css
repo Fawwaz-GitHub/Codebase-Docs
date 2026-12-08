@@ -1,0 +1,23 @@
+/*
+ * Tailwind is a helper layer only. The design system is the taste skill (public/assets/system.css,
+ * linked in layout.tsx) and its tokens win (DESIGN.md). No preflight: system.css sets the base.
+ * Tailwind's own colours and fonts are cleared, so the only colours available map to taste tokens.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme inline {
+  --color-*: initial;
+  --font-*: initial;
+
+  /* taste skill runtime tokens (system.css derives them from the --p-* block in layout.tsx) */
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+}

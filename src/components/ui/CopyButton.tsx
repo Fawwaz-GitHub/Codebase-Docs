@@ -1,0 +1,38 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * Copies `text` to the clipboard. Announces "Copied" politely for 2s.
+ * If the clipboard is blocked it says so; the code stays selectable either way.
+ */
+export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus("idle"), 2000);
+  }
+
+  return (
+    <>
+      <button type="button" className="btn btn--secondary btn--sm" onClick={copy}>
+        {status === "copied" ? "Copied" : status === "failed" ? "Select to copy" : label}
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {status === "copied" ? "Copied to clipboard" : status === "failed" ? "Copy failed; select the text instead" : ""}
+      </span>
+    </>
+  );
+}

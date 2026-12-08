@@ -1,7 +1,7 @@
 ---
 name: codebase-docs-kit website
 design_system: design-taste-frontend (tasteskill 2.5.1)
-tokens_source: src/app/layout.tsx (:root block printed by `start.mjs brand`) + public/assets/system.css   # TODO: verify after scaffolding
+tokens_source: src/app/layout.tsx (:root block printed by `start.mjs brand`) + public/assets/system.css
 ---
 
 # DESIGN.md
@@ -34,7 +34,7 @@ Re-dealing needs a reason the skill accepts (a clash or a failed check). Record 
 The client's own colours go through `start.mjs brand`, not a dealt palette:
 `--bg #071317` (Midnight Edition) · `--ink #E8F1F2` · `--accent #02A0A0` (Traditional Turquoise) · type `suse` · radius `sharp`.
 Keep the printed `:root` block as it is (`--p-bg`, `--p-surface #101c20`, `--p-muted #808b8e`, `--p-accent`, `--p-action`, and the `--p-inv-*` light band). Use only the system's tokens; never raw hex.
-- **One accent:** turquoise. **Pastel Orange `#FFBD65` is parked.** The brand command takes one accent. TODO: maintainer to confirm dropping it.
+- **One accent:** turquoise. Pastel Orange `#FFBD65` is **dropped** (maintainer, 2026-12-08): the brand command takes one accent.
 - **Dark page.** The page is dark, and `surface-pairs` adds light inverse bands (`--p-inv-*`). There's no separate light theme or `prefers-color-scheme` switch; the taste skill builds one page palette.
 - **Checked:** muted on bg 5.4:1, muted on surface 5.0:1, accent on surface 5.4:1, inverse muted 5.8:1, Midnight on turquoise buttons 5.9:1. The gate re-checks all text contrast.
 
@@ -43,7 +43,7 @@ SUSE for headlines and text, JetBrains Mono for code, commands and **every file 
 Loaded from Google Fonts with `display=swap`, using the exact `<link>` lines `start.mjs` printed (the taste skill's rule). Sizes, weights (display 500 on tech) and tracking come from `system.css` and the `:root` block. Don't set them by hand.
 
 ## Layout
-The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24px at 390), **one section per screen** (`--h: 1` or `2`), the hero alone on the first screen, equal left and right edges, ~60–80 words per screen. The earlier 1100px max width is dropped in favour of the system's 1280px column. TODO: maintainer to confirm.
+The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24px at 390), **one section per screen** (`--h: 1` or `2`), the hero alone on the first screen, equal left and right edges, ~60–80 words per screen. The earlier 1100px max width was dropped for the system's 1280px column (maintainer approved, 2026-12-08).
 
 ## Components
 Sections are Next.js components in `src/components/sections/` (one file each). Shared UI is in `src/components/ui/` (Button, CodeBlock with copy, Tabs, Badge, Card). Both **take the taste starter's markup and classes** (`assets/starter.html`, `assets/ui/*`, `system.css`). They are thin React wrappers, not a second design system.
@@ -73,3 +73,6 @@ Built page `out/index.html`, run with `--root out`:
 - Done means `gate.mjs` ends in `GATE: PASS` (or `OPEN` with each waiver reasoned in `.taste-skill/waivers.json`).
 
 These need the taste skill installed (`npx skills add Leonxlnx/taste-skill`).
+
+## Tailwind
+`src/app/globals.css` loads Tailwind's theme and utilities only (no preflight), with its colours and fonts cleared. The only colour utilities are the taste tokens (`bg-bg`, `text-ink`, `text-muted`, `bg-card`, `border-line`, `text-accent`, `bg-action`…). Use them for small layout glue. Taste classes come first and win.

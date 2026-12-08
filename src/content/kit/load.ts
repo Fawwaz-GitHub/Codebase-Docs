@@ -1,0 +1,69 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { KitContentError } from "./errors";
+import { parseSelection, SELECTION_PATH } from "./parse-selection";
+import { parseTemplate, TEMPLATES_DIR } from "./parse-template";
+import { KitContentSchema, type KitContent } from "./schema";
+
+export const KIT_REPO_URL = "https://github.com/Fawwaz-GitHub/codebase-docs-kit";
+const PLUGIN_PATH = ".claude-plugin/plugin.json";
+
+/**
+ * Read and validate everything the site shows from the kit checkout (default: ./kit, the git submodule).
+ * Build-time only (Node). Throws KitContentError on anything missing or misshapen.
+ */
+export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): KitContent {
+  if (!existsSync(path.join(kitDir, TEMPLATES_DIR))) {
+    throw new KitContentError(
+      TEMPLATES_DIR,
+      `not found in ${kitDir}. The kit submodule isn't checked out: run \`git submodule update --init\`.`,
+    );
+  }
+  const read = (rel: string) => {
+    const abs = path.join(kitDir, rel);
+    if (!existsSync(abs)) throw new KitContentError(rel, "file not found in the kit");
+    return readFileSync(abs, "utf8");
+  };
+
+  const commit = kitCommit(kitDir);
+  const blob = (rel: string) => `${KIT_REPO_URL}/blob/${commit}/${rel}`;
+
+  let version: unknown;
+  try {
+    version = JSON.parse(read(PLUGIN_PATH)).version;
+  } catch (error) {
+    if (error instanceof KitContentError) throw error;
+    throw new KitContentError(PLUGIN_PATH, `not valid JSON (${(error as Error).message})`);
+  }
+
+  const templateFiles = readdirSync(path.join(kitDir, TEMPLATES_DIR))
+    .filter((name) => name.endsWith(".md"))
+    .sort((a, b) => a.localeCompare(b));
+  if (templateFiles.length === 0) throw new KitContentError(TEMPLATES_DIR, "no .md templates found");
+  const templates = templateFiles.map((name) =>
+    parseTemplate(name, read(`${TEMPLATES_DIR}/${name}`), blob(`${TEMPLATES_DIR}/${name}`)),
+  );
+
+  const content = {
+    kit: { version, commit, repoUrl: KIT_REPO_URL },
+    templates,
+    selection: parseSelection(read(SELECTION_PATH)),
+  };
+
+  const result = KitContentSchema.safeParse(content);
+  if (!result.success) {
+    const issues = result.error.issues.map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`).join("\n");
+    throw new KitContentError("(parsed kit content)", `doesn't match the schema:\n${issues}`);
+  }
+  return result.data;
+}
+
+/** The exact commit the kit checkout is at, so GitHub links point at the same files the site shows. */
+function kitCommit(kitDir: string): string {
+  try {
+    return execFileSync("git", ["-C", kitDir, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    throw new KitContentError(".", `can't read the kit's git commit in ${kitDir}; is it a git submodule checkout?`);
+  }
+}

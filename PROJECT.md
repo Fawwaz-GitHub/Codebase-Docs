@@ -47,4 +47,4 @@ Accuracy (matches the kit) > Clarity > Speed/accessibility > Visual polish > Mor
 - No reported mismatch between the site and the kit repo.
 
 ## Status
-Phase 0: docs, design and stack set; scaffolding next. Waiting on approval of the content pipeline (ADR-0001) and the setup plan.
+Phase 1: scaffolded (Next.js static export, kit submodule at v0.1.0, content loader, shared UI). No sections built yet; next is spec 001.

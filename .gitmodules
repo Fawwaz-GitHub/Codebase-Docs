@@ -1,0 +1,3 @@
+[submodule "kit"]
+	path = kit
+	url = https://github.com/Fawwaz-GitHub/codebase-docs-kit.git
