@@ -47,4 +47,4 @@ Accuracy (matches the kit) > Clarity > Speed/accessibility > Visual polish > Mor
 - No reported mismatch between the site and the kit repo.
 
 ## Status
-Phase 0: docs set up, no code yet. Waiting on brand colours (see `DESIGN.md`) and stack approval (ADR-0001).
+Phase 0: docs set up and brand palette set (see `DESIGN.md`), no code yet. Waiting on stack approval (ADR-0001).

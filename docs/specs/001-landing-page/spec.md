@@ -31,6 +31,6 @@ There's no single page to share that explains the kit and gets someone to instal
 - Extra pages (per-example pages, rendered guide), blog, newsletter, analytics. Each needs its own spec.
 
 ## Open questions
-- Brand colours and fonts (DESIGN.md TODO).
+- Fonts (DESIGN.md TODO). Colours are settled.
 - Headline copy: write it, or provide options for the maintainer to pick?
 - Domain and analytics (PROJECT.md TODOs).
