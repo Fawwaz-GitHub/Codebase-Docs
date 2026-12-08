@@ -35,8 +35,13 @@ The client's own colours go through `start.mjs brand`, not a dealt palette:
 `--bg #071317` (Midnight Edition) · `--ink #E8F1F2` · `--accent #02A0A0` (Traditional Turquoise) · type `suse` · radius `sharp`.
 Keep the printed `:root` block as it is (`--p-bg`, `--p-surface #101c20`, `--p-muted #808b8e`, `--p-accent`, `--p-action`, and the `--p-inv-*` light band). Use only the system's tokens; never raw hex.
 - **One accent:** turquoise. Pastel Orange `#FFBD65` is **dropped** (maintainer, 2026-12-08): the brand command takes one accent.
-- **Dark page.** The page is dark, and `surface-pairs` adds light inverse bands (`--p-inv-*`). There's no separate light theme or `prefers-color-scheme` switch; the taste skill builds one page palette.
-- **Checked:** muted on bg 5.4:1, muted on surface 5.0:1, accent on surface 5.4:1, inverse muted 5.8:1, Midnight on turquoise buttons 5.9:1. The gate re-checks all text contrast.
+- **Themes: dark (default), light, system** (spec 002, maintainer decision 2026-12-08). Both palettes are printed by `start.mjs brand` and kept as printed in `layout.tsx`:
+  - dark: `--bg #071317 --ink #E8F1F2 --accent #02A0A0`
+  - light: `--bg #F3F8F8 --ink #071317 --accent #027D7D` (turquoise darkened for contrast; buttons are `#027d7d` with `#f3f8f8` text, 4.6:1)
+  - `<html data-theme="dark|light">` is set before first paint from `localStorage.theme` (`light`, `dark` or `system`; default system). Without JS, `prefers-color-scheme` decides.
+  - `surface-pairs` still adds inverse bands (`--p-inv-*`) in both themes.
+  - The hero effect (`silk-folds`) and `sky` ground were dealt for dark. When the hero is built, check them in light and re-deal with `effects.mjs --palette light` if needed; record it here.
+- **Checked:** dark: muted on bg 5.4:1, muted on surface 5.0:1, accent on surface 5.4:1, inverse muted 5.8:1, Midnight on turquoise buttons 5.9:1. Light: ink 17.6:1, accent 4.6:1, buttons 4.6:1. The gate re-checks all text contrast.
 
 ## Typography
 SUSE for headlines and text, JetBrains Mono for code, commands and **every file name** (`AGENTS.md`, `docs/specs/`).
@@ -45,8 +50,10 @@ Loaded from Google Fonts with `display=swap`, using the exact `<link>` lines `st
 ## Layout
 The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24px at 390), **one section per screen** (`--h: 1` or `2`), the hero alone on the first screen, equal left and right edges, ~60–80 words per screen. The earlier 1100px max width was dropped for the system's 1280px column (maintainer approved, 2026-12-08).
 
+**Header** (spec 002): the taste `nav-mega` bar at **64px** (`--nav: 64px` from 640px up; 56px on a phone, as taste sets it). The bottom hairline shows only after scrolling. The section on screen is marked with the taste "current" line (`aria-current="location"`). Native smooth scroll on link clicks, off under reduced motion. Below 1024px: logo + Install + menu sheet. Templates opens the one small menu (template file names).
+
 ## Components
-Sections are Next.js components in `src/components/sections/` (one file each). Shared UI is in `src/components/ui/` (Button, CodeBlock with copy, Tabs, Badge, Card). Both **take the taste starter's markup and classes** (`assets/starter.html`, `assets/ui/*`, `system.css`). They are thin React wrappers, not a second design system.
+Sections are Next.js components in `src/components/sections/` (one file each). Shared UI is in `src/components/ui/` (Button, CodeBlock with copy, Tabs, Badge, Card, ThemeToggle). Both **take the taste starter's markup and classes** (`assets/starter.html`, `assets/ui/*`, `system.css`). They are thin React wrappers, not a second design system.
 - Buttons: the dealt `arrow` style, one button pair across the page; labels are a verb + object ("Install the skill").
 - Cards: one card family (`cards.md`). Feature cards show UI fragments, real icons (`icons.mjs`), or pulsing diagram cards (0–2).
 - Tabs: the system's tabs (keyboard, never timed).

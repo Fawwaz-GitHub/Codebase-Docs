@@ -21,3 +21,66 @@
   --color-action: var(--action);
   --color-action-ink: var(--action-ink);
 }
+
+/* ---------------------------------------------------------------- header (spec 002)
+ * Page CSS on top of the taste nav (public/assets/system.css). Unlayered, with selectors one step more
+ * specific than system.css so the order of stylesheets doesn't matter. One motion language: the taste
+ * --dur / --ease tokens; opacity and transform only (emilkowalski-motion); nothing under reduced motion.
+ */
+
+/* C1: 64px bar from 640px up (taste: 72); the phone keeps taste's 56 */
+@media (min-width: 640px) {
+  html:root { --nav: 64px; }
+}
+
+/* C6: native smooth scroll for in-page links, never a library; instant under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  html:root { scroll-behavior: smooth; }
+}
+
+/* C2: the hairline shows only once the page has scrolled (and while the sheet is open) */
+header.nav { border-bottom-color: transparent; transition: border-color 160ms var(--ease); }
+header.nav:is([data-scrolled], .is-open) { border-bottom-color: var(--line); }
+
+/* the section on screen: the taste "current" line (still, no glide), set by HeaderBehaviour */
+header.nav .nav__link[aria-current="location"]::after {
+  content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: currentColor;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  header.nav .nav__link[aria-current="location"]::after { left: var(--s-2); right: var(--s-2); }
+}
+
+/* GitHub: the real mark (white on the dark theme), the label and the build-time star count */
+header.nav .nav__github { gap: var(--s-2); }
+header.nav .nav__github-mark { width: 18px; height: 18px; }
+html:not([data-theme="light"]) header.nav .nav__github-mark { filter: invert(1); }
+@media (prefers-color-scheme: light) { html:not([data-theme]) header.nav .nav__github-mark { filter: none; } }
+header.nav .nav__stars { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Templates menu: file names in mono */
+header.nav .menu-col__file { font-family: var(--font-mono); font-weight: 400; font-size: var(--t-small); color: var(--ink); }
+
+/* theme toggle: one segmented control, the secondary button's border */
+.theme-toggle { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--r-btn); }
+.theme-toggle__option {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: calc(var(--r-btn) * 0.75);
+  background: transparent; color: var(--muted); cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.theme-toggle__option:hover { color: var(--ink); }
+.theme-toggle__option[aria-checked="true"] { background: color-mix(in oklab, var(--ink) 10%, var(--bg)); color: var(--ink); }
+.theme-toggle__option:active { transform: scale(.96); }
+
+@media (max-width: 1023px) {
+  /* in the sheet's foot: a full-width row with 44px targets */
+  header.nav.is-open .theme-toggle { justify-content: center; width: 100%; }
+  header.nav.is-open .theme-toggle__option { flex: 1; height: 44px; }
+  header.nav.is-open .nav__github { order: 1; }
+  header.nav.is-open .nav__link[aria-current="location"]::after { left: 0; right: auto; width: 24px; bottom: 10px; }
+
+  /* the sheet opens with the taste menu motion: a 6px drop and a fade, 200ms */
+  @media (prefers-reduced-motion: no-preference) {
+    header.nav.is-open :is(.nav__links, .nav__actions) { animation: sheet-in 200ms var(--ease) both; }
+  }
+}
+@keyframes sheet-in { from { opacity: 0; transform: translateY(-6px); } }

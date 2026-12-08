@@ -18,7 +18,7 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 - `kit/`: codebase-docs-kit submodule (read-only)
 - `src/app/`: `layout.tsx` (Google Fonts links, the brand `:root` block, taste assets, metadata), `page.tsx` (composes sections), `globals.css` (Tailwind mapped onto the taste `--p-*` tokens)
 - `src/components/sections/`: one file per page section
-- `src/components/ui/`: Button, CodeBlock, Tabs, Badge, Card: thin wrappers over the taste skill's markup and classes (see `DESIGN.md`)
+- `src/components/ui/`: Button, CodeBlock, Tabs, Badge, Card, ThemeToggle: thin wrappers over the taste skill's markup and classes (see `DESIGN.md`)
 - `public/assets/`: the taste skill's assets (`system.css`, motion, ui, layout, icons), copied in as plain files. Don't edit them to pass a check
 - `src/content/`: typed loader + zod schemas for kit content; `generated/kit.json` is build output (git-ignored, never edit)
 - `scripts/`: build-time scripts (`build-content.ts`)

@@ -1,13 +1,23 @@
+import { Header } from "@/components/sections/Header";
 import { kitContent } from "@/content";
+import { getStarCount } from "@/content/github";
+import { templateNavGroups } from "@/content/templates-nav";
 
 /*
- * The one page. It composes the sections in src/components/sections/ (one file each, none built yet)
+ * The one page. It composes the sections in src/components/sections/ (one file each)
  * and passes each one its data from kitContent: never read kit/ here.
  *
- * Planned order (spec 001 + the taste deal in DESIGN.md):
- *   Header (nav-mega) · Hero (collage) · Problem (word-highlight) · Kit · FilePicker · TemplateGallery
- *   · Jobs · Install · Close (close-type) · Footer (footer-columns)
+ * Order (spec 001 + the taste deal in DESIGN.md):
+ *   Header (built, spec 002) · Hero (collage) · Why (word-highlight) · Kit · Picker · Templates
+ *   · Jobs · Install · FAQ · Close (close-type) · Footer (footer-columns)
  */
-export default function Home() {
-  return <main id="top" data-kit-version={kitContent.kit.version} />;
+export default async function Home() {
+  // build time only (static export); null on any failure, never breaks the build (spec 002)
+  const stars = await getStarCount();
+  return (
+    <>
+      <Header stars={stars} templateGroups={templateNavGroups(kitContent)} />
+      <main id="top" data-kit-version={kitContent.kit.version} />
+    </>
+  );
 }

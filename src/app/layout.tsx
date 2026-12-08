@@ -4,21 +4,47 @@ import "./globals.css";
 /*
  * The page shell follows the taste skill's starter (public/assets/starter.html) and the deal in DESIGN.md:
  * software page · radius sharp · ground sky · buttons arrow · SUSE + JetBrains Mono · brand colours.
- * The :root block is exactly what `start.mjs brand` printed (DESIGN.md, Colour). Don't edit it by hand.
+ * Both palettes are exactly what `start.mjs brand` printed (DESIGN.md, Colour). Don't edit them by hand.
  */
-const BRAND_ROOT = `
-:root {
+const PALETTE_DARK = `
   --p-bg: #071317; --p-surface: #101c20; --p-ink: #e8f1f2; --p-muted: #808b8e;
   --p-accent: #02a0a0; --p-accent-ink: #071317; --p-action: #02a0a0; --p-action-ink: #071317;
   --p-inv-bg: #e8f1f2; --p-inv-surface: #d6dfe1; --p-inv-ink: #071317; --p-inv-muted: #525e61;
   --p-inv-accent: #071317; --p-inv-accent-ink: #e8f1f2; --p-inv-action: #071317; --p-inv-action-ink: #e8f1f2;
+  color-scheme: dark;`;
+
+const PALETTE_LIGHT = `
+  --p-bg: #f3f8f8; --p-surface: #e5ebeb; --p-ink: #071317; --p-muted: #5e686a;
+  --p-accent: #027d7d; --p-accent-ink: #f3f8f8; --p-action: #027d7d; --p-action-ink: #f3f8f8;
+  --p-inv-bg: #071317; --p-inv-surface: #142024; --p-inv-ink: #f3f8f8; --p-inv-muted: #8f989a;
+  --p-inv-accent: #027d7d; --p-inv-accent-ink: #f3f8f8; --p-inv-action: #027d7d; --p-inv-action-ink: #f3f8f8;
+  color-scheme: light;`;
+
+const TYPE = `
   --font-display: "SUSE", system-ui, sans-serif;
   --font-text: "SUSE", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --display-weight: 500;
   --display-tracking: -0.03em;
-  --display-tracking-xl: -0.04em;
+  --display-tracking-xl: -0.04em;`;
+
+/* Dark is the default. The pre-paint script sets data-theme; without JS the system preference decides. */
+const BRAND_ROOT = `
+:root {${PALETTE_DARK}${TYPE}
+}
+html[data-theme="light"] {${PALETTE_LIGHT}
+}
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) {${PALETTE_LIGHT}
+  }
 }`;
+
+/**
+ * Runs before first paint (spec 002): reads the saved choice (light | dark | system, default system),
+ * sets <html data-theme> and data-theme-pref, so there is no flash of the wrong theme.
+ * ThemeToggle keeps them in step afterwards.
+ */
+const THEME_SCRIPT = `(function(){var d=document.documentElement,p;try{p=localStorage.getItem('theme')}catch(e){}if(p!=='light'&&p!=='dark')p='system';var t=p==='system'?(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;d.setAttribute('data-theme-pref',p);d.setAttribute('data-theme',t)})()`;
 
 /** The dealt moments (DESIGN.md): preloaded here, mounted by system.js. */
 const MOMENTS = ["iris-opens", "word-highlight"];
@@ -66,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="stylesheet" href="/assets/layout/layout.css" />
         <link rel="stylesheet" href="/assets/icons/icon.css" />
         <style dangerouslySetInnerHTML={{ __html: BRAND_ROOT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="stylesheet" href="/assets/ui/base.css" />
         <script
           dangerouslySetInnerHTML={{
