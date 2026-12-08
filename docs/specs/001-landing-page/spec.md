@@ -1,0 +1,36 @@
+# Spec 001: Landing page
+**Status:** Draft (needs maintainer approval)
+**Goal:** PROJECT.md goals #1, #2, #3
+
+## Why
+There's no single page to share that explains the kit and gets someone to install it. The GitHub README is good for people already on the repo but not as a first impression.
+
+## User stories
+- As a **developer building with AI agents**, I want to understand in one screen why agents need these docs, so I can decide if the kit is worth two minutes.
+- As a **developer**, I want to copy the install commands in one click, so I can try it right away.
+- As a **freelancer**, I want to see that it handles client work and handover, so I know it fits my projects.
+- As someone **not using Claude**, I want to see that the templates work with any AI tool.
+
+## Acceptance criteria
+- [ ] **Hero:** headline + one-line explanation of the problem, primary "Install" CTA (scrolls to install), secondary "View on GitHub" link.
+- [ ] **Problem:** agents start every session knowing nothing and guess confidently (wording from the kit's PROJECT.md, not invented).
+- [ ] **What's in the kit:** guide, skill, templates, examples, each linking to its folder on GitHub.
+- [ ] **What it writes:** the core files (`PROJECT.md`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, …) with one line each, plus "AGENTS.md is the source of truth; CLAUDE.md points to it".
+- [ ] **Three jobs:** set up, audit, phase upgrade, each linking to its fictional example.
+- [ ] **Install:** Option A (plugin) and Option B (copy the skill folder), copied verbatim from the kit README, each in a CodeBlock with a copy button; "Not using Claude?" line linking to the templates.
+- [ ] **Footer:** GitHub, MIT license, current version (from the kit's CHANGELOG), "issues only, no PRs for now" note linking to CONTRIBUTING.
+- [ ] All kit facts come from `src/content/`; none are hard-coded in components.
+- [ ] Works without JS (except copy), passes AA contrast in all themes, keyboard-navigable, no layout shift.
+- [ ] Unique title, meta description and Open Graph image.
+
+## Edge cases
+- Clipboard API blocked → text stays selectable, button shows nothing misleading.
+- Very narrow screens (320px) → code blocks scroll horizontally, never wrap commands mid-token.
+
+## Out of scope
+- Extra pages (per-example pages, rendered guide), blog, newsletter, analytics. Each needs its own spec.
+
+## Open questions
+- Brand colours and fonts (DESIGN.md TODO).
+- Headline copy: write it, or provide options for the maintainer to pick?
+- Domain and analytics (PROJECT.md TODOs).

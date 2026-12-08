@@ -1,0 +1,50 @@
+# PROJECT.md — codebase-docs-kit website
+
+**One line:** A small, fast marketing site that explains what [codebase-docs-kit](https://github.com/Fawwaz-GitHub/codebase-docs-kit) is and gets developers to install it.
+
+## Context
+- **Type:** Open source marketing site for an open source project (the kit is MIT; TODO: choose this repo's license)
+- **Built by:** one maintainer (Fawwaz), working with AI coding agents
+- **Stakeholders:** the maintainer decides scope, copy and design, and approves every change.
+- **The product it sells:** the kit itself lives in its own repo. Its [PROJECT.md](https://github.com/Fawwaz-GitHub/codebase-docs-kit/blob/main/PROJECT.md) keeps the website out of that repo on purpose. This repo is where the site lives.
+
+## The problem
+The kit's GitHub README does the job for people who already landed on the repo, but it's a poor first impression for everyone else. There's no single link to share that explains in under a minute what the kit does, why AI agents need these docs, and how to install it. People who'd benefit don't know which Markdown files to write, and a repo page doesn't sell that problem.
+
+## Who it's for
+1. **Developers building with AI agents**: want to see quickly what the kit gives them and copy the install command.
+2. **Freelancers doing client work**: want to know that it covers client projects and handover.
+3. **Solo SaaS builders**: want to know it's lightweight and won't add process overhead.
+
+(Same audiences as the kit's PROJECT.md. Keep them in step.)
+
+## Goals
+1. A visitor understands **what the kit is and why it matters within one screen** (hero + problem statement).
+2. A visitor can **copy the install command in one click** and reach the GitHub repo from every page.
+3. Every fact on the site (commands, file names, version, features) **matches the kit repo exactly**.
+4. The site is **fast and accessible**: TODO: confirm targets. Proposed: Lighthouse ≥ 95 in every category, WCAG 2.1 AA.
+
+## Non-goals: do NOT build
+- **A copy of the guide, templates or skill.** The kit repo is the source of truth; the site links to it. (Might come back as build-time rendering from the kit repo; that needs a spec and ADR first.)
+- Accounts, login, newsletter sign-up, comments, or any backend / database.
+- A paid tier, pricing page or "pro" content (the kit has no paid tier).
+- A blog in v1. TODO: confirm.
+- Made-up social proof: no invented testimonials, user counts, star counts or company logos.
+- Tracking cookies or third-party ad/analytics scripts. TODO: decide whether privacy-friendly, cookieless analytics is wanted.
+
+## Constraints
+- Solo maintainer: keep it small enough for one person to keep correct, with no build step or service that needs babysitting.
+- Static output only, so it can be hosted for free. Stack and hosting: see [ADR-0001](docs/decisions/0001-stack-and-hosting.md) (Proposed).
+- Examples or screenshots use the kit's fictional examples only (fitzone-booking, sunrise-dental, taskboard-audit). No real client data.
+- TODO: launch date, if there is one.
+- TODO: domain name.
+
+## Priorities (when in doubt)
+Accuracy (matches the kit) > Clarity > Speed/accessibility > Visual polish > More pages
+
+## Success metrics
+- TODO: confirm. Proposed: plugin installs and GitHub stars going up after launch, and clicks on the copy-install button (only if analytics is approved).
+- No reported mismatch between the site and the kit repo.
+
+## Status
+Phase 0: docs set up, no code yet. Waiting on brand colours (see `DESIGN.md`) and stack approval (ADR-0001).
