@@ -54,5 +54,37 @@
     "licence": "ISC",
     "trademark": false,
     "site": "https://lucide.dev"
+  },
+  {
+    "file": "search.svg",
+    "set": "ui",
+    "source": "npm @iconify-json/lucide@1.2.100",
+    "licence": "ISC",
+    "trademark": false,
+    "site": "https://lucide.dev"
+  },
+  {
+    "file": "message-circle-question.svg",
+    "set": "ui",
+    "source": "npm @iconify-json/lucide@1.2.100",
+    "licence": "ISC",
+    "trademark": false,
+    "site": "https://lucide.dev"
+  },
+  {
+    "file": "shield-check.svg",
+    "set": "ui",
+    "source": "npm @iconify-json/lucide@1.2.100",
+    "licence": "ISC",
+    "trademark": false,
+    "site": "https://lucide.dev"
+  },
+  {
+    "file": "scissors.svg",
+    "set": "ui",
+    "source": "npm @iconify-json/lucide@1.2.100",
+    "licence": "ISC",
+    "trademark": false,
+    "site": "https://lucide.dev"
   }
 ]

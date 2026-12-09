@@ -6,7 +6,12 @@ import { escapeHtml } from "./escape";
  * `<span class="md-…">`. With the tags removed and the entities decoded it is the file, byte for byte (tested).
  */
 export function markdownViewHtml(body: string): string {
-  return highlightMarkdown(body)
-    .map((line) => line.map((t) => (t.kind === "text" ? escapeHtml(t.text) : `<span class="md-${t.kind}">${escapeHtml(t.text)}</span>`)).join(""))
-    .join("\n");
+  return markdownViewLines(body).join("\n");
+}
+
+/** The same, one HTML string per line of the file (spec 009 wraps each line to show fewer on a phone). */
+export function markdownViewLines(body: string): string[] {
+  return highlightMarkdown(body).map((line) =>
+    line.map((t) => (t.kind === "text" ? escapeHtml(t.text) : `<span class="md-${t.kind}">${escapeHtml(t.text)}</span>`)).join(""),
+  );
 }

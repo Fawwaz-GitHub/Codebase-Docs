@@ -513,3 +513,95 @@ html:not([data-theme]) main > .before-after--media { --h: 2; --hm: 2; }
   html:not([data-motion="off"]) .tpl:is(:target, :first-child), html:not([data-motion="off"]) .tpl__file { animation: tpl-in 160ms var(--ease); }
 }
 @keyframes tpl-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------------------------------------------------------------- how it works (spec 009)
+ * The skill's three jobs as taste tabs. From 1024 a panel is two columns: the job, the prompt and the steps (5),
+ * the excerpt in a terminal-styled .frame, the files written and the example's link (7). The terminal is the
+ * gallery's Markdown view in a frame with a slim bar; nothing types or loops in it (the hero holds the page's
+ * one loop). Motion: the shown panel fades in over 160ms, rising 4px (opacity and transform only), resting under
+ * reduced motion; the file badges answer hover like every link. Nothing moves with the scroll.
+ */
+.section.how { --h: 1; }
+@media (min-width: 1024px) { .section.how { --h: 2; } }
+
+/* stacked without JS; with JS only the selected panel, from the first paint (system.js then sets [hidden]) */
+html[data-theme] .how__tabs.tabs-stack > .tabs__panels > [role="tabpanel"] { display: none; }
+html[data-theme] .how__tabs:has(> [role="tablist"] > :nth-child(1 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(1),
+html[data-theme] .how__tabs:has(> [role="tablist"] > :nth-child(2 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(2),
+html[data-theme] .how__tabs:has(> [role="tablist"] > :nth-child(3 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(3),
+html[data-theme] .how__tabs:has(> [role="tablist"] > :nth-child(4 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(4) { display: block; }
+
+.how__panel { row-gap: var(--s-7); align-items: start; }
+.how__side { display: grid; gap: var(--s-5); align-content: start; }
+.how__job { margin: 0; font-size: var(--t-card); font-weight: 500; text-wrap: pretty; }
+html[data-theme] .how__job-name { display: none; }
+html[data-theme] .how__job::first-letter { text-transform: uppercase; }
+.how__label { margin: 0; font: 500 var(--t-label)/1.4 var(--font-text); color: var(--muted); }
+.how__ask { display: grid; gap: var(--s-2); padding: var(--s-4); border: 1px solid var(--line); border-left: 2px solid var(--accent);
+  border-radius: var(--r-sm); background: color-mix(in oklab, var(--ink) 4%, transparent); }
+.how__prompt { margin: 0; font: 400 var(--t-small)/1.55 var(--font-mono); color: var(--ink); }
+.how__steps { margin: 0; padding: 0; list-style: none; counter-reset: how; display: grid; gap: var(--s-3); }
+.how__steps li { counter-increment: how; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: var(--s-3); line-height: 1.5; }
+.how__steps li > span { padding-top: 1px; }
+.how__steps li::before { content: counter(how); display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); font: 500 var(--t-label)/1 var(--font-mono); color: var(--accent); }
+
+.how__out { min-width: 0; }
+.how__full { justify-self: start; }
+.frame.how__term { display: grid; justify-content: stretch; align-items: start; width: 100%; padding: 0; text-align: left; overflow: hidden; }
+.frame.how__term::before { content: none; }
+.how__bar { display: flex; align-items: center; gap: var(--s-3); min-width: 0; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+.how__dots { display: inline-flex; gap: 6px; flex: none; }
+.how__dots i { width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); }
+.how__path { font-size: var(--t-label); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.how__pre { margin: 0; padding: var(--s-4) var(--s-5); font: 400 var(--t-small)/1.65 var(--font-mono); color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+/* headings in the ink here: the accent on the frame's surface is under 4.5:1 in the light theme */
+.how__pre .md-heading { color: var(--ink); }
+.how__foot { display: flex; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--line); }
+.how__more { font-size: var(--t-label); }
+.how__files { display: grid; gap: var(--s-3); }
+.how__filelinks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.how__file { display: inline-flex; min-height: 44px; align-items: center; border-radius: var(--r-sm); }
+.how__file .badge--file { font-size: var(--t-label); transition: border-color 160ms var(--ease); }
+.how__file:is(:hover, :focus-visible) .badge--file { border-color: var(--line-strong); }
+.how__filenames { display: none; margin: 0; font-size: var(--t-label); line-height: 1.7; }
+.how__line { display: block; }
+.how__n-phone { display: none; }
+
+.how__principles { list-style: none; margin: var(--s-8) 0 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3) var(--s-6); }
+.how__principles li { display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-small); color: var(--ink); }
+.how__icon { flex: none; color: var(--muted); }
+@media (max-width: 639px) {
+  .how__path { white-space: normal; overflow-wrap: anywhere; }
+  .how__line:nth-child(n + 9) { display: none; }
+  .how__filelinks { display: none; }
+  .how__filenames { display: block; }
+  .how__pre { padding: var(--s-3) var(--s-4); font-size: var(--t-label); line-height: 1.55; }
+  .how__steps li { font-size: var(--t-small); }
+  .how__side { gap: var(--s-3); }
+  .how__n-wide { display: none; }
+  .how__n-phone { display: inline; }
+  .how__panel { row-gap: var(--s-5); }
+  .how__steps { gap: var(--s-2); }
+  .how__ask { padding: var(--s-3); }
+  .how__foot { padding: var(--s-2) var(--s-4); }
+  .how__side { gap: var(--s-4); }
+  .how__principles { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-2); margin-top: var(--s-6); }
+  .how__principles li { align-items: start; }
+}
+@media (min-width: 640px) { .how__principles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .how__principles { grid-template-columns: repeat(4, max-content); justify-content: space-between; }
+  /* the .wrap is the section's full-height column (system.css): the strip sits at its foot, so switching to a
+     shorter or longer tab never moves it */
+  .how__tabs { margin-bottom: var(--s-6); }
+  .how__principles { margin-top: auto; }
+  .how__panel { column-gap: var(--gutter); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .how__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
+}
+@keyframes how-in { from { opacity: 0; transform: translateY(4px); } }

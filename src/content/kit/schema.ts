@@ -102,6 +102,13 @@ export const KitContentSchema = z.object({
   }),
   /** The skill's steps, from SKILL.md's "## Step N — Name" headings (the hero's small card, spec 003). */
   skillSteps: z.array(z.string().min(1)).min(1),
+  /** SKILL.md itself (spec 009): its jobs in order, its headings and its text, for the site's source checks. */
+  skill: z.object({
+    url: z.url(),
+    jobs: z.array(z.string().min(1)).min(1),
+    headings: z.array(z.string()),
+    text: z.string().min(1),
+  }),
   templates: z.array(TemplateSchema).min(1),
   selection: SelectionSchema,
   /**
@@ -116,6 +123,24 @@ export const KitContentSchema = z.object({
         path: z.string().regex(/^examples\/[A-Za-z0-9._/-]+\.md$/),
         body: z.string().min(1),
         githubUrl: z.url(),
+      }),
+    )
+    .nullable(),
+  /**
+   * The worked examples as runs of the skill (spec 009), from the kit README's Examples table: null while the table
+   * has no Prompt and Files written columns. Each file body is exactly as in the kit.
+   */
+  exampleRuns: z
+    .array(
+      z.object({
+        job: z.string().min(1),
+        folder: z.string().regex(/^examples\/[A-Za-z0-9._-]+\/$/),
+        shows: InlineSchema,
+        prompt: z.string().min(1),
+        treeUrl: z.url(),
+        files: z
+          .array(z.object({ path: z.string().min(1), body: z.string(), githubUrl: z.url() }))
+          .min(1),
       }),
     )
     .nullable(),
@@ -145,3 +170,4 @@ export type Template = z.infer<typeof TemplateSchema>;
 export type KitExample = NonNullable<KitContent["examples"]>[number];
 export type KitLayer = KitContent["layers"]["items"][number];
 export type KitContent = z.infer<typeof KitContentSchema>;
+export type KitExampleRun = NonNullable<KitContent["exampleRuns"]>[number];

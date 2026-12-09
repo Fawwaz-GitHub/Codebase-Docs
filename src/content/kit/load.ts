@@ -4,6 +4,7 @@ import path from "node:path";
 import { KitContentError } from "./errors";
 import { FILE_GUIDE_PATH, GUIDE_PATH, parseFileGuideHeadings, parseGuideLayers } from "./parse-guide";
 import { parseExampleRefs, README_PATH } from "./parse-examples";
+import { parseExampleRuns, parseHeadings, parseSkillJobs } from "./parse-runs";
 import { parseSelection, SELECTION_PATH } from "./parse-selection";
 import { LICENSE_PATH, parseLicense, parseSkillSteps, SKILL_PATH } from "./parse-skill";
 import { parseTemplate, TEMPLATES_DIR } from "./parse-template";
@@ -60,11 +61,28 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
     return { template: ref.template, path: ref.path, body, githubUrl: blob(ref.path) };
   }) ?? null;
 
+  const skillText = read(SKILL_PATH);
+  const skill = { url: blob(SKILL_PATH), jobs: parseSkillJobs(skillText), headings: parseHeadings(skillText), text: skillText };
+  const exampleRuns =
+    parseExampleRuns(read(README_PATH))?.map((run) => {
+      if (!skill.jobs.includes(run.job)) {
+        throw new KitContentError(README_PATH, `the Examples table names the job "${run.job}", which isn't one of the skill's (${skill.jobs.join(", ")})`);
+      }
+      if (!existsSync(path.join(kitDir, run.folder))) throw new KitContentError(README_PATH, `the Examples table names ${run.folder}, which isn't in the kit`);
+      return {
+        ...run,
+        treeUrl: `${KIT_REPO_URL}/tree/${commit}/${run.folder.replace(/\/$/, "")}`,
+        files: run.files.map((file) => ({ path: file, body: read(run.folder + file), githubUrl: blob(run.folder + file) })),
+      };
+    }) ?? null;
+
   const content = {
     kit: { version, commit, repoUrl: KIT_REPO_URL, license: parseLicense(read(LICENSE_PATH)) },
-    skillSteps: parseSkillSteps(read(SKILL_PATH)),
+    skillSteps: parseSkillSteps(skillText),
+    skill,
     templates,
     examples,
+    exampleRuns,
     selection: parseSelection(read(SELECTION_PATH)),
     fileGuide: { url: blob(FILE_GUIDE_PATH), entries: parseFileGuideHeadings(read(FILE_GUIDE_PATH)) },
     layers: (() => {

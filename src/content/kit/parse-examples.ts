@@ -43,7 +43,7 @@ export function parseExampleRefs(source: string): ExampleRef[] | null {
 }
 
 /** Code spans in a cell, also inside a link (`[`path`](path)`). */
-function codeSpans(cell: TableCell | undefined): string[] {
+export function codeSpans(cell: TableCell | undefined): string[] {
   const out: string[] = [];
   const walk = (nodes: RootContent[]) => {
     for (const node of nodes) {

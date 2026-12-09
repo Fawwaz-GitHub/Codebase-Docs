@@ -1,8 +1,15 @@
 # Spec 009: How it works (#how-it-works)
-**Status:** Draft: waiting for the maintainer's answers to H1–H9 below
+**Status:** Built (2026-12-09), not on the page yet: it mounts after the gallery at the kit bump. H1–H9 approved as recommended ("go with all recommendations"), with the build notes below.
 **Goal:** PROJECT.md goal #1 (what the kit is, quickly) · #3 (every fact matches the kit). Covers spec 001's "Three jobs" line.
 
 Numbered 009 because 008 is the template gallery (the request said `008-how-it-works`).
+
+## Build notes (2026-12-09)
+- **Kit (H2, H5, H6):** the README Examples table has **Prompt** and **Files written** columns, plus a sentence on what they mean, on the kit branch `selection-explicit-types` (third commit; not pushed: no Claude GitHub App on codebase-docs-kit). The prompts and the phase upgrade's file list are drafts for the maintainer to check there. The upgrade lists the six files the Phase 2 table and the README name for a client handover: `docs/HANDOVER.md`, both runbooks, `SECURITY.md`, `CHANGELOG.md` and `docs/COMPLIANCE.md`.
+- **Excerpt rule (H4):** 14 whole lines from the named heading or the top, cut back to a blank line, **not** stopped at the next heading (so the audit's excerpt runs from "The short version" into the first findings). A phone shows the first 8 of them; the "more lines" count is right for each width.
+- **Files written:** linked file-name badges from 640 up; on a phone the names are plain mono text (ten 44px links would take a screen), and "See the full example on GitHub" opens them all.
+- **Layout:** the excerpt shows whole, never in a scroll pane (the taste checker reads a clipped pane as cut text). From 1024 the principles strip sits at the foot of the section (`margin-top: auto` in the `.wrap` column), so it never moves when the tab changes. The strip has no rule above it (taste: parts are told apart by air, not lines). One screen below 1024, two from 1024; a phone fits two in every tab (measured).
+- **Taste checks:** the layout check passes at 1440, 1024, 820, 768 and 390. Open, as on the other sections: `no-visual` (the checker doesn't count the terminal frame as a mock) and `cta` (no closing section yet). The gap above it comes from the gallery's two screens.
 
 ## Why
 The page says what the kit is and which files you need, but not what happens when you run the skill. The kit's three worked examples show exactly that, one for each of the skill's jobs. This section shows the job, what you'd ask, what the skill does and what it wrote, quoting the real example files instead of describing them.
@@ -100,9 +107,10 @@ All in `src/content/how-it-works.ts`, typed, with the kit text read at build tim
 - **Risks:** the section's height against two screens (measured); kit text WARNs in copy-lint (accepted as kit text).
 
 ## Tasks
-- [ ] K-1. Kit README Examples table: Prompt and Files written columns; CHANGELOG (kit branch).
-- [ ] 1. Loader: the README Examples table with the new columns; drift errors; tests.
-- [ ] 2. `how-it-works.ts`: tabs, steps and principles with source checks, excerpt slicer; tests (byte for byte).
-- [ ] 3. `HowItWorks.tsx` + CSS: tabs, two columns, terminal frame, files, strip; JS off.
-- [ ] 4. Motion (emilkowalski-motion, inside the taste rules) and the taste checks at five widths, both themes.
-- [ ] 5. DESIGN.md, ARCHITECTURE.md, spec 001; at the kit bump, mount it in `page.tsx` after the gallery.
+- [x] K-1. Kit README Examples table: Prompt and Files written columns; CHANGELOG (kit branch).
+- [x] 1. Loader: the README Examples table with the new columns; drift errors; tests.
+- [x] 2. `how-it-works.ts`: tabs, steps and principles with source checks, excerpt slicer; tests (byte for byte).
+- [x] 3. `HowItWorks.tsx` + CSS: tabs, two columns, terminal frame, files, strip; JS off.
+- [x] 4. Motion (emilkowalski-motion, inside the taste rules) and the taste checks at five widths, both themes.
+- [x] 5. DESIGN.md, ARCHITECTURE.md, spec 001.
+- [ ] 6. At the kit bump: mount `<HowItWorks {...howItWorksData(kitContent)} />` in `page.tsx` after the gallery; run the tests on the real columns; PROJECT.md status.
