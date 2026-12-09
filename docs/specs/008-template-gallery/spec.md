@@ -1,5 +1,5 @@
 # Spec 008: Template gallery (#templates)
-**Status:** Draft: waiting for the maintainer's answers to G1–G10 below
+**Status:** Built (2026-12-09), not on the page yet: it mounts with the picker at the kit bump. G1–G10 approved as recommended, with one change to G9 (below).
 **Goal:** PROJECT.md goal #2 (copy in one click) · #3 (every fact matches the kit)
 
 Numbered 008 because 007 is the file picker (the request said `007-template-gallery`). The plan is in `plan.md` and the tasks in `tasks.md`.
@@ -124,4 +124,5 @@ The request says `/kit/skill/codebase-docs/templates/`. The folder is `kit/skill
   - *Recommend: "Copy", "Download .md", "View on GitHub"* as asked. copy-lint wants a verb and an object, so "Copy" may WARN; "Copy the file" passes, and is your call.
 - **G8. Deep links `#templates/<filename>` everywhere**, replacing `#template-<slug>` in the header menu, the #why cards and the picker (spec 007's K7 chose `#template-<slug>`; your new scheme wins). *Recommend: yes:* one scheme, and it's readable.
 - **G9. Everything rendered in the HTML** (10 templates in two views, plus the shown examples, about 20–30 kB gzipped by estimate), so it works without JS. *Recommend: yes*, measured with `perf.mjs`. (Alternative: render only the default template, and JS fetches the rest from `/kit-files/`.)
+  - **Measured (2026-12-09):** everything inline came to 110 kB gzipped, because the RSC payload repeats the HTML and the examples were 78% of the text. So the templates stay inline (both views, no JS needed) and each filled example is prebuilt at build time to `/kit-files/views/<template>.json` (`text`, `rendered`, `markdown`), fetched when its switch is turned on. The page is 62.9 kB gzipped with the picker and the gallery (picker alone: 37.4 kB). Without JS the switch is a link to the example on GitHub.
 - **G10. Heading "Copy a template"** keeps your wording; `nav-labels` may WARN, as for #why and #picker. *Recommend: keep it.*

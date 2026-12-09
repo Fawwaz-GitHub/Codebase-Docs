@@ -113,4 +113,4 @@ The maintainer accepted every recommendation (2026-12-08). Waivers for taste che
 ## Build notes
 - Star count: built here, the GitHub API answered 401/403 (this sandbox's network), so the count was hidden and the build passed, as specified. A 401 with a token retries once without it. The real count shows wherever the API is reachable (Vercel).
 - GitHub mark: the taste icon set's own `github.svg` (the `icons.mjs fetch` CDN was unreachable here), copied to `public/assets/icons/github.svg`.
-- The Templates menu links to `#template-<slug>`: a contract with the template gallery section.
+- The Templates menu links to `#template-<slug>`: a contract with the template gallery section. (Spec 008 moved every template link to `#templates/<filename>`.)

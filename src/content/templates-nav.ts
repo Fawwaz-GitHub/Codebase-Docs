@@ -1,3 +1,4 @@
+import { templateHref } from "./template-href";
 import type { KitContent, Template } from "./kit/schema";
 
 export interface TemplateLink {
@@ -33,7 +34,7 @@ export function templateNavGroups(content: KitContent): TemplateGroup[] {
     const link: TemplateLink = {
       slug: t.slug,
       fileName: t.fileName,
-      href: `#template-${t.slug}`,
+      href: templateHref(t.fileName),
       meta: `${t.lineCount} lines`,
     };
     if (!path.includes("/")) groups.root.push(link);

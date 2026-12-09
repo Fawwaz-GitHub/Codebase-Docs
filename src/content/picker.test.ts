@@ -182,9 +182,9 @@ describe("linkFor", () => {
   const code = (value: string) => ({ kind: "code" as const, value });
 
   it("links a template in the gallery", () => {
-    expect(linkFor(content, { files: ["AGENTS.md"], label: [code("AGENTS.md")] })).toEqual({ href: "#template-agents-md", external: false });
-    expect(linkFor(content, { files: ["docs/specs/NNN-name/"], label: [] }).href).toBe("#template-spec");
-    expect(linkFor(content, { files: ["docs/decisions/NNNN-title.md"], label: [] }).href).toBe("#template-adr");
+    expect(linkFor(content, { files: ["AGENTS.md"], label: [code("AGENTS.md")] })).toEqual({ href: "#templates/AGENTS.md", external: false });
+    expect(linkFor(content, { files: ["docs/specs/NNN-name/"], label: [] }).href).toBe("#templates/spec.md");
+    expect(linkFor(content, { files: ["docs/decisions/NNNN-title.md"], label: [] }).href).toBe("#templates/adr.md");
   });
 
   it("otherwise links the file guide entry, or the guide itself", () => {

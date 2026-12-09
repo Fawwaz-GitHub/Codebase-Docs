@@ -43,7 +43,7 @@ Every claim above is in the kit, so none of it is invented. The file paths are k
 - [x] Each card is one item of a typed `PROBLEM_CARDS` array in `Problem.tsx`: `{ failure, file, detail?, icon, template }`. Nothing is typed into the JSX by hand.
 - [x] The title is the failure (`h3`, the taste card-title token). Under it is a quiet "→" and the file in a **badge**: the taste `.badge` in JetBrains Mono, a subtle `--line` border and a faint fill. `AGENTS.md` then "guardrails" in the text face for the last card.
 - [x] Each card has a real line icon from the taste `ui` set (lucide), 20px, in `--muted` (P2).
-- [x] Each card links to its template in the gallery (`#template-project-md`, `#template-adr`, …), so the whole card is the link: a 2px lift on hover and the drawn underline on the badge (taste motion layer). It is keyboard reachable with a visible focus ring (P8).
+- [x] Each card links to its template in the gallery (`#template-project-md`, `#template-adr`, …; since spec 008: `#templates/PROJECT.md`, `#templates/adr.md`), so the whole card is the link: a 2px lift on hover and the drawn underline on the badge (taste motion layer). It is keyboard reachable with a visible focus ring (P8).
 - [x] For screen readers each card reads "Builds features nobody asked for. Fixed by PROJECT.md": the arrow is `aria-hidden` and the words "Fixed by" are visually hidden.
 
 **Motion** (emilkowalski-motion inside the taste rules)

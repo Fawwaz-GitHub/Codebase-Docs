@@ -10,6 +10,7 @@ import { canClaimReal, checkBeforeAfter, loadDemo } from "@/content/demo";
 import { heroTree } from "@/content/hero";
 import { assertKitPaths } from "@/content/kit-paths";
 import { assertLayers } from "@/content/layers";
+import { templateHref } from "@/content/template-href";
 import { templateNavGroups } from "@/content/templates-nav";
 
 /*
@@ -41,7 +42,7 @@ export default async function Home() {
           license={kitContent.kit.license}
           repoUrl={kitContent.kit.repoUrl}
         />
-        <Problem />
+        <Problem templateHrefs={Object.fromEntries(kitContent.templates.map((t) => [t.slug, templateHref(t.fileName)]))} />
         <BeforeAfter demo={demo} data={BEFORE_AFTER} claimReal={canClaimReal(demo, BEFORE_AFTER)} />
         <Layers layers={FIVE_LAYERS} guideUrl={kitContent.layers.url} />
       </main>

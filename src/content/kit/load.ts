@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { KitContentError } from "./errors";
 import { FILE_GUIDE_PATH, GUIDE_PATH, parseFileGuideHeadings, parseGuideLayers } from "./parse-guide";
+import { parseExampleRefs, README_PATH } from "./parse-examples";
 import { parseSelection, SELECTION_PATH } from "./parse-selection";
 import { LICENSE_PATH, parseLicense, parseSkillSteps, SKILL_PATH } from "./parse-skill";
 import { parseTemplate, TEMPLATES_DIR } from "./parse-template";
@@ -47,10 +48,23 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
     parseTemplate(name, read(`${TEMPLATES_DIR}/${name}`), blob(`${TEMPLATES_DIR}/${name}`)),
   );
 
+  const refs = parseExampleRefs(read(README_PATH));
+  const examples = refs?.map((ref) => {
+    if (!templateFiles.includes(ref.template)) {
+      throw new KitContentError(README_PATH, `the examples table names ${ref.template}, which isn't in ${TEMPLATES_DIR}/`);
+    }
+    const body = read(ref.path);
+    if (body === read(`${TEMPLATES_DIR}/${ref.template}`)) {
+      throw new KitContentError(ref.path, `is the ${ref.template} template unchanged, not a filled example`);
+    }
+    return { template: ref.template, path: ref.path, body, githubUrl: blob(ref.path) };
+  }) ?? null;
+
   const content = {
     kit: { version, commit, repoUrl: KIT_REPO_URL, license: parseLicense(read(LICENSE_PATH)) },
     skillSteps: parseSkillSteps(read(SKILL_PATH)),
     templates,
+    examples,
     selection: parseSelection(read(SELECTION_PATH)),
     fileGuide: { url: blob(FILE_GUIDE_PATH), entries: parseFileGuideHeadings(read(FILE_GUIDE_PATH)) },
     layers: (() => {

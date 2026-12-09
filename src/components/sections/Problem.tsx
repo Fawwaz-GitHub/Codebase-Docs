@@ -32,7 +32,7 @@ export const PROBLEM_CARDS: readonly ProblemCard[] = [
 ];
 
 /** The problem section (spec 004): the dealt `bg-band` ground, six linked cards three across. */
-export function Problem() {
+export function Problem({ templateHrefs }: { templateHrefs: Readonly<Record<string, string>> }) {
   return (
     // six stacked cards take two phone screens (--hm, system.css)
     <section className="section bg-band problem" id="why" aria-labelledby="why-h" style={{ "--hm": 2 } as CSSProperties}>
@@ -44,7 +44,7 @@ export function Problem() {
         <ul className="grid problem__grid" role="list">
           {PROBLEM_CARDS.map((card) => (
             <li key={card.failure} className="span-4 problem__item">
-              <a className="card problem__card" href={`#template-${card.template}`}>
+              <a className="card problem__card" href={templateHrefs[card.template]}>
                 <svg
                   className="ic ic-svg ic-24 problem__icon"
                   viewBox="0 0 24 24"

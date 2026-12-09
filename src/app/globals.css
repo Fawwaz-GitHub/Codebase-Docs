@@ -420,3 +420,96 @@ html:not([data-theme]) main > .before-after--media { --h: 2; --hm: 2; }
   html:not([data-motion="off"]) .picker__answer { animation: picker-in 160ms var(--ease); }
 }
 @keyframes picker-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------------------------------------------------------------- template gallery (spec 008)
+ * One .frame: from 1024 the list (a third) beside the viewer; below 1024 the list, and a picked template full
+ * width in its place with "← All templates". CSS `:target` picks the viewer (#templates/<file>), so it works
+ * without JS; with none targeted a desktop shows the first. The example switch swaps the template's view for
+ * the filled example's (:has(:checked)). A shown viewer fades in over 160ms, rising 4px (opacity and transform
+ * only); it rests under reduced motion. Nothing moves by itself or with the scroll.
+ */
+/* one screen below 1024 (the list alone at rest; an open template grows the section), two from 1024 (list and viewer) */
+.section.templates { --h: 1; }
+@media (min-width: 1024px) { .section.templates { --h: 2; } }
+.frame.gallery { display: grid; align-items: start; justify-content: stretch; gap: var(--s-6); text-align: left; }
+.frame.gallery::before { content: none; }
+.gallery__list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.gallery__item { position: relative; display: grid; gap: var(--s-1); min-height: 44px; padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  border-radius: var(--r-sm); color: var(--ink); text-decoration: none;
+  transition: background-color 160ms var(--ease); }
+.gallery__item::before { content: ""; position: absolute; left: 0; top: var(--s-3); bottom: var(--s-3); width: 2px; border-radius: 2px;
+  background: var(--accent); transform: scaleY(0); transition: transform 180ms var(--ease); }
+.gallery__item:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.gallery__item[aria-current="true"] { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.gallery__item[aria-current="true"]::before { transform: scaleY(1); }
+.gallery__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.gallery__phase { font-size: var(--t-label); color: var(--muted); }
+.gallery__why { font-size: var(--t-small); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+
+.tpl { display: none; scroll-margin-top: calc(var(--nav) + var(--s-4)); min-width: 0; }
+.tpl:target { display: grid; gap: var(--s-4); }
+.tpl__back { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; justify-self: start;
+  font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.tpl__head { display: grid; gap: var(--s-2); }
+.tpl__head h3 { margin: 0; }
+.tpl__head h3 .badge--file { height: 32px; font-size: var(--t-body); }
+.tpl__meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--t-small); color: var(--muted); }
+.tpl__meta code.file { color: var(--ink); }
+.tpl__switch { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-height: 44px; justify-self: start; cursor: pointer; font-size: var(--t-small); font-weight: 500; }
+.tpl__switch input { appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); cursor: pointer; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+.tpl__switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px;
+  background: var(--muted); transition: transform 180ms var(--ease), background-color 160ms var(--ease); }
+.tpl__switch input:checked { background: var(--action); border-color: var(--action); }
+.tpl__switch input:checked::after { transform: translateX(16px); background: var(--action-ink); }
+.tpl__switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tpl__from { color: var(--muted); font-weight: 400; }
+.tpl__file { display: grid; gap: var(--s-4); min-width: 0; }
+.tpl__file--example, .tpl__lines--example { display: none; }
+.tpl:has(.tpl__switch :checked) .tpl__file--template, .tpl:has(.tpl__switch :checked) .tpl__lines--template { display: none; }
+.tpl:has(.tpl__switch :checked) .tpl__file--example { display: grid; }
+.tpl:has(.tpl__switch :checked) .tpl__lines--example { display: inline; }
+.tpl__actions { margin: 0; }
+
+/* the two views: the same box and height, each scrolls inside it */
+.tpl__pane.snippets, .tpl pre.md { max-height: min(100svh - 360px, 620px); min-height: 240px; margin: 0; overflow: auto;
+  padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); }
+.tpl pre.md { font: 400 var(--t-label)/1.6 var(--font-mono); color: var(--ink); white-space: pre; tab-size: 2; }
+.md-heading { color: var(--accent); font-weight: 600; }
+.md-marker, .md-pipe, .md-rule { color: var(--muted); }
+.md-code, .md-fence { color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.md-strong { font-weight: 600; }
+.md-link { color: var(--accent); }
+.md-comment { color: var(--muted); font-style: italic; }
+.md-placeholder { color: var(--accent); background: color-mix(in oklab, var(--accent) 12%, transparent); }
+.md-todo { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+
+/* the rendered view: the snippets reading style, opened up for a whole file */
+.snippets.prose { font-size: var(--t-small); line-height: 1.6; }
+.snippets.prose > * + * { margin-top: var(--s-3); }
+.snippets.prose h4 { font: 500 var(--t-card)/1.3 var(--font-text); }
+.snippets.prose h5 { font: 500 var(--t-body)/1.4 var(--font-text); margin-top: var(--s-5); }
+.snippets.prose h6 { font: 600 var(--t-small)/1.4 var(--font-text); }
+.snippets.prose li + li { margin-top: var(--s-1); }
+.snippets.prose :not(pre) > code { padding: 1px 4px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--ink) 6%, transparent); font-size: .92em; }
+.snippets.prose pre { padding: var(--s-3); border-radius: var(--r-sm); background: color-mix(in oklab, var(--ink) 5%, transparent); font-size: var(--t-label); }
+.snippets.prose blockquote { margin: 0; padding-left: var(--s-3); border-left: 2px solid var(--line-strong); color: var(--muted); }
+.snippets.prose hr { border: 0; border-top: 1px solid var(--line); }
+.snippets__table { overflow-x: auto; }
+.snippets table { border-collapse: collapse; font-size: var(--t-label); min-width: 100%; }
+.snippets :is(th, td) { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.snippets th { font-weight: 600; }
+
+@media (max-width: 1023px) {
+  .gallery:has(.tpl:target) .gallery__list { display: none; }
+  .tpl__pane.snippets, .tpl pre.md { max-height: none; }
+}
+@media (min-width: 1024px) {
+  .frame.gallery { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-7); }
+  .gallery:not(:has(.tpl:target)) .tpl:first-child { display: grid; gap: var(--s-4); }
+  .tpl__back { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .tpl:is(:target, :first-child), html:not([data-motion="off"]) .tpl__file { animation: tpl-in 160ms var(--ease); }
+}
+@keyframes tpl-in { from { opacity: 0; transform: translateY(4px); } }

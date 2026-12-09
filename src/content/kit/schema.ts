@@ -104,6 +104,21 @@ export const KitContentSchema = z.object({
   skillSteps: z.array(z.string().min(1)).min(1),
   templates: z.array(TemplateSchema).min(1),
   selection: SelectionSchema,
+  /**
+   * Filled examples by template (spec 008), from the kit README's table: null when the kit declares none (before
+   * that table existed). Each body is the file exactly as in the kit.
+   */
+  examples: z
+    .array(
+      z.object({
+        template: z.string().regex(/\.md$/),
+        /** Repo-relative, e.g. "examples/sunrise-dental/docs/HANDOVER.md". */
+        path: z.string().regex(/^examples\/[A-Za-z0-9._/-]+\.md$/),
+        body: z.string().min(1),
+        githubUrl: z.url(),
+      }),
+    )
+    .nullable(),
   /** The file guide's headings and its URL at the pinned commit (spec 007: links for files with no template). */
   fileGuide: z.object({
     url: z.url(),
@@ -127,5 +142,6 @@ export type FileRule = z.infer<typeof FileRuleSchema>;
 export type PhaseFiles = z.infer<typeof PhaseFilesSchema>;
 export type Selection = z.infer<typeof SelectionSchema>;
 export type Template = z.infer<typeof TemplateSchema>;
+export type KitExample = NonNullable<KitContent["examples"]>[number];
 export type KitLayer = KitContent["layers"]["items"][number];
 export type KitContent = z.infer<typeof KitContentSchema>;

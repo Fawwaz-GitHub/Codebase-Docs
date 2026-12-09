@@ -1,3 +1,4 @@
+import { templateHref } from "./template-href";
 import { KitContentError } from "./kit/errors";
 import type { FileRule, Inline, KitContent, ProjectTypeId, Selection } from "./kit/schema";
 import { PROJECT_TYPE_IDS } from "./kit/schema";
@@ -137,7 +138,7 @@ export function linkFor(content: KitContent, rule: { files: readonly string[]; l
       content.templates.find((t) => t.fileName === name) ??
       (file.includes("/specs/") ? content.templates.find((t) => t.slug === "spec") : undefined) ??
       (file.includes("/decisions/") ? content.templates.find((t) => t.slug === "adr") : undefined);
-    if (template) return { href: `#template-${template.slug}`, external: false };
+    if (template) return { href: templateHref(template.fileName), external: false };
   }
   const label = plain(rule.label).toLowerCase();
   const entry = content.fileGuide.entries.find((e) => {
