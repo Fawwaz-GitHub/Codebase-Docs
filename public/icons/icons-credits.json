@@ -46,5 +46,13 @@
     "licence": "ISC",
     "trademark": false,
     "site": "https://lucide.dev"
+  },
+  {
+    "file": "chevron-down.svg",
+    "set": "ui",
+    "source": "npm @iconify-json/lucide@1.2.100",
+    "licence": "ISC",
+    "trademark": false,
+    "site": "https://lucide.dev"
   }
 ]

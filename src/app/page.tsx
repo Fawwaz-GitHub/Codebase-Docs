@@ -1,6 +1,7 @@
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { Header } from "@/components/sections/Header";
 import { Hero } from "@/components/sections/Hero";
+import { FIVE_LAYERS, Layers } from "@/components/sections/Layers";
 import { Problem, PROBLEM_CARDS } from "@/components/sections/Problem";
 import { kitContent } from "@/content";
 import { getStarCount } from "@/content/github";
@@ -8,6 +9,7 @@ import { BEFORE_AFTER } from "@/content/before-after";
 import { canClaimReal, checkBeforeAfter, loadDemo } from "@/content/demo";
 import { heroTree } from "@/content/hero";
 import { assertKitPaths } from "@/content/kit-paths";
+import { assertLayers } from "@/content/layers";
 import { templateNavGroups } from "@/content/templates-nav";
 
 /*
@@ -15,7 +17,7 @@ import { templateNavGroups } from "@/content/templates-nav";
  * and passes each one its data from kitContent: never read kit/ here.
  *
  * Order (spec 001 + the taste deal in DESIGN.md):
- *   Header (built, spec 002) · Hero (built, spec 003, collage) · Why (built, spec 004) · Before/after (built, spec 005) · Kit · Picker · Templates
+ *   Header (built, spec 002) · Hero (built, spec 003, collage) · Why (built, spec 004) · Before/after (built, spec 005) · Layers (built, spec 006) · Kit · Picker · Templates
  *   · Jobs · Install · FAQ · Close (close-type) · Footer (footer-columns)
  */
 export default async function Home() {
@@ -26,6 +28,8 @@ export default async function Home() {
   // the maintainer's real outputs (public/demo/) and annotations; placeholders until they exist (spec 005)
   const demo = loadDemo();
   checkBeforeAfter(demo, BEFORE_AFTER, kitContent);
+  // the five layers' names, order and files must match the kit's guide §4 (spec 006)
+  assertLayers(kitContent, FIVE_LAYERS);
   return (
     <>
       <Header stars={stars} templateGroups={templateNavGroups(kitContent)} />
@@ -39,6 +43,7 @@ export default async function Home() {
         />
         <Problem />
         <BeforeAfter demo={demo} data={BEFORE_AFTER} claimReal={canClaimReal(demo, BEFORE_AFTER)} />
+        <Layers layers={FIVE_LAYERS} guideUrl={kitContent.layers.url} />
       </main>
     </>
   );

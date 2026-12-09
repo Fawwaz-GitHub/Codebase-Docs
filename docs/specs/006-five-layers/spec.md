@@ -1,5 +1,5 @@
 # Spec 006: Five layers of project context
-**Status:** Draft: waiting for the maintainer's answers to L1–L9 below
+**Status:** Built 2026-12-09 (L1–L9 accepted). Open: three taste FAILs that come from the stepped layout itself (see Build notes), waiting for the maintainer's call
 **Goal:** PROJECT.md goal #1 (why it matters) · #3 (every fact matches the kit)
 
 Numbered 006 because 005 is the before/after section (the request said 005-five-layers).
@@ -43,8 +43,8 @@ About 70 words in total, within taste's 60–80 per screen. The heading has a no
 
 ## Acceptance criteria
 **Data and drift**
-- [ ] The five layers are a typed array, `FIVE_LAYERS`, in the component (like spec 004's cards): `{ n, name, question, files, callout? }`. The JSX holds no layer text.
-- [ ] A build-time check against the kit's guide §4 table (L2):
+- [x] The five layers are a typed array, `FIVE_LAYERS`, in the component (like spec 004's cards): `{ n, name, question, files, callout? }`. The JSX holds no layer text.
+- [x] A build-time check against the kit's guide §4 table (L2):
   - the five names exist, in this order;
   - each listed file appears in that layer's "Key files" cell;
   - each file is a path the kit places (`kitPlaces`, as in specs 004 and 005).
@@ -52,37 +52,37 @@ About 70 words in total, within taste's 60–80 per screen. The heading has a no
   If the kit renames a layer or moves a file between layers, `pnpm build` fails and names the layer.
 
 **Desktop, from 1024px: the stepped diagram**
-- [ ] `section.section#layers`, plain ground (DESIGN.md: "the rest plain"), `aria-labelledby` its h2, one `.wrap`, **one screen** at 1440×900 and 1280×800.
-- [ ] Five steps left to right in five equal columns inside the wrap, rising like a staircase: Why is the lowest step (the foundation) and Collaborate the highest. Each step is lifted by one step height (about 48px at 1440). A single SVG line draws the stair edge behind the steps: hairline `--line`, `aria-hidden`, scaled with the grid.
-- [ ] Each step shows its number (mono), the layer name (`h3`) and the question, always as real text. Under them are the files as `<Badge tone="file">`.
-- [ ] **Layer 1 is highlighted:**
+- [x] `section.section#layers`, plain ground (DESIGN.md: "the rest plain"), `aria-labelledby` its h2, one `.wrap`, **one screen** at 1440×900 and 1280×800.
+- [x] Five steps left to right in five equal columns inside the wrap, rising like a staircase: Why is the lowest step (the foundation) and Collaborate the highest. Each step is lifted by one step height (about 48px at 1440). A single SVG line draws the stair edge behind the steps: hairline `--line`, `aria-hidden`, scaled with the grid.
+- [x] Each step shows its number (mono), the layer name (`h3`) and the question, always as real text. Under them are the files as `<Badge tone="file">`.
+- [x] **Layer 1 is highlighted:**
   - its stretch of the stair line and its number are in the accent;
   - the callout sits in the empty space above it (the stairs rise to the right, so the top-left is free);
   - a short accent leader joins the callout to the step;
   - the callout is linked to the step with `aria-describedby`.
-- [ ] **Hover and focus (L4):** the files are visible at rest. Pointing at a layer, or focusing it, brings it forward:
+- [x] **Hover and focus (L4):** the files are visible at rest. Pointing at a layer, or focusing it, brings it forward:
   - its stair segment lights in the accent;
   - its badges' borders go to `--line-strong`;
   - the step rises 2px;
   - the other layers fade to about 55%.
   
   It runs 160–200ms with the taste `--ease`, using transform, opacity and colour only. Leaving restores it. Under reduced motion it changes colour and opacity only, with no rise.
-- [ ] Nothing moves by itself or with the scroll. No loop, so no pause button is needed (L6).
+- [x] Nothing moves by itself or with the scroll. No loop, so no pause button is needed (L6).
 
 **Below 1024px: the accordion**
-- [ ] The same markup as a vertical list of native disclosures (`<details>` / `<summary>`, L5). Each summary is "1 · Why", with the question under it. The files are inside.
-- [ ] Layer 1 is open on load, with the callout shown inside it. The others are closed, and several can be open at once.
-- [ ] Opening a layer never animates height (taste: "nothing ever animates height"). The files fade in and rise 6px over 180ms. Under reduced motion they appear at once.
-- [ ] The keyboard comes free with `<details>`: Tab reaches each summary and Enter or Space toggles it. A 44px tap target, and the visible taste focus ring.
-- [ ] One or two phone screens (`--hm`), whatever the layers hold.
+- [x] The same markup as a vertical list of native disclosures (`<details>` / `<summary>`, L5). Each summary is "1 · Why", with the question under it. The files are inside.
+- [x] Layer 1 is open on load, with the callout shown inside it. The others are closed, and several can be open at once.
+- [x] Opening a layer never animates height (taste: "nothing ever animates height"). The files fade in and rise 6px over 180ms. Under reduced motion they appear at once.
+- [x] The keyboard comes free with `<details>`: Tab reaches each summary and Enter or Space toggles it. A 44px tap target, and the visible taste focus ring.
+- [x] One or two phone screens (`--hm`), whatever the layers hold.
 
 **Without JS / assistive tech**
-- [ ] With no JS the accordion still works (it's native). On desktop every layer shows open, because CSS shows the content of a closed `<details>` from 1024px, as taste's own FAQ rule does.
-- [ ] Screen readers hear an ordered list of five layers, each "Layer 1, Why: What is this and why does it exist? Files: PROJECT.md". The SVG line is `aria-hidden`. Nothing is put in only by CSS.
+- [x] With no JS the accordion still works (it's native). On desktop every layer shows open, because CSS shows the content of a closed `<details>` from 1024px, as taste's own FAQ rule does.
+- [x] Screen readers hear an ordered list of five layers, each "Layer 1, Why: What is this and why does it exist? Files: PROJECT.md". The SVG line is `aria-hidden`. Nothing is put in only by CSS.
 
 **Checks**
-- [ ] `copy-lint`, `consistency` and the layout check at 1440, 1280, 1024, 820, 768 and 390 in dark and light; no `hidden-content` and no `no-visual` for this section.
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass. Tests cover the guide-table parser and its drift errors, and the layer data check.
+- [x] `copy-lint`, `consistency` and the layout check at 1440, 1280, 1024, 820, 768 and 390 in dark and light; no `hidden-content` and no `no-visual` for this section.
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass. Tests cover the guide-table parser and its drift errors, and the layer data check.
 
 ## Edge cases
 - **Long file names at 1024–1279** (`docs/ARCHITECTURE.md` in a column about 170px wide): badges wrap onto their own lines and never get cut off. If a name still doesn't fit, the step text drops a size there (checked by the layout check).
@@ -124,8 +124,32 @@ About 70 words in total, within taste's 60–80 per screen. The heading has a no
 - **Risks & rollback:** the guide is prose that may change shape more often than the templates, so the parser finds the table by its heading and column names, not by line numbers. Revert is one commit.
 
 ## Tasks
-- [ ] 1. Loader: `parse-guide.ts` + `layers` + tests → `pnpm test` green.
-- [ ] 2. `FIVE_LAYERS` + `assertLayers` + tests.
-- [ ] 3. `Layers.tsx`: the accordion markup first (all widths), then the desktop staircase, SVG line and callout → layout check.
-- [ ] 4. Hover and focus (emilkowalski-motion), the accordion fade, reduced motion, both themes.
-- [ ] 5. Checks at six widths, JS off; screenshots; DESIGN.md, spec status, PROJECT.md status.
+- [x] 1. Loader: `parse-guide.ts` + `layers` + tests → `pnpm test` green.
+- [x] 2. `FIVE_LAYERS` + `assertLayers` + tests.
+- [x] 3. `Layers.tsx`: the accordion markup first (all widths), then the desktop staircase, SVG line and callout → layout check.
+- [x] 4. Hover and focus (emilkowalski-motion), the accordion fade, reduced motion, both themes.
+- [x] 5. Checks at six widths, JS off; screenshots; DESIGN.md, spec status, PROJECT.md status.
+
+## Build notes (2026-12-09)
+- **Loader:**
+  - `parse-guide.ts` finds the table under the "Layers of Project Context" heading by its "Layer" and "Key files" columns.
+  - It keeps the inline-code paths and makes the GitHub anchor.
+  - `KitContent.layers` = `{ url, items }`, with exactly 5 items (zod).
+  - `assertLayers` (`src/content/layers.ts`) runs in `page.tsx`.
+- **Icons:** `chevron-down` (lucide, from the same pinned npm package) was added for the accordion, with its SVG file and credit.
+- **No-JS:** desktop shows all five open through `::details-content`. `LayersOpen` (a tiny client leaf) keeps `open` true from 1024, so screen readers hear "expanded", and summaries can't close a layer there. On a phone the accordion is native.
+- **Changed in building:**
+  - At 1024–1279 the file badges take the label size (13px), so `docs/ONBOARDING.md` fits a column without breaking.
+  - The callout text sits on the page margin, with a short accent leader to step 1. Inside an accent rule, it was 14–18px off the margin (taste `off-grid`).
+  - Below 1024 the stair line stays as a small picture above the list, and an open layer lights its step. Without it the section was text only (taste `text-only`).
+- **Checks:**
+  - The layout check gives no findings at 1440, 1280, 1024, 820, 768 and 390.
+  - `copy-lint`: 0 FAIL, 1 WARN (`copy-em-dash`, 3 on the page with budget 2; the callout's dash is your copy).
+  - No-JS and keyboard checked in Playwright.
+  - `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass (66 tests).
+- **Open (taste consistency):** these come from the staircase itself, not from a mistake:
+  - `top-stagger`: boxes side by side start at different heights, at 1440 and 1024.
+  - `container-edges`: text starts on each step's own line, not the container's.
+  - `cut-text` (WARN): a name sits on the stair line.
+  
+  Waivers can't cover them (six findings; taste allows five). Marking the steps as a drawn diagram to skip the checks was refused as hiding from the checker. **Decision needed** (see the summary to the maintainer).

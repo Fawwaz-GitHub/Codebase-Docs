@@ -56,6 +56,8 @@ The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24
 
 **Before / after** (spec 005, `#before-after`, plain ground): the same prompt without and with docs. From 1024 two panels side by side, each a `.frame` screenshot with numbered marker discs (24px, action colours, mono numerals), its numbered notes and a scrollable text version. Below 1024 the taste tabs "Without docs" / "With docs"; without JS both panels stacked. Hovering or focusing a note lights its marker (a ring, plus a 1.15 scale unless reduced motion; 160ms, `--ease`). Two screens where both panels show once a real screenshot is in. Missing media shows labelled placeholders, which the taste guard outlines in red on purpose.
 
+**Five layers** (spec 006, `#layers`, plain ground): from 1024 a staircase of five equal columns rising from Why (one `--rise` a step, one SVG stair line, layer 1's tread in the accent), the callout on the margin above step 1 with a short accent leader; files visible at rest as file-name badges, hover or focus lights a layer's step and dims the rest to 60% (2px rise unless reduced motion, 180ms). Below 1024 a native `<details>` accordion with layer 1 open, the small stair above it lighting the open layers' steps; nothing animates height.
+
 **Header** (spec 002): the taste `nav-mega` bar at **64px** (`--nav: 64px` from 640px up; 56px on a phone, as taste sets it). The bottom hairline shows only after scrolling. The section on screen is marked with the taste "current" line (`aria-current="location"`). Native smooth scroll on link clicks, off under reduced motion and while moving by keyboard (`data-keyboard`, spec 004). Below 1024px: logo + Install + menu sheet. Templates opens the one small menu (template file names).
 
 ## Components

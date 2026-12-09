@@ -280,3 +280,85 @@ html:not([data-theme]) main > .before-after--media { --h: 2; --hm: 2; }
 .snippets :is(ul, ol) { padding-left: 2ch; }
 
 .ba__caption { margin-top: var(--s-6); color: var(--muted); font-size: var(--t-small); }
+
+/* ---------------------------------------------------------------- five layers (spec 006)
+ * One <ol> of <details>. From 1024: a staircase of five equal columns rising from Why, each column lifted one
+ * --rise; one SVG line draws the stair edge (a segment a layer); every layer shows open (::details-content, as
+ * taste's FAQ; LayersOpen keeps `open` in step). The callout sits on step 1's tread, in the free space above it.
+ * Hover or focus brings a layer forward (its segment in the accent, the rest at 60%), 180ms, the taste --ease;
+ * the 2px rise only without reduced motion. Below 1024: an accordion, layer 1 open, the files fading in and
+ * rising 6px on open; nothing animates height. Nothing moves by itself or with the scroll.
+ */
+.layers__list { list-style: none; margin: 0; padding: 0; }
+.layer__sum { list-style: none; cursor: pointer; }
+.layer__sum::-webkit-details-marker { display: none; }
+.layer__num { font: 500 var(--t-small)/1.6 var(--font-mono); color: var(--muted); }
+.layer[data-n="1"] .layer__num { color: var(--accent); }
+.layer__title { display: grid; gap: var(--s-1); }
+.layer__name { font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); line-height: 1.2; color: var(--ink); }
+.layer__q { color: var(--muted); }
+.layer__files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.layer__files .badge--file { white-space: nowrap; transition: border-color 150ms var(--ease); }
+.layers__callout { position: relative; margin: 0; color: var(--ink); max-width: 36ch; }
+.layers__more { margin-top: var(--s-6); }
+
+@media (min-width: 1024px) {
+  .layers__diagram { --rise: clamp(40px, 3.9vw, 56px); position: relative; margin-top: var(--s-6); }
+  .layers__stair { position: absolute; inset: 0 0 auto; width: 100%; height: calc((5 - 1) * var(--rise)); overflow: visible; }
+  .layers__seg { fill: none; stroke: var(--line-strong); stroke-width: 1px; transition: stroke 180ms var(--ease); }
+  .layers__seg[data-n="1"] { stroke: var(--accent); stroke-width: 2px; }
+  .layers__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; }
+  .layer { position: relative; margin-top: calc((4 - var(--i)) * var(--rise)); padding: var(--s-4) 0 0 var(--s-4); transition: opacity 180ms var(--ease), translate 180ms var(--ease); }
+  .layer[data-n="1"] { padding-left: 0; }
+  .layer__d::details-content { content-visibility: visible; }
+  .layer__sum { display: grid; gap: var(--s-2); cursor: default; }
+  .layer__q { font-size: var(--t-small); }
+  .layer__sum > .layer__chev { display: none; }
+  .layer__body { margin-top: var(--s-4); }
+  .layer__files { flex-direction: column; align-items: flex-start; }
+  /* the callout stands on step 1's tread, on the page margin; a short accent leader drops from it to the stair line */
+  .layers__callout { position: absolute; left: 0; bottom: 100%; width: 100%; padding: 0 var(--s-4) var(--s-6) 0; }
+  .layers__callout::after { content: ""; position: absolute; left: 0; bottom: 0; width: 2px; height: var(--s-5); background: var(--accent); }
+
+  /* hover or focus: one layer forward */
+  .layers__list:has(.layer:is(:hover, :focus-within)) .layer:not(:is(:hover, :focus-within)) { opacity: .6; }
+  .layer:is(:hover, :focus-within) .badge--file { border-color: var(--line-strong); }
+  .layers__diagram:has(.layer[data-n="2"]:is(:hover, :focus-within)) .layers__seg[data-n="2"],
+  .layers__diagram:has(.layer[data-n="3"]:is(:hover, :focus-within)) .layers__seg[data-n="3"],
+  .layers__diagram:has(.layer[data-n="4"]:is(:hover, :focus-within)) .layers__seg[data-n="4"],
+  .layers__diagram:has(.layer[data-n="5"]:is(:hover, :focus-within)) .layers__seg[data-n="5"] { stroke: var(--accent); }
+}
+/* 1024–1279: a column is about 170px; the longest names (docs/ONBOARDING.md) fit at the label size */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .layer__files .badge--file { font-size: var(--t-label); padding: 0 var(--s-1); }
+  .layer { padding-left: var(--s-3); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .layer:is(:hover, :focus-within) { translate: 0 -2px; }
+}
+
+@media (max-width: 1023px) {
+  .layers__diagram { margin-top: var(--s-5); }
+  /* the stair stays as a small picture above the list; an open layer lights its step */
+  .layers__stair { display: block; width: 100%; height: 64px; margin-bottom: var(--s-5); overflow: visible; }
+  .layers__seg { fill: none; stroke: var(--line-strong); stroke-width: 1px; transition: stroke 180ms var(--ease); }
+  .layers__seg[data-n="1"] { stroke-width: 2px; }
+  .layers__diagram:has(.layer[data-n="1"] > .layer__d[open]) .layers__seg[data-n="1"],
+  .layers__diagram:has(.layer[data-n="2"] > .layer__d[open]) .layers__seg[data-n="2"],
+  .layers__diagram:has(.layer[data-n="3"] > .layer__d[open]) .layers__seg[data-n="3"],
+  .layers__diagram:has(.layer[data-n="4"] > .layer__d[open]) .layers__seg[data-n="4"],
+  .layers__diagram:has(.layer[data-n="5"] > .layer__d[open]) .layers__seg[data-n="5"] { stroke: var(--accent); }
+  .layer { border-bottom: 1px solid var(--line); }
+  .layer:first-child { border-top: 1px solid var(--line); }
+  .layer__sum { display: grid; grid-template-columns: 2ch minmax(0, 1fr) 20px; gap: var(--s-3); align-items: start; min-height: 44px; padding: var(--s-4) 0; }
+  .layer__chev { color: var(--muted); margin-top: 2px; transition: rotate 180ms var(--ease); }
+  .layer__d[open] .layer__chev { rotate: 180deg; }
+  .layer__body { padding: 0 0 var(--s-5) calc(2ch + var(--s-3)); }
+  /* on the body's left line, an accent bar above it */
+  .layers__callout { margin-top: var(--s-4); padding-top: var(--s-3); }
+  .layers__callout::before { content: ""; position: absolute; left: 0; top: 0; width: var(--s-6); height: 2px; background: var(--accent); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .layer__d[open] .layer__body { animation: layer-in 180ms var(--ease); }
+}
+@keyframes layer-in { from { opacity: 0; transform: translateY(6px); } }

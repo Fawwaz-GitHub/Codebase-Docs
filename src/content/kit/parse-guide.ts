@@ -1,0 +1,67 @@
+import type { Table } from "mdast";
+import { KitContentError } from "./errors";
+import { parseMarkdown, toText } from "./markdown";
+
+export const GUIDE_PATH = "guide/AI_ERA_CODEBASE_DOCS_GUIDE.md";
+
+export interface GuideLayer {
+  n: number;
+  name: string;
+  /** The inline-code paths in the "Key files" cell, e.g. "docs/specs/"; plain words ("PR template") are left out. */
+  files: string[];
+}
+
+/** "**1. Why**" → { n: 1, name: "Why" }. */
+const LAYER = /^(\d+)\.\s*(.+)$/;
+
+/**
+ * The guide's "Five Layers of Project Context" table (spec 006): found by its heading and column names, not by line,
+ * so prose around it can change. Fails when the heading, the table, its columns or a numbered row is missing.
+ * Returns the layers and the heading's GitHub anchor (for the link to the guide).
+ */
+export function parseGuideLayers(source: string): { anchor: string; layers: GuideLayer[] } {
+  const tree = parseMarkdown(source);
+  const at = tree.children.findIndex(
+    (node) => node.type === "heading" && node.depth === 2 && /layers of project context/i.test(toText(node)),
+  );
+  if (at < 0) throw new KitContentError(GUIDE_PATH, 'no "## … Layers of Project Context" heading found');
+  const heading = toText(tree.children[at]);
+
+  let table: Table | undefined;
+  for (const node of tree.children.slice(at + 1)) {
+    if (node.type === "heading" && node.depth <= 2) break;
+    if (node.type === "table") {
+      table = node;
+      break;
+    }
+  }
+  if (!table) throw new KitContentError(GUIDE_PATH, `no table under "${heading}"`);
+
+  const [head, ...rows] = table.children;
+  const columns = head.children.map((cell) => toText(cell).trim().toLowerCase());
+  const nameCol = columns.indexOf("layer");
+  const filesCol = columns.indexOf("key files");
+  if (nameCol < 0 || filesCol < 0) {
+    throw new KitContentError(GUIDE_PATH, `the layers table needs "Layer" and "Key files" columns (found: ${columns.join(", ")})`);
+  }
+
+  const layers = rows.map((row, i) => {
+    const label = toText(row.children[nameCol]).trim();
+    const match = LAYER.exec(label);
+    if (!match) throw new KitContentError(GUIDE_PATH, `layers table row ${i + 1}: "${label}" isn't "N. Name"`);
+    const n = Number(match[1]);
+    if (n !== i + 1) throw new KitContentError(GUIDE_PATH, `layers are not numbered 1…${rows.length} in order (found ${n} at row ${i + 1})`);
+    const files = (row.children[filesCol]?.children ?? []).filter((c) => c.type === "inlineCode").map((c) => c.value);
+    return { n, name: match[2].trim(), files };
+  });
+  return { anchor: githubAnchor(heading), layers };
+}
+
+/** GitHub's heading anchor: lower case, punctuation dropped, spaces to hyphens ("4. The Five Layers" → "4-the-five-layers"). */
+export function githubAnchor(heading: string): string {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-");
+}

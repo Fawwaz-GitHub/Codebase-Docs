@@ -7,6 +7,7 @@ import { loadKitContent } from "./load";
 import { applicability, parseSelection, SELECTION_PATH } from "./parse-selection";
 import { parseTemplate, templateSlug } from "./parse-template";
 import { parseLicense, parseSkillSteps, SKILL_PATH } from "./parse-skill";
+import { githubAnchor, GUIDE_PATH, parseGuideLayers } from "./parse-guide";
 
 const KIT = path.resolve(__dirname, "../../../kit");
 const realSelection = readFileSync(path.join(KIT, SELECTION_PATH), "utf8");
@@ -129,5 +130,35 @@ describe("skill steps and license (spec 003)", () => {
   it("fails on a license line it can't read", () => {
     expect(parseLicense("Apache License\n")).toBe("Apache");
     expect(() => parseLicense("Copyright (c) someone\n")).toThrowError(/doesn't name a license/);
+  });
+});
+
+describe("guide layers (spec 006)", () => {
+  const table = (rows: string) =>
+    `# Guide\n\n## 4. The Five Layers of Project Context\n\nIntro.\n\n| Layer | Question it answers | Key files |\n|---|---|---|\n${rows}\n\n## 5. Next\n`;
+
+  it("reads the real guide's five layers and the section anchor", () => {
+    const { anchor, layers } = parseGuideLayers(readFileSync(path.join(KIT, GUIDE_PATH), "utf8"));
+    expect(anchor).toBe("4-the-five-layers-of-project-context");
+    expect(layers.map((l) => l.name)).toEqual(["Why", "What", "How", "Operate", "Collaborate"]);
+    expect(layers[0].files).toEqual(["PROJECT.md"]);
+    expect(layers[4].files).toContain("docs/HANDOVER.md");
+  });
+
+  it("keeps only inline-code paths from the key files cell", () => {
+    const { layers } = parseGuideLayers(table("| **1. Why** | Q? | `PROJECT.md`, PR template |"));
+    expect(layers).toEqual([{ n: 1, name: "Why", files: ["PROJECT.md"] }]);
+  });
+
+  it("fails without the heading, the table, the columns or the numbering", () => {
+    expect(() => parseGuideLayers("# Guide\n\nNo layers here.")).toThrow(/Layers of Project Context/);
+    expect(() => parseGuideLayers("## 4. The Five Layers of Project Context\n\nProse only.\n\n## 5. Next")).toThrow(/no table/);
+    expect(() => parseGuideLayers(table("| **1. Why** | Q? | `PROJECT.md` |").replace("Key files", "Files"))).toThrow(/Key files/);
+    expect(() => parseGuideLayers(table("| **2. Why** | Q? | `PROJECT.md` |"))).toThrow(/numbered/);
+    expect(() => parseGuideLayers(table("| Why | Q? | `PROJECT.md` |"))).toThrow(/N\. Name/);
+  });
+
+  it("makes GitHub anchors", () => {
+    expect(githubAnchor("4. The Five Layers of Project Context")).toBe("4-the-five-layers-of-project-context");
   });
 });

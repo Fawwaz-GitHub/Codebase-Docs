@@ -102,6 +102,13 @@ export const KitContentSchema = z.object({
   skillSteps: z.array(z.string().min(1)).min(1),
   templates: z.array(TemplateSchema).min(1),
   selection: SelectionSchema,
+  /** The guide's five layers of project context (spec 006), with a link to that section at the pinned commit. */
+  layers: z.object({
+    url: z.url(),
+    items: z
+      .array(z.object({ n: z.number().int().positive(), name: z.string().min(1), files: z.array(z.string().min(1)).min(1) }))
+      .length(5),
+  }),
 });
 
 export type Inline = z.infer<typeof InlineSchema>;
@@ -113,4 +120,5 @@ export type FileRule = z.infer<typeof FileRuleSchema>;
 export type PhaseFiles = z.infer<typeof PhaseFilesSchema>;
 export type Selection = z.infer<typeof SelectionSchema>;
 export type Template = z.infer<typeof TemplateSchema>;
+export type KitLayer = KitContent["layers"]["items"][number];
 export type KitContent = z.infer<typeof KitContentSchema>;
