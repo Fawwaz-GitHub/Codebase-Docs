@@ -34,6 +34,7 @@ const TYPE_HEADERS: Record<string, ProjectTypeId> = {
   "internal tool": "internal",
   internal: "internal",
   library: "library",
+  "library / sdk": "library",
 };
 
 const PHASE_HEADING = /^Phase (\d+)\s*[—–-]\s*(.+)$/;
@@ -117,25 +118,47 @@ function parsePhaseFiles(section: Section, fail: Fail): PhaseFiles {
   const { header, rows } = tableData(tables[0]);
   if (header[0] !== "File") fail(`${where}: first column should be "File", got "${header[0]}"`);
 
-  const rest = header.slice(1).map((h) => h.toLowerCase());
-  const isTyped = rest.some((h) => h in TYPE_HEADERS);
-  const ids = isTyped ? typeColumns(header, 1, fail, where) : null;
-  if (!isTyped && rest[0] !== "when") fail(`${where}: second column should be "When" or project types, got "${header[1]}"`);
-  if (!isTyped && rest.slice(1).some((h) => h !== "notes")) fail(`${where}: unexpected columns "${header.join(", ")}"`);
+  // Two table styles: File | When | Notes (applies to every type), or
+  // File | [Why] | [When] | one column per project type (cells: ✅, Should, `when`, other words, —).
+  const lower = header.map((h) => h.toLowerCase());
+  const firstType = lower.findIndex((h, i) => i > 0 && h in TYPE_HEADERS);
+  const isTyped = firstType > 0;
+  const named = (name: string) => {
+    const i = lower.indexOf(name);
+    return i > 0 && (!isTyped || i < firstType) ? i : -1;
+  };
+  const whyCol = named("why");
+  const whenCol = named("when");
+  const notesCol = named("notes");
+  const ids = isTyped ? typeColumns(header, firstType, fail, where) : null;
+  const known = new Set([0, whyCol, whenCol, notesCol].filter((i) => i >= 0));
+  const extra = header.filter((_, i) => !known.has(i) && (!isTyped || i < firstType));
+  if (extra.length) fail(`${where}: unexpected columns "${extra.join(", ")}"`);
+  if (!isTyped && whenCol < 0) fail(`${where}: needs a "When" column or one column per project type`);
 
   const rules = rows.map((cells, r): FileRule => {
     const label = cellInline(cells[0]);
     const files = inlineCodes(label);
-    if (files.length === 0) fail(`${where} row ${r + 1}: no file name in backticks in "${inlineText(label)}"`);
-    if (ids) {
-      const byType = Object.fromEntries(
-        ids.map((id, i) => [id, applicability(inlineText(cellInline(cells[i + 1])))]),
-      ) as Record<ProjectTypeId, Applicability>;
-      return { files, label, when: null, notes: null, byType };
-    }
-    const when = cellInline(cells[1]);
-    if (when.length === 0) fail(`${where} row "${inlineText(label)}": empty "When"`);
-    return { files, label, when, notes: rest.length > 1 ? cellInline(cells[2]) : null, byType: null };
+    const name = inlineText(label);
+    if (files.length === 0) fail(`${where} row ${r + 1}: no file name in backticks in "${name}"`);
+    const when = whenCol > 0 ? cellInline(cells[whenCol]) : null;
+    if (when && when.length === 0) fail(`${where} row "${name}": empty "When"`);
+    const why = whyCol > 0 ? cellInline(cells[whyCol]) : null;
+    if (why && why.length === 0) fail(`${where} row "${name}": empty "Why"`);
+    const notes = notesCol > 0 ? cellInline(cells[notesCol]) : null;
+    if (!ids) return { files, label, when, notes, byType: null, why };
+    const byType = Object.fromEntries(
+      ids.map((id, i) => {
+        const raw = inlineText(cellInline(cells[firstType + i])).trim();
+        if (/^when$/i.test(raw)) {
+          if (!when) fail(`${where} row "${name}": a "when" cell for ${id}, but the table has no "When" column`);
+          return [id, { level: "conditional", note: inlineText(when!).trim() }];
+        }
+        if (raw === "") fail(`${where} row "${name}": empty cell for ${id}`);
+        return [id, applicability(raw)];
+      }),
+    ) as Record<ProjectTypeId, Applicability>;
+    return { files, label, when, notes, byType, why };
   });
   if (rules.length === 0) fail(`${where}: table has no rows`);
   return { phase, heading: section.heading, rules };
@@ -144,7 +167,7 @@ function parsePhaseFiles(section: Section, fail: Fail): PhaseFiles {
 /** "✅ critical" → yes · "Should" → should · "—" → no · anything else ("If users") → conditional. */
 export function applicability(raw: string): Applicability {
   const text = raw.trim();
-  if (text === "" || /^[—–-]$/.test(text)) return { level: "no", note: "" };
+  if (text === "" || /^[—–-](\s|$)/.test(text)) return { level: "no", note: text.replace(/^[—–-]\s*/, "").trim() };
   if (text.startsWith("✅")) {
     return { level: "yes", note: text.slice(1).trim().replace(/^\((.*)\)$/, "$1").trim() };
   }

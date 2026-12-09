@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { KitContentError } from "./errors";
-import { GUIDE_PATH, parseGuideLayers } from "./parse-guide";
+import { FILE_GUIDE_PATH, GUIDE_PATH, parseFileGuideHeadings, parseGuideLayers } from "./parse-guide";
 import { parseSelection, SELECTION_PATH } from "./parse-selection";
 import { LICENSE_PATH, parseLicense, parseSkillSteps, SKILL_PATH } from "./parse-skill";
 import { parseTemplate, TEMPLATES_DIR } from "./parse-template";
@@ -52,6 +52,7 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
     skillSteps: parseSkillSteps(read(SKILL_PATH)),
     templates,
     selection: parseSelection(read(SELECTION_PATH)),
+    fileGuide: { url: blob(FILE_GUIDE_PATH), entries: parseFileGuideHeadings(read(FILE_GUIDE_PATH)) },
     layers: (() => {
       const { anchor, layers } = parseGuideLayers(read(GUIDE_PATH));
       return { url: `${blob(GUIDE_PATH)}#${anchor}`, items: layers };

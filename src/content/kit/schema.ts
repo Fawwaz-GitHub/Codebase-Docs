@@ -33,7 +33,7 @@ export const PhaseSchema = z.object({
 
 /**
  * How strongly a file applies to one project type.
- * "yes" ✅ · "should" · "conditional" (e.g. "If users") · "no" (—).
+ * "yes" ✅ · "should" · "conditional" (e.g. "If users"; a `when` cell takes the row's When text) · "no" (—, with any reason after it).
  */
 export const ApplicabilitySchema = z.object({
   level: z.enum(["yes", "should", "conditional", "no"]),
@@ -52,6 +52,8 @@ export const FileRuleSchema = z.object({
   notes: InlineSchema.nullable(),
   /** Per-type applicability, for phase tables split by project type; otherwise null (applies to all). */
   byType: z.record(ProjectTypeIdSchema, ApplicabilitySchema).nullable(),
+  /** The row's one-line "Why", where the table has that column. */
+  why: InlineSchema.nullable(),
 });
 
 export const PhaseFilesSchema = z.object({
@@ -102,6 +104,11 @@ export const KitContentSchema = z.object({
   skillSteps: z.array(z.string().min(1)).min(1),
   templates: z.array(TemplateSchema).min(1),
   selection: SelectionSchema,
+  /** The file guide's headings and its URL at the pinned commit (spec 007: links for files with no template). */
+  fileGuide: z.object({
+    url: z.url(),
+    entries: z.array(z.object({ heading: z.string().min(1), anchor: z.string().min(1) })).min(1),
+  }),
   /** The guide's five layers of project context (spec 006), with a link to that section at the pinned commit. */
   layers: z.object({
     url: z.url(),

@@ -9,8 +9,13 @@ import { loadKitContent } from "../src/content/kit/load";
 
 const outFile = path.resolve(process.cwd(), "src/content/generated/kit.json");
 
+// KIT_DIR previews an unreleased kit checkout (e.g. a kit branch) without touching the kit/ submodule.
+// Never set it in CI or on Vercel: the site must build from the pinned submodule (ADR-0001).
+const kitDir = process.env.KIT_DIR ? path.resolve(process.env.KIT_DIR) : undefined;
+
 try {
-  const content = loadKitContent();
+  const content = loadKitContent(kitDir);
+  if (kitDir) console.warn(`kit content: PREVIEW from ${kitDir} (KIT_DIR), not the kit/ submodule`);
   mkdirSync(path.dirname(outFile), { recursive: true });
   writeFileSync(outFile, `${JSON.stringify(content, null, 2)}\n`);
   const rules = content.selection.filesByPhase.reduce((n, p) => n + p.rules.length, 0);

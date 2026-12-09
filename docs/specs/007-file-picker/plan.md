@@ -2,55 +2,48 @@
 
 ## Approach
 1. **Kit (separate repo, separate PRs):**
-   - add `skills/codebase-docs/references/picker.json` (shape in `spec.md`) and a test that it agrees with `selection.md`;
+   - make `skills/codebase-docs/references/selection.md` explicit (option 1; drafted on the kit branch `selection-explicit-types`), with the guide's phase name and the CHANGELOG in step;
    - tag a release;
    - then `chore(kit): bump to vX.Y.Z` here.
 2. **Loader:**
-   - `src/content/kit/parse-picker.ts` reads and zod-checks `picker.json`;
-   - it checks each `template` against the parsed templates and each `guide` anchor against `file-guide.md`'s headings;
-   - `KitContent` gains `picker`.
-3. **Rules:**
-   - `src/content/picker.ts` holds:
-     - `pickFiles(picker, type, phase)` → `{ now, when, skip }`, where now items carry `existing: boolean`;
-     - `checklist(result, labels)` → Markdown;
-     - `parseQuery(search)` → `{ type, phase }` with defaults.
-   - Pure and unit-tested. The only place the rules live.
+   - `parse-selection.ts` reads per-type cells in every phase table, plus the optional Why, When and Notes columns before them;
+   - `parse-guide.ts` reads `file-guide.md`'s headings, for links to files with no template;
+   - `scripts/build-content.ts` honours `KIT_DIR` to preview an unreleased kit checkout.
+3. **Rules:** `src/content/picker.ts` holds:
+   - `pickFiles(selection, type, phase)` → `{ now (existing flag), when (trigger), skip (reason) }`;
+   - `checklist()`, `parseQuery()` and `linkFor()`;
+   - `pickerData(content)`: all 20 answers with links and checklist text.
+   
+   It is pure, unit-tested, and the only place the rules live.
 4. **Section:**
-   - `src/components/sections/Picker.tsx` is a Server Component: the h2, two fieldsets of pill radios, and all 20 answers rendered at build time, each in a `div[data-answer="saas/start"]`.
-   - CSS shows the answer whose radios are checked (`#picker:has(#type-saas:checked):has(#phase-start:checked) [data-answer="saas/start"]`). The 20 rules are generated in the component from the data, like spec 005's marker rules.
-5. **Client leaf:**
-   - `src/components/sections/PickerSync.tsx` (`"use client"`, renders the copy button and a live region) reads the query on load, checks the radios and writes `replaceState` on change.
-   - It copies the checklist of the visible answer; each answer's checklist text is rendered at build time in a `<template>`, so the client needs no data.
-6. **CSS:** `globals.css`, under "file picker (spec 007)", tokens only: pills, frame, groups, the result fade, reduced motion.
-
-## Files
-- `src/content/kit/parse-picker.ts`, `schema.ts`, `load.ts`, `parse.test.ts`
-- `src/content/picker.ts`, `src/content/picker.test.ts` (the three required cases + cumulative + checklist + query)
-- `src/components/sections/Picker.tsx`, `src/components/sections/PickerSync.tsx`
-- `src/app/page.tsx`, `src/app/globals.css`
-- `DESIGN.md` (picker), `docs/ARCHITECTURE.md` (the new kit source), `PROJECT.md` status, `docs/specs/001-landing-page/spec.md` (the picker line now points here)
-
-## Dependencies
-None new: zod, the existing remark parser for the guide headings, and the clipboard API in the browser.
+   - `src/components/sections/Picker.tsx` (Server Component) renders the h2, two fieldsets of pill radios and all 20 answers.
+   - One generated rule per choice hides the answers of the unchecked radios (`.picker:has(#pk-type-saas:not(:checked)) [data-type="saas"]`), so it works without JS.
+5. **Client leaf:** `src/components/sections/PickerSync.tsx` reads and writes `?type=&phase=` (`replaceState`). It also holds the copy button (only once hydrated), the live region and the read-only text area fallback.
+6. **CSS:** `globals.css`, under "file picker (spec 007)", tokens only:
+   - pills on the taste `.tab`, with the checked one in the action fill;
+   - the groups;
+   - a long answer scrolls inside its group from 640px, so the section keeps its screens;
+   - the 160ms result fade, off under reduced motion.
 
 ## Testing
-- **Vitest:**
-  - the three required cases on the real kit data;
-  - earlier `now` files show as existing;
-  - `when` keeps its trigger;
-  - later phases are absent;
-  - the checklist leaves out skips;
-  - the query falls back on bad values;
-  - drift (an unknown template, a `when` with no trigger) fails the loader.
-- **Playwright:**
-  - pills by mouse and keyboard;
-  - JS off (CSS switching);
+- **Vitest (`picker.test.ts`):** a synthetic selection.md in the explicit format covers:
+  - parsing;
+  - the cumulative rule and earlier files shown as existing;
+  - triggers and reasons;
+  - later phases absent;
+  - dedupe;
+  - Should;
+  - failing on the old format;
+  - the checklist, the query and links.
+- **With the bump:** the three required cases on the real kit data. They pass today on the kit branch through `KIT_DIR`.
+- **Playwright, checked on the KIT_DIR preview:**
+  - JS off switches by CSS;
   - `?type=client&phase=before-real-users` opens that answer;
-  - the copy output and the clipboard refused;
-  - reduced motion.
-- **Taste:** copy-lint, consistency, the layout check at five widths in both themes, `perf.mjs` for the HTML weight.
+  - a change writes the query;
+  - copy yields the Markdown;
+  - arrow keys move within a group.
+- **Taste:** copy-lint, consistency and layout on the preview. Open items are listed in `tasks.md`.
 
 ## Risks & rollback
-- **20 answers in the HTML:** measured against 25 kB gzipped (K10). The fallback is the default answer in HTML and JS for the rest.
-- **The kit PR is the long pole:** the site work can be built against a fixture copy of the proposed `picker.json` in tests, and switched to the real file at the bump.
-- **Revert:** one commit here. The kit's `picker.json` is harmless if the site never reads it.
+- **20 answers in the HTML:** +24.3 kB gzipped (13.1 → 37.4 kB), just under the 25 kB budget (K10).
+- **Revert:** the section isn't mounted until the bump; one commit reverts it.

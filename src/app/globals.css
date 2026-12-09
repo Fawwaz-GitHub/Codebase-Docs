@@ -362,3 +362,61 @@ html:not([data-theme]) main > .before-after--media { --h: 2; --hm: 2; }
   html:not([data-motion="off"]) .layer__d[open] .layer__body { animation: layer-in 180ms var(--ease); }
 }
 @keyframes layer-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------------------------------------------------------------- file picker (spec 007)
+ * Two fieldsets of native radios styled as the taste tabs (pills, 44px), the checked one in the action fill;
+ * the 20 answers are in the HTML and the inline <style> in Picker.tsx hides all but the checked pair.
+ * A shown answer fades in over 160ms, rising 4px (opacity and transform only, no stagger); at rest under
+ * reduced motion. Nothing animates height; nothing moves by itself or with the scroll.
+ */
+.frame.picker__tool { display: grid; align-items: start; justify-content: stretch; gap: var(--s-6); text-align: left; }
+.frame.picker__tool::before { content: none; }
+.picker__bar { display: grid; gap: var(--s-5); align-items: end; }
+.picker__controls { display: grid; gap: var(--s-4); }
+.picker__set { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s-2); }
+.picker__set legend { padding: 0; margin-bottom: var(--s-2); font: 500 var(--t-label)/1.4 var(--font-text); color: var(--muted); }
+.picker__pills { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.tab.picker__pill { display: inline-flex; align-items: center; height: 44px; user-select: none;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 120ms var(--ease); }
+.tab.picker__pill:has(:checked) { background: var(--action); color: var(--action-ink); border-color: var(--action); }
+.tab.picker__pill:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .tab.picker__pill:active { transform: scale(.97); }
+}
+.picker__copy { display: grid; gap: var(--s-3); justify-items: start; min-height: 44px; }
+.picker__fallback { width: 100%; min-width: min(100%, 360px); font: 400 var(--t-label)/1.5 var(--font-mono); color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s-3); resize: vertical; }
+.picker__answer { display: grid; gap: var(--s-6); }
+.picker__group { display: grid; align-content: start; gap: var(--s-3); min-width: 0; }
+.picker__group h3 { margin: 0; font-size: var(--t-card); }
+.picker__count { color: var(--muted); font-weight: 400; }
+.picker__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.picker__file .badge--file { font-size: var(--t-label); }
+.picker__item { display: grid; gap: 2px; min-height: 44px; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm);
+  color: var(--ink); text-decoration: none; transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.picker__item:is(:hover, :focus-visible) { border-color: var(--line-strong); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .picker__item:hover { transform: translateY(-2px); }
+}
+.picker__file { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--t-small); }
+.picker__tag { font-size: var(--t-label); color: var(--muted); }
+.picker__group--now .picker__tag { color: var(--accent); }
+.picker__why, .picker__detail { font-size: var(--t-label); line-height: 1.45; color: var(--muted); }
+.picker__detail { color: var(--ink); }
+.picker__group--skip .picker__detail { color: var(--muted); }
+.picker__empty { margin: 0; font-size: var(--t-small); color: var(--muted); }
+.picker__foot { margin-top: var(--s-5); font-size: var(--t-small); color: var(--ink); }
+/* a long answer (Grow & maintain lists 20+ triggers) scrolls inside its group, so the section keeps its screens;
+   on a phone the section grows with the answer instead */
+@media (min-width: 640px) {
+  .picker__list { max-height: 36svh; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-right: var(--s-1); }
+}
+@media (min-width: 1024px) {
+  .picker__list { max-height: min(100svh - 80px, 880px); }
+  .picker__bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .picker__answer { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .picker__answer { animation: picker-in 160ms var(--ease); }
+}
+@keyframes picker-in { from { opacity: 0; transform: translateY(4px); } }

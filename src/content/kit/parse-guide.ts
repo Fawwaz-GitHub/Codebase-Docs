@@ -65,3 +65,16 @@ export function githubAnchor(heading: string): string {
     .replace(/[^\p{L}\p{N}\s_-]/gu, "")
     .replace(/\s/g, "-");
 }
+
+export const FILE_GUIDE_PATH = "skills/codebase-docs/references/file-guide.md";
+
+/** The file guide's "## <file>" headings with their GitHub anchors (spec 007: links for files with no template). */
+export function parseFileGuideHeadings(source: string): { heading: string; anchor: string }[] {
+  const tree = parseMarkdown(source);
+  const headings = tree.children
+    .filter((node) => node.type === "heading" && node.depth === 2)
+    .map((node) => toText(node).trim())
+    .filter((heading) => heading.toLowerCase() !== "contents");
+  if (headings.length === 0) throw new KitContentError(FILE_GUIDE_PATH, 'no "## <file>" headings found');
+  return headings.map((heading) => ({ heading, anchor: githubAnchor(heading) }));
+}
