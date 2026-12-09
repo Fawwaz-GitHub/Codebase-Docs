@@ -1,5 +1,5 @@
 # Spec 006: Five layers of project context
-**Status:** Built 2026-12-09 (L1–L9 accepted). Open: three taste FAILs that come from the stepped layout itself (see Build notes), waiting for the maintainer's call
+**Status:** Done (built 2026-12-09). L1–L9 accepted; the staircase kept by the maintainer after review
 **Goal:** PROJECT.md goal #1 (why it matters) · #3 (every fact matches the kit)
 
 Numbered 006 because 005 is the before/after section (the request said 005-five-layers).
@@ -153,3 +153,8 @@ About 70 words in total, within taste's 60–80 per screen. The heading has a no
   - `cut-text` (WARN): a name sits on the stair line.
   
   Waivers can't cover them (six findings; taste allows five). Marking the steps as a drawn diagram to skip the checks was refused as hiding from the checker. **Decision needed** (see the summary to the maintainer).
+- **Decision (maintainer, 2026-12-09):** "Keep the staircase."
+  - At the gate's widths (1440, 390) the staircase gave four findings: `top-stagger` ×1 and `container-edges` ×3.
+  - All four are waived in `.taste-skill/waivers.json` (local, git-ignored), with that decision as the reason.
+  - The gate was then closed at the maintainer's word: `GATE: DONE`, round 2 of 3.
+  - The 26 FAILs still open are all unbuilt work: links to sections not built yet (22), `cta` (no closing section yet), `moment-none` (the dealt moments come with later sections), and `placeholder` / `no-visual` (the before/after outputs still to add).
