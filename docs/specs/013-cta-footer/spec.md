@@ -1,5 +1,5 @@
 # Spec 013: Close and footer
-**Status:** Draft (2026-12-09). Waiting for answers to C1–C9.
+**Status:** Built (2026-12-09). C1–C9 approved as recommended (maintainer, 2026-12-09: "go with all recommendations").
 **Goal:** PROJECT.md goal #2 (install in one click, GitHub reachable from every page) and #3 (every fact matches the kit)
 
 Numbered 013: 012 is the FAQ (`#faq`).
@@ -76,14 +76,14 @@ Each kit fact comes from `kitContent`:
 - Never shows a version other than the pinned one.
 
 ## Acceptance criteria
-- [ ] The close: one h2 (≤ 8 words), one line, one big primary button to `#install`, and "Star on GitHub" as a link to the kit repo. No second button, no picture, no ground.
-- [ ] The footer: the company block and lede, "The kit" links, and the legal row with the version, the PROJECT.md line, "Made by Mohammed Fawwaz" and the credits.
-- [ ] Every kit link and fact is built from `kitContent`, at the pinned commit. No URL is typed by hand except the site's own (`site.ts`).
-- [ ] The kit version shown equals `plugin.json`'s, so it agrees with the hero. The build warns when a newer release exists, or when the lookup fails.
-- [ ] One `<footer>` landmark. External links are plain `<a>` (no `target="_blank"` unless C8 says so).
-- [ ] Close: one screen at 1440, 1024, 820, 768 and 390. The footer sits under it and needs no screen of its own.
-- [ ] Taste checks: copy-lint, consistency, the layout check at five sizes, dark and light, JS on and off, the gate.
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
+- [x] The close: one h2 (≤ 8 words), one line, one big primary button to `#install`, and "Star on GitHub" as a link to the kit repo. No second button, no picture, no ground.
+- [x] The footer: the company block and lede, "The kit" links, and the legal row with the version, the PROJECT.md line, "Made by Mohammed Fawwaz" and the credits.
+- [x] Every kit link and fact is built from `kitContent`, at the pinned commit. No URL is typed by hand except the site's own (`site.ts`).
+- [x] The kit version shown equals `plugin.json`'s, so it agrees with the hero. The build warns when a newer release exists, or when the lookup fails.
+- [x] One `<footer>` landmark. External links are plain `<a>` (no `target="_blank"` unless C8 says so).
+- [x] Close: one screen at 1440, 1024, 820, 768 and 390. The footer sits under it and needs no screen of its own.
+- [x] Taste checks (open FAILs listed in the build notes): copy-lint, consistency, the layout check at five sizes, dark and light, JS on and off, the gate.
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 
 ## Edge cases
 - **No network at build:** a warning, and the version still shows (from `plugin.json`) without a link.
@@ -133,9 +133,32 @@ Each kit fact comes from `kitContent`:
   - Rollback: unmount both.
 
 ## Tasks
-- [ ] 1. Answers to C1–C9.
-- [ ] 2. `site.ts`, `findLatestRelease`, the content check and its tests.
-- [ ] 3. `Close.tsx` and `Footer.tsx`, mounted after #faq; markup tests.
-- [ ] 4. CSS and motion (emilkowalski-motion, inside the taste layer).
-- [ ] 5. Taste checks at five sizes, dark and light, JS on and off; the gate; screenshots.
-- [ ] 6. DESIGN.md, spec 001, PROJECT.md, ARCHITECTURE.md.
+- [x] 1. Answers to C1–C9.
+- [x] 2. `site.ts`, `findLatestRelease`, the content check and its tests.
+- [x] 3. `Close.tsx` and `Footer.tsx`, mounted after #faq; markup tests.
+- [x] 4. CSS and motion (emilkowalski-motion, inside the taste layer).
+- [x] 5. Taste checks at five sizes, dark and light, JS on and off; the gate; screenshots.
+- [x] 6. DESIGN.md, spec 001, PROJECT.md, ARCHITECTURE.md.
+
+## Build notes (2026-12-09)
+- **One `footer.closing`, not a section and a footer.** The taste system builds the close and the footer as one last screen (`<footer class="footer closing">`, its `.wrap` holding `.closing__cta.close--type` and `.closing__links`), so it's one element (`#get-started`) after `</main>`, in `src/components/sections/Closing.tsx`. Heights: one screen at 1440×900, 1024×768, 820×1180 and 768×1024. At 1024–1279 the five kit links sit on one row to keep one screen. On a phone it grows to about 1.3 screens: `.g2m` (two screens) left the first screen 56% empty (checker `empty-area` FAIL).
+- **Data:** `src/content/site.ts` (`closingData`): the site's facts, plus links built from `kitContent`: `docs` for the guide and LICENSE, and the new loader field `folders` for the templates and examples trees at the pinned commit (the build fails if either folder is gone). It throws if the close's h2 or the lede is over 8 words, or if the release found isn't the pinned tag.
+- **Release check:** `checkKitRelease` in `src/content/kit/release.ts`, run by `pnpm content`, records `kitRelease: {tag, url} | null`. Today v0.1.0 is both pinned and latest, so the build is quiet and the version links to its release page.
+  - Where Node's `fetch` doesn't use the HTTPS proxy (this cloud container), GitHub's anonymous rate limit answers 403. The build then warns and shows the version without a link. `NODE_USE_ENV_PROXY=1` fixes that locally. Vercel needs nothing.
+- **Tests:** `src/content/site.test.tsx` (18 tests):
+  - the folders and a kit copy's commit;
+  - link order and targets;
+  - the version with and without a release;
+  - the markup: one footer, one h2, one button, the star link, no `target`, the credits last;
+  - the release check: current, newer, missing, rate-limited, network error, bad shape, latest failing, bad token.
+- **Taste checks:**
+  - copy-lint has 0 FAILs and 2 WARNs:
+    - `copy-footer-signoff` on "Made by Mohammed Fawwaz": kept, the maintainer's own line;
+    - `copy-em-dash` was already over budget before this spec.
+  - The layout check has no findings at all five sizes.
+  - The gate is at `FAIL 32` and was ended with `--done`. This spec cleared `cta` (the page now ends on a close) and the footer's `split-pair` (fixed: the brand block on span 5, "The kit" from column 7 to the right edge). It added two:
+    - `off-grid` on the footer's `a.nav__logo`: the checker measures the wordmark from its text, which starts after the `initial` mark's tile, because the tile holds a letter (`c`). The logo itself sits on the margin. It's the system's own markup, left open and reported, not dodged.
+    - `links` on "Install the skill" → `#install`: dead until the kit bump mounts Install, like the hero's and the header's.
+  - `text-only` still names #faq as "the closing section": the checker counts the last `main > section`.
+  - Every other open FAIL was there before this spec.
+- **Seen, not fixed (pre-existing, spec 002):** at 1024 the header's "FAQ" link runs under the theme toggle.

@@ -13,6 +13,8 @@ import { KitContentSchema, type KitContent } from "./schema";
 
 export const KIT_REPO_URL = "https://github.com/Fawwaz-GitHub/codebase-docs-kit";
 const PLUGIN_PATH = ".claude-plugin/plugin.json";
+/** The worked examples' folder (spec 013: the footer's Examples link); must exist, or the build fails. */
+export const EXAMPLES_DIR = "examples";
 
 /** The kit's prose docs the site's copy may cite (spec 012); each must exist, or the build fails. */
 export const KIT_DOCS = [
@@ -105,12 +107,20 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
     exampleRuns,
     install,
     skillRelease: null,
+    kitRelease: null,
     selection: parseSelection(read(SELECTION_PATH)),
     fileGuide: { url: blob(FILE_GUIDE_PATH), entries: parseFileGuideHeadings(read(FILE_GUIDE_PATH)), pointers: parseFileGuidePointers(read(FILE_GUIDE_PATH)) },
     docs: KIT_DOCS.map((p) => {
       const text = read(p);
       return { path: p, url: blob(p), headings: p.endsWith(".md") ? parseHeadings(text) : [] };
     }),
+    folders: (() => {
+      const tree = (rel: string) => {
+        if (!existsSync(path.join(kitDir, rel))) throw new KitContentError(rel, "folder not found in the kit");
+        return `${KIT_REPO_URL}/tree/${commit}/${rel}`;
+      };
+      return { templates: tree(TEMPLATES_DIR), examples: tree(EXAMPLES_DIR) };
+    })(),
     layers: (() => {
       const { anchor, layers } = parseGuideLayers(read(GUIDE_PATH));
       return { url: `${blob(GUIDE_PATH)}#${anchor}`, items: layers };

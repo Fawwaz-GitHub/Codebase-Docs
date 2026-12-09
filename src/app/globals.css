@@ -822,3 +822,22 @@ main > section.section.faq-section > .wrap > .faq__head { margin-bottom: 0; alig
   /* a phone: closer rows, so the nine closed questions and the heading make one screen */
   .faq-list .faq__sum { padding: var(--s-3) 0; }
 }
+
+/* ---------------------------------------------------------------- close and footer (spec 013)
+   The taste footer.closing: close-type (the h2, one line, the big button across the .wrap) and footer-columns
+   (the company block, "The kit", the legal row with the credits line last). Motion is the taste layer's: the button
+   steps and presses, every link draws its underline (the legal row's as .m-link--bare); nothing enters on scroll. */
+/* "Star on GitHub": the quiet second ask under the big button (spec 013, C1) */
+footer.closing .closing__star { margin: 0; }
+/* the legal row's links rest in its grey and turn to the ink as their underline draws */
+footer.closing .footer__legal a:is(:hover, :focus-visible) { color: var(--ink); }
+/* "The kit" starts on the hero's right line (column 7), as every split on the page does (split-pair) */
+@media (min-width: 1024px) {
+  footer.closing .closing__links > .grid > .closing__brand { grid-column: 1 / span 5; }
+  footer.closing .closing__links > .grid > .closing__kit { grid-column: 7 / -1; }
+}
+/* 1024–1279: the five links in one row, so the close and its links keep one screen */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  footer.closing .closing__kit ul { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { html body footer.closing > .wrap { row-gap: var(--s-6); } }

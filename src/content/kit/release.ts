@@ -90,3 +90,86 @@ export function formatBytes(n: number): string {
   if (n < 1_000_000) return `${Math.round(n / 1000)} kB`;
   return `${Math.round(n / 100_000) / 10} MB`;
 }
+
+const ReleasePageSchema = z.object({ tag_name: z.string(), html_url: z.url() });
+
+/** The pinned kit version's release (spec 013), or null when it couldn't be found; the footer shows the version either way. */
+export type KitReleaseCheck = {
+  pinned: { tag: string; url: string } | null;
+  latest: string | null;
+  /** Build warnings: a newer release (bump the submodule), a missing release, or a failed lookup. Never fatal. */
+  warnings: string[];
+};
+
+/** "v0.10.2" vs "v0.9.0": numeric, part by part; anything unparsable compares as equal. */
+export function compareTags(a: string, b: string): number {
+  const parts = (t: string) => t.replace(/^v/, "").split(/[.-]/).slice(0, 3).map(Number);
+  const [x, y] = [parts(a), parts(b)];
+  if ([...x, ...y].some(Number.isNaN)) return 0;
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0);
+  return 0;
+}
+
+/**
+ * Spec 013, C2: the footer shows the pinned kit version (plugin.json), never the latest release, so it agrees with
+ * everything else on the page. At build time this looks up the pinned version's release (for the link) and the
+ * latest release (to warn when the site is behind). Unlike findSkillRelease, nothing here fails the build.
+ */
+export async function checkKitRelease({
+  repo,
+  version,
+  fetchImpl = fetch as Fetch,
+  token = process.env.GITHUB_TOKEN,
+  timeoutMs = 10_000,
+}: {
+  /** "owner/name" */
+  repo: string;
+  /** plugin.json's version, without the "v" */
+  version: string;
+  fetchImpl?: Fetch;
+  token?: string;
+  timeoutMs?: number;
+}): Promise<KitReleaseCheck> {
+  const tag = `v${version}`;
+  const warnings: string[] = [];
+  const get = async (pathName: string, auth = token): Promise<{ tag: string; url: string } | "missing" | string> => {
+    let res: Response;
+    try {
+      res = await fetchImpl(`https://api.github.com/repos/${repo}/${pathName}`, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(auth ? { Authorization: `Bearer ${auth}` } : {}),
+        },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (error) {
+      return `request failed (${(error as Error).message || "network error"})`;
+    }
+    if (res.status === 401 && auth) return get(pathName, "");
+    if (res.status === 404) return "missing";
+    if (res.status === 403 || res.status === 429) return `HTTP ${res.status} (rate limited? set GITHUB_TOKEN)`;
+    if (!res.ok) return `HTTP ${res.status} from the GitHub API`;
+    const parsed = ReleasePageSchema.safeParse(await res.json().catch(() => null));
+    return parsed.success ? { tag: parsed.data.tag_name, url: parsed.data.html_url } : "unexpected response shape";
+  };
+
+  const pinnedRes = await get(`releases/tags/${encodeURIComponent(tag)}`);
+  let pinned: KitReleaseCheck["pinned"] = null;
+  if (pinnedRes === "missing") warnings.push(`${repo} has no published release tagged ${tag}; the footer shows ${tag} without a link`);
+  else if (typeof pinnedRes === "string") warnings.push(`${repo} release ${tag}: ${pinnedRes}; the footer shows ${tag} without a link`);
+  else if (pinnedRes.tag !== tag) warnings.push(`${repo}: asked for release ${tag}, got ${pinnedRes.tag}; the footer shows ${tag} without a link`);
+  else pinned = pinnedRes;
+
+  const latestRes = await get("releases/latest");
+  let latest: string | null = null;
+  if (latestRes === "missing") warnings.push(`${repo} has no published releases`);
+  else if (typeof latestRes === "string") warnings.push(`${repo} latest release: ${latestRes}; couldn't check the site is current`);
+  else {
+    latest = latestRes.tag;
+    const order = compareTags(latest, tag);
+    if (order > 0) warnings.push(`the kit released ${latest}; the site still describes ${tag}: bump the submodule (chore(kit): bump to ${latest})`);
+    else if (order < 0) warnings.push(`the kit's latest release is ${latest}, older than the pinned ${tag}: publish the ${tag} release`);
+  }
+  return { pinned, latest, warnings };
+}

@@ -186,6 +186,11 @@ export const KitContentSchema = z.object({
    * null otherwise. The build fails if the lookup does.
    */
   skillRelease: SkillReleaseSchema.nullable(),
+  /**
+   * The pinned kit version's release page (spec 013), looked up by `pnpm content`; null when it couldn't be found
+   * (the footer then shows the version without a link). Never the latest release.
+   */
+  kitRelease: z.object({ tag: z.string().regex(/^v/), url: z.url() }).nullable(),
   /** The file guide's headings and its URL at the pinned commit (spec 007: links for files with no template). */
   fileGuide: z.object({
     url: z.url(),
@@ -200,6 +205,8 @@ export const KitContentSchema = z.object({
   docs: z
     .array(z.object({ path: z.string().min(1), url: z.url(), headings: z.array(z.string()) }))
     .min(1),
+  /** The kit's templates and examples folders at the pinned commit (spec 013: the footer's links). */
+  folders: z.object({ templates: z.url(), examples: z.url() }),
   /** The guide's five layers of project context (spec 006), with a link to that section at the pinned commit. */
   layers: z.object({
     url: z.url(),

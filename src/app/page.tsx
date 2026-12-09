@@ -16,6 +16,8 @@ import { toolsData, unverifiedClaims } from "@/content/tools";
 import { Tools } from "@/components/sections/Tools";
 import { Faq } from "@/components/sections/Faq";
 import { faqData, uncheckedFaq } from "@/content/faq";
+import { Closing } from "@/components/sections/Closing";
+import { closingData } from "@/content/site";
 
 /*
  * The one page. It composes the sections in src/components/sections/ (one file each)
@@ -23,7 +25,7 @@ import { faqData, uncheckedFaq } from "@/content/faq";
  *
  * Order (spec 001 + the taste deal in DESIGN.md):
  *   Header (built, spec 002) · Hero (built, spec 003, collage) · Why (built, spec 004) · Before/after (built, spec 005) · Layers (built, spec 006) · Tools (built, spec 011) · FAQ (built, spec 012; moves after Install at the kit bump) · Kit · Picker · Templates
- *   · Jobs · Install · FAQ · Close (close-type) · Footer (footer-columns)
+ *   · Jobs · Install · FAQ · then, after </main>, Close + Footer (built, spec 013: one footer.closing, close-type + footer-columns)
  */
 export default async function Home() {
   // build time only (static export); null on any failure, never breaks the build (spec 002)
@@ -43,6 +45,8 @@ export default async function Home() {
   const faq = faqData(kitContent);
   const unchecked = uncheckedFaq();
   if (unchecked.length) console.warn(`faq (#faq): ${unchecked.length} answer(s) to check (src/content/faq.ts):\n  ${unchecked.join("\n  ")}`);
+  // the close and footer: kit links at the pinned commit, the pinned version (never the latest release) (spec 013)
+  const closing = closingData(kitContent);
   return (
     <>
       <Header stars={stars} templateGroups={templateNavGroups(kitContent)} />
@@ -60,6 +64,7 @@ export default async function Home() {
         <Tools data={tools} />
         <Faq data={faq} />
       </main>
+      <Closing data={closing} />
     </>
   );
 }

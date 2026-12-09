@@ -7,7 +7,7 @@ import path from "node:path";
 import { KitContentError } from "../src/content/kit/errors";
 import { writeKitFiles } from "../src/content/kit/kit-files";
 import { KIT_REPO_URL, loadKitContent } from "../src/content/kit/load";
-import { findSkillRelease, formatBytes, previewSkillRelease, ReleaseLookupError } from "../src/content/kit/release";
+import { checkKitRelease, findSkillRelease, formatBytes, previewSkillRelease, ReleaseLookupError } from "../src/content/kit/release";
 
 const outFile = path.resolve(process.cwd(), "src/content/generated/kit.json");
 
@@ -32,6 +32,10 @@ async function main() {
       if (preview) console.warn(`kit content: PREVIEW release from ${preview} (KIT_SKILL_RELEASE), not the GitHub API`);
       console.log(`kit content: ${content.skillRelease.name} ${formatBytes(content.skillRelease.size)} at ${content.skillRelease.tag}`);
     }
+    // spec 013: the footer's kit version links to the pinned release; warn (never fail) when the kit has released a newer one
+    const releaseCheck = await checkKitRelease({ repo: new URL(KIT_REPO_URL).pathname.slice(1), version: content.kit.version });
+    content.kitRelease = releaseCheck.pinned;
+    for (const warning of releaseCheck.warnings) console.warn(`kit content: WARNING ${warning}`);
     mkdirSync(path.dirname(outFile), { recursive: true });
     writeFileSync(outFile, `${JSON.stringify(content, null, 2)}\n`);
     // byte copies for the template gallery's Download .md (spec 008); public/kit-files/ is git-ignored
