@@ -4,6 +4,7 @@ import path from "node:path";
 import { KitContentError } from "./errors";
 import { FILE_GUIDE_PATH, GUIDE_PATH, parseFileGuideHeadings, parseGuideLayers } from "./parse-guide";
 import { parseExampleRefs, README_PATH } from "./parse-examples";
+import { parseInstall } from "./parse-install";
 import { parseExampleRuns, parseHeadings, parseSkillJobs } from "./parse-runs";
 import { parseSelection, SELECTION_PATH } from "./parse-selection";
 import { LICENSE_PATH, parseLicense, parseSkillSteps, SKILL_PATH } from "./parse-skill";
@@ -76,6 +77,13 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
       };
     }) ?? null;
 
+  const install = parseInstall(read(README_PATH));
+  for (const item of install?.firstMinutes ?? []) {
+    if (!templateFiles.includes(item.file)) {
+      throw new KitContentError(README_PATH, `"Your first 5 minutes" names ${item.file}, which isn't in ${TEMPLATES_DIR}/`);
+    }
+  }
+
   const content = {
     kit: { version, commit, repoUrl: KIT_REPO_URL, license: parseLicense(read(LICENSE_PATH)) },
     skillSteps: parseSkillSteps(skillText),
@@ -83,6 +91,8 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
     templates,
     examples,
     exampleRuns,
+    install,
+    skillRelease: null,
     selection: parseSelection(read(SELECTION_PATH)),
     fileGuide: { url: blob(FILE_GUIDE_PATH), entries: parseFileGuideHeadings(read(FILE_GUIDE_PATH)) },
     layers: (() => {

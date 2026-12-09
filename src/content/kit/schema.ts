@@ -13,6 +13,21 @@ export const InlineSchema = z.array(
   }),
 );
 
+export const SkillReleaseSchema = z.object({
+  /** e.g. "v0.2.0" */
+  tag: z.string().min(1),
+  /** The release's page on GitHub. */
+  pageUrl: z.url(),
+  /** e.g. "codebase-docs.skill" */
+  name: z.string().min(1),
+  /** The asset's download URL at that tag (not "latest"). */
+  url: z.url(),
+  /** Bytes. */
+  size: z.number().int().positive(),
+});
+
+const InstallCodeSchema = z.object({ lang: z.string().nullable(), value: z.string().min(1) });
+
 export const PROJECT_TYPE_IDS = ["client", "saas", "open-source", "internal", "library"] as const;
 export const ProjectTypeIdSchema = z.enum(PROJECT_TYPE_IDS);
 
@@ -144,6 +159,33 @@ export const KitContentSchema = z.object({
       }),
     )
     .nullable(),
+  /**
+   * The kit README's install steps (spec 010): null while the Quickstart has no "download the skill" option (kit
+   * releases before the `.skill` file). Commands and the prompt are the README's code blocks exactly.
+   */
+  install: z
+    .object({
+      asset: z.string().min(1),
+      steps: z
+        .array(
+          z.object({
+            text: InlineSchema,
+            code: InstallCodeSchema.nullable(),
+            notes: z.array(InlineSchema),
+          }),
+        )
+        .min(3),
+      plugin: z.object({ label: z.string().min(1), note: InlineSchema, code: InstallCodeSchema }),
+      claudeApp: InlineSchema,
+      otherTools: InlineSchema,
+      firstMinutes: z.array(z.object({ file: z.string().regex(/\.md$/), text: InlineSchema })).min(1),
+    })
+    .nullable(),
+  /**
+   * The release asset of the pinned kit version (spec 010), looked up by `pnpm content` when `install` isn't null;
+   * null otherwise. The build fails if the lookup does.
+   */
+  skillRelease: SkillReleaseSchema.nullable(),
   /** The file guide's headings and its URL at the pinned commit (spec 007: links for files with no template). */
   fileGuide: z.object({
     url: z.url(),
@@ -171,3 +213,5 @@ export type KitExample = NonNullable<KitContent["examples"]>[number];
 export type KitLayer = KitContent["layers"]["items"][number];
 export type KitContent = z.infer<typeof KitContentSchema>;
 export type KitExampleRun = NonNullable<KitContent["exampleRuns"]>[number];
+export type KitInstall = NonNullable<KitContent["install"]>;
+export type SkillRelease = z.infer<typeof SkillReleaseSchema>;

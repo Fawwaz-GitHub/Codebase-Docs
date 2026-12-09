@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { ICONS } from "@/components/ui/icons";
+import { KitInline } from "@/components/ui/KitInline";
 import { Tabs } from "@/components/ui/Tabs";
 import { markdownViewLines } from "@/content/html/markdown-view";
 import type { HowItWorksJob, Principle } from "@/content/how-it-works";
-import type { Inline } from "@/content/kit/schema";
 
 /*
  * Spec 009, #how-it-works: the skill's three jobs as taste tabs, each on one of the kit's fictional examples. The
@@ -24,22 +23,6 @@ function Ticks({ text }: { text: string }) {
           </code>
         ) : (
           part
-        ),
-      )}
-    </>
-  );
-}
-
-function KitInline({ inline }: { inline: Inline }) {
-  return (
-    <>
-      {inline.map((part, i): ReactNode =>
-        part.kind === "code" ? (
-          <code key={i} className="file">
-            {part.value}
-          </code>
-        ) : (
-          <span key={i}>{part.value}</span>
         ),
       )}
     </>

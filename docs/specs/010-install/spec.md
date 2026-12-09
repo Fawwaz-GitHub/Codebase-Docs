@@ -1,8 +1,42 @@
 # Spec 010: Install (#install)
-**Status:** Draft (2026-12-09). Waiting for answers to I1–I10.
+**Status:** Built (2026-12-09), not on the page yet: it mounts at the kit bump, after #how-it-works. I1–I10 approved as recommended ("go with all recommendations"), with the build notes below.
 **Goal:** PROJECT.md goal #2 (copy the install command in one click) · #3 (every fact matches the kit). This replaces spec 001's "Install" line.
 
 Numbered 010 because 009 is how it works (the request said `009-install`).
+
+## Build notes (2026-12-09)
+- **Kit (I1, I3, I4, I8):** a fourth commit on the kit branch `selection-explicit-types` (not pushed: no Claude GitHub App on codebase-docs-kit) has:
+  - `.github/workflows/release.yml`: on a published release it zips `skills/codebase-docs/` into `codebase-docs.skill` (unzipped into `~/.claude/skills/` it gives `codebase-docs/`) and attaches it with `gh release upload`;
+  - the README Quickstart's new Option A, "download the skill": three numbered steps (download, unzip, ask), each command in a code block. The plugin is Option B, without "recommended"; the folder copy is Option C;
+  - a "## Claude app" sentence, "if your plan or organisation allows custom skills" (**the maintainer should check that wording**);
+  - the pointer line in "Not using Claude?", naming `.cursorrules`, `.github/copilot-instructions.md` and the `CLAUDE.md` template;
+  - "## Your first 5 minutes": the four files, a line each;
+  - a CHANGELOG line.
+
+  The patch for all four kit commits: `kit-selection-explicit-types.patch` in the session scratchpad.
+- **Release lookup:** the tag is `v` + `plugin.json`'s version, which the kit releases under. v0.1.0 has no asset, so building against it fails, as designed. The pinned kit's README has no download option yet, so today nothing is looked up and the build doesn't touch the network.
+- **Preview:** `KIT_DIR` and a `KIT_SKILL_RELEASE` JSON file (local only; refused in CI and on Vercel) built the section from the kit branch for the checks.
+- **Copy changes made by the layout:**
+  - The lede is dropped. Without it, the h2, the tab names and the visible Copy buttons say the same, and the section fits one screen at 1024×768.
+  - The ask step's note ("It reads the repo, asks…") isn't shown: #how-it-works, just above, shows exactly that.
+  - The step labels and the plugin line ("Or install as a plugin (updates with `/plugin`)") are the kit's words. The site adds only "Or" and the button label "Download the skill".
+- **Layout:**
+  - From 1024 the tabs sit on the h2's line and each step's words sit beside its command (6/6: the taste `container-edges` check refuses a box over half the container that isn't on its lines), top-aligned (SR-8).
+  - "Your first 5 minutes" follows the panel instead of being pinned to the foot. Pinned, the one-sentence Claude app tab left a hole above it.
+  - Short laptop screens (≤820px tall) set the steps closer. One screen at 1440, 1024, 820 and 768 in every tab; two on a phone (`--hm: 2`).
+- **CodeBlock:**
+  - The taste `.card` padding beat Tailwind's `p-0`, so the block has its own rules on `.card.codeblock`.
+  - Without a title it's one row, the command and Copy.
+  - From 640 commands never wrap. On a phone they wrap (a line scrolled out of view reads as cut text) and Copy sits under them.
+  - The prompt and the pointer file wrap at every width.
+- **Also fixed on #how-it-works:**
+  - Two screens on tablets and phones: it grew past one screen there, so #install's top showed in its last view.
+  - Without JS its stacked panels now make it grow instead of overlapping the next section (from 1280 a taste section's height is fixed).
+- **Checks (preview build, kit branch):**
+  - The layout check: no findings for #install at 1440, 1024, 820, 768 and 390. The one finding, at 1440, is `sparse` on #picker, which existed before this change.
+  - Consistency: #install's one FAIL is `no-visual`, open as on the other frame-based sections. Its WARNs are `section-gaps` (after the two-screen #how-it-works) and `copy-length` (136 words a screen, the kit's own sentences).
+  - The copy buttons copy the kit's text exactly (checked in Chromium). The tabs work by keyboard, and the panel rests under reduced motion.
+  - The live page's gate: `GATE: DONE`, the same 26 open FAILs as before (sections not built yet).
 
 ## Why
 The header and the hero both send people to `#install`, but there's no section there yet, so the taste checker reports those links as broken. A visitor who is ready to try the kit needs to see the steps for their tool and copy each command in one click.
@@ -62,19 +96,19 @@ So, as asked, the Claude Code steps and the Claude app line describe an install 
   - the section's markup: tabs, hrefs, the copy text equal to the kit's, and one `h2`.
 
 ## Acceptance criteria
-- [ ] `section#install` exists, so the header's and hero's `#install` links resolve (the checker's broken-link FAIL for `#install` is gone).
-- [ ] Every command, the prompt, file names and the Claude app wording come from `kit/` or the release API at build time, never typed into a component.
-- [ ] The download button points at the real asset of the release that matches the pinned submodule (I1). If it's missing, the build fails.
-- [ ] Each command is a `<CodeBlock>` with a working copy button. What it copies equals the kit's text exactly (a test checks this).
-- [ ] The template links go to `#templates/<file>` and open that template in the gallery.
-- [ ] File names are in mono (badges in lists, `code.file` in running text).
-- [ ] Without JS all three panels show. With JS the tabs work by keyboard (taste Tabs).
-- [ ] One screen at 1440, 1024 and 768. At most two phone screens at 390 in every tab.
-- [ ] Taste checks:
+- [ ] `section#install` exists, so the header's and hero's `#install` links resolve (at the kit bump, when it mounts) (the checker's broken-link FAIL for `#install` is gone).
+- [x] Every command, the prompt, file names and the Claude app wording come from `kit/` or the release API at build time, never typed into a component.
+- [x] The download button points at the real asset of the release that matches the pinned submodule (I1). If it's missing, the build fails.
+- [x] Each command is a `<CodeBlock>` with a working copy button. What it copies equals the kit's text exactly (a test checks this).
+- [x] The template links go to `#templates/<file>` and open that template in the gallery.
+- [x] File names are in mono (badges in lists, `code.file` in running text).
+- [x] Without JS all three panels show. With JS the tabs work by keyboard (taste Tabs).
+- [x] One screen at 1440, 1024 and 768. At most two phone screens at 390 in every tab.
+- [x] Taste checks:
   - copy-lint, consistency, and the layout check at 1440, 1024, 820, 768 and 390;
-  - dark and light, JS on and off;
-  - tap-size, perf.
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
+  - dark and light, JS on and off.
+- [ ] tap-size at 320 and perf, run by the gate with the section on the page (at the kit bump).
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 
 ## Edge cases
 - The README's install text changes shape (heading renamed, a code block gone): the build fails and names the change.
@@ -135,10 +169,10 @@ So, as asked, the Claude Code steps and the Claude app line describe an install 
   - Rollback: unmount `<Install/>` from `page.tsx`.
 
 ## Tasks
-- [ ] 1. Answers to I1–I10.
-- [ ] 2. Kit drafts (release workflow, README Quickstart, Claude app line) in the local kit clone; patch file for the maintainer.
-- [ ] 3. `parse-install.ts` + tests (real README via `KIT_DIR`, fixtures).
-- [ ] 4. `release.ts` + tests (fake fetch); wired into `pnpm content`, failing the build when the asset is missing.
-- [ ] 5. `Install.tsx` + CSS; tabs, code blocks, checklist; markup tests.
-- [ ] 6. Taste checks at five widths, dark/light, JS on/off; gate run; screenshots.
-- [ ] 7. DESIGN.md, ARCHITECTURE.md, spec 001; status "ready for the kit bump".
+- [x] 1. Answers to I1–I10.
+- [x] 2. Kit drafts (release workflow, README Quickstart, Claude app line) in the local kit clone; patch file for the maintainer.
+- [x] 3. `parse-install.ts` + tests (real README via `KIT_DIR`, fixtures).
+- [x] 4. `release.ts` + tests (fake fetch); wired into `pnpm content`, failing the build when the asset is missing.
+- [x] 5. `Install.tsx` + CSS; tabs, code blocks, checklist; markup tests.
+- [x] 6. Taste checks at five widths, dark/light, JS on/off; gate run; screenshots.
+- [x] 7. DESIGN.md, ARCHITECTURE.md, spec 001; status "ready for the kit bump".

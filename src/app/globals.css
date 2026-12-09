@@ -239,6 +239,9 @@ html[data-theme] .tabs-stack:has(#tab-ba-after[aria-selected="true"]) #panel-ba-
    nor stacked without JS; with the tabs one panel shows at a time, so one screen holds it */
 @media (min-width: 1024px) { main > .before-after--media { --h: 2; } }
 html:not([data-theme]) main > .before-after--media { --h: 2; --hm: 2; }
+/* without JS the tabbed sections stack every panel (stackWithoutJs), so they grow instead of laying their last
+   panels over the next section (from 1280 a taste section's height is fixed) */
+html:not([data-theme]) main > :is(section.how, section.install) { height: auto; min-height: calc(var(--h, 1) * 100vh); }
 .ba__panel { display: grid; gap: var(--s-4); align-content: start; }
 /* with the tab row showing (a phone or tablet with JS), the tab names the panel: its label is for screen readers only */
 @media (max-width: 1023px) {
@@ -522,7 +525,10 @@ html:not([data-theme]) main > .before-after--media { --h: 2; --hm: 2; }
  * reduced motion; the file badges answer hover like every link. Nothing moves with the scroll.
  */
 .section.how { --h: 1; }
-@media (min-width: 1024px) { .section.how { --h: 2; } }
+/* two screens from a tablet up: its tabs make it more than one below 1024 too, and a section that grows past its
+   screens shows the next one's top in its last view (taste "neighbour", found once #install followed it) */
+.section.how { --hm: 2; }
+@media (min-width: 640px) { .section.how { --h: 2; } }
 
 /* stacked without JS; with JS only the selected panel, from the first paint (system.js then sets [hidden]) */
 html[data-theme] .how__tabs.tabs-stack > .tabs__panels > [role="tabpanel"] { display: none; }
@@ -605,3 +611,133 @@ html[data-theme] .how__job::first-letter { text-transform: uppercase; }
   html:not([data-motion="off"]) .how__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
 }
 @keyframes how-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------------------------------------------------------------- install (spec 010)
+ * Three taste tabs (from 1024 on the h2's line), then the kit's "Your first 5 minutes" right under the panel. From 1024 each
+ * step's words take six columns and its command the other six, so every command sits beside the sentence that
+ * asks for it; below, the command comes under its step. Motion (emilkowalski-motion inside the taste layer): the shown
+ * panel fades in over 160ms, rising 4px; the copy and download buttons keep the taste step and press; the file
+ * badges answer hover with their border. Opacity and transform only; everything rests under reduced motion.
+ */
+.section.install { --h: 1; --hm: 2; }
+
+/* stacked without JS; with JS only the selected panel, from the first paint (system.js then sets [hidden]) */
+html[data-theme] .install__tabs.tabs-stack > .tabs__panels > [role="tabpanel"] { display: none; }
+html[data-theme] .install__tabs:has(> [role="tablist"] > :nth-child(1 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(1),
+html[data-theme] .install__tabs:has(> [role="tablist"] > :nth-child(2 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(2),
+html[data-theme] .install__tabs:has(> [role="tablist"] > :nth-child(3 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(3) { display: block; }
+
+.install__tool { margin: 0 0 var(--s-4); font-size: var(--t-card); font-weight: 500; }
+html[data-theme] .install__tool { display: none; }
+
+.install__steps { margin: 0; padding: 0; list-style: none; counter-reset: install; display: grid; gap: var(--s-5); }
+.install__step, .install__row, .install__alt { row-gap: var(--s-3); align-items: start; }
+/* from 1024 the split's columns share a top (taste SR-8); the words drop to the command's first line */
+@media (min-width: 1024px) {
+  .install__step .install__words, .install__alt > .install__text, .install__row > .install__text, .install__row > .install__words { padding-top: var(--s-3); }
+  /* a lone paragraph's line box adds its half-leading: a smaller pad keeps its first line on the command's */
+  main .install__alt > .install__text { padding-top: var(--s-1); }
+}
+.install__alt { margin-top: var(--s-5); }
+.install__words { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--s-3); row-gap: var(--s-2); align-content: start; }
+.install__words > * { grid-column: 2; }
+.install__step .install__words { counter-increment: install; }
+.install__step .install__words::before { content: counter(install); grid-column: 1; grid-row: 1; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: var(--r-sm); border: 1px solid var(--line); font: 500 var(--t-label)/1 var(--font-mono); color: var(--accent); }
+.install__text { margin: 0; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+/* the plugin line and the panels with no numeral line up with the numbered steps' words */
+.install__alt > .install__text, .install__row > .install__text { padding-left: calc(24px + var(--s-3)); }
+.install__row > .install__words { grid-template-columns: minmax(0, 1fr); }
+.install__row > .install__words > * { grid-column: 1; }
+.install__row > .install__words { padding-left: calc(24px + var(--s-3)); }
+.install__note, .install__aside { margin: 0; font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
+.install__do { min-width: 0; }
+.install__download { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+.install__meta { margin: 0; font-size: var(--t-small); color: var(--muted); }
+.install__meta .link { display: inline-flex; min-height: 44px; align-items: center; }
+
+.install__files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.install__file { display: inline-flex; min-height: 44px; align-items: center; border-radius: var(--r-sm); }
+.install__file .badge--file { transition: border-color 160ms var(--ease); }
+.install__file:is(:hover, :focus-visible) .badge--file { border-color: var(--line-strong); }
+
+.install__first { display: grid; gap: var(--s-3); margin-top: var(--s-8); }
+.install__first-h { margin: 0; font: 500 var(--t-label)/1.4 var(--font-text); color: var(--muted); }
+.install__minutes { margin: 0; padding: 0; list-style: none; counter-reset: minutes; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3) var(--gutter); }
+.install__minutes li { counter-increment: minutes; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--s-3); align-items: center; align-content: start; }
+.install__minutes li::before { align-self: center; }
+.install__minutes li::before { content: counter(minutes); grid-row: 1; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: var(--r-sm); border: 1px solid var(--line); font: 500 var(--t-label)/1 var(--font-mono); color: var(--accent); }
+.install__minutes .install__file { justify-self: start; }
+.install__why::first-letter { text-transform: uppercase; }
+.install__why { display: block; grid-column: 2; font-size: var(--t-small); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+@media (min-width: 640px) { .install__minutes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  /* one row, one height (taste SR-7): the items stretch to the tallest */
+  .install__minutes { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+  .install__minutes li { align-items: start; }
+  /* the tab row sits on the h2's line, at the right edge: one grid over the .wrap, the Tabs box dissolved into it */
+  main > section.section.install:not(.hero) > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr;
+    grid-template-areas: "head tabs" "panel panel" "first first"; column-gap: var(--gutter); }
+  main > section.section.install > .wrap > .section-head { grid-area: head; margin-bottom: 0; align-self: center; }
+  .install__tabs { display: contents; }
+  .install__tabs > [role="tablist"] { grid-area: tabs; align-self: center; }
+  .install__tabs > .tabs__panels { grid-area: panel; margin-top: var(--s-7); }
+  /* the list follows the panel: pinned to the foot, a one-line tab (Claude app) would leave a hole above it */
+  .install__first { grid-area: first; align-self: start; margin-top: var(--s-7); }
+}
+@media (max-width: 1279px) { .install__steps { gap: var(--s-4); } .install__alt { margin-top: var(--s-4); } }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .install__first { margin-top: var(--s-5); }
+  .install__steps { gap: var(--s-3); }
+  /* one row per file: the numeral, the badge and its line side by side */
+  .install__minutes { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-1); }
+  .install__minutes li { grid-template-columns: 24px max-content minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
+  .install__why { grid-column: 3; grid-row: 1; }
+}
+/* short laptop screens (1366x768, 1024x768): the same section, a little closer together */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .install__steps { gap: var(--s-3); }
+  .install__alt { margin-top: var(--s-3); }
+  .install__tabs > .tabs__panels { margin-top: var(--s-5); }
+  .install__first { margin-top: var(--s-4); }
+  .install__step .install__words, .install__alt > .install__text, .install__row > .install__text, .install__row > .install__words { padding-top: var(--s-2); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .install__why { font-size: var(--t-label); } }
+/* tall desktop screens: the steps take the air, so the pinned list below doesn't leave a hole */
+@media (min-width: 1280px) and (min-height: 860px) {
+  .install__steps { gap: var(--s-6); }
+  .install__alt { margin-top: var(--s-6); }
+  .install__tabs > .tabs__panels { margin-top: var(--s-8); }
+}
+@media (max-width: 639px) {
+  /* the three tool names on one line at 390 (taste tab-wrap): a little less padding in each pill */
+  .install__tabs .tab { padding-inline: var(--s-3); }
+  .install__download .btn { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .install__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
+}
+
+/* ---------------------------------------------------------------- code block (ui/CodeBlock)
+ * One card of the page's card family, made compact: a slim bar (what it is, Copy) over the command. `.card.codeblock`
+ * outranks the taste `.card` padding; the command never wraps and scrolls sideways inside the card.
+ */
+.card.codeblock { margin: 0; padding: 0; gap: 0; overflow: hidden; min-width: 0; }
+.codeblock__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4); border-bottom: 1px solid var(--line); }
+.codeblock__title { font-size: var(--t-label); color: var(--muted); }
+.codeblock__pre { margin: 0; padding: var(--s-3) var(--s-4); overflow-x: auto; white-space: pre;
+  font-size: var(--t-small); line-height: 1.6; color: var(--ink); }
+.card.codeblock--inline { flex-direction: row; align-items: flex-start; }
+.codeblock__pre.is-wrapped { white-space: pre-wrap; overflow-wrap: anywhere; }
+.codeblock--inline .codeblock__pre { flex: 1 1 auto; min-width: 0; padding-block: var(--s-3); }
+.codeblock__copy { flex: none; display: flex; align-items: center; min-height: calc(var(--t-small) * 1.6 + 2 * var(--s-3)); padding-right: var(--s-2); }
+@media (max-width: 639px) {
+  /* a phone gives the command the card's whole width; Copy goes under it, on the right */
+  .card.codeblock--inline { flex-direction: column; align-items: stretch; }
+  /* long commands wrap on a phone instead of scrolling (a line scrolled out of view reads as cut); Copy copies it whole */
+  .codeblock__pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .codeblock--inline .codeblock__copy { justify-content: flex-end; min-height: 0; margin-top: calc(-1 * var(--s-3)); padding: 0 var(--s-2) var(--s-1); }
+}
