@@ -1,5 +1,5 @@
 # Spec 012: FAQ (#faq)
-**Status:** Draft (2026-12-09). Waiting for answers to F1–F8 and your check of the answers' TODOs.
+**Status:** Built (2026-12-09), on the page after #tools. F1–F8: all recommendations (maintainer, 2026-12-09). The nine answers stay `verified: false` (four with a TODO) until the maintainer checks them; the build lists them.
 **Goal:** PROJECT.md goal #1 (understand the kit before installing) and #3 (every fact matches the kit)
 
 Numbered 012: 011 is the tools section (`#tools`).
@@ -40,10 +40,10 @@ These live in the data file. Rendered file names are mono. A **TODO** is for you
    Partly. The skill runs in Claude, but the templates and the guide are plain Markdown for any AI tool. Copy the templates, start with `PROJECT.md` then `AGENTS.md`, and point your tool's own file at `AGENTS.md`.
    - **TODO:** v0.1.0 says Claude Code only. The kit change waiting on the bump adds the Claude app. Check "runs in Claude" is right for the release this goes out with.
 5. **Will it overwrite my existing docs?**
-   No. The skill tells Claude to edit and extend your files and keep your voice, not replace them. If it merges duplicated agent rules into `AGENTS.md` and turns the others into pointers, it says so, so review the diff as you would any agent change.
+   No. The skill tells Claude to edit and extend your files and keep your voice. If it merges duplicated agent rules into `AGENTS.md` and turns the others into pointers, it says so, so review the diff as you would any agent change.
    - **TODO:** this is what the skill instructs, not a guarantee. Is "No." too strong? An alternative is "It shouldn't."
 6. **Is my code sent anywhere?**
-   Not by the kit: it's Markdown and a skill, with no server, API or tracking. The skill runs in your own Claude session, which reads your repo as it does for any task, under your Claude plan's terms.
+   The kit sends nothing: it's Markdown and a skill, with no server, API or tracking. The skill runs in your own Claude session, which reads your repo as it does for any task, under your Claude plan's terms.
    - **TODO:** the second sentence is about Claude, not the kit. Check the wording, and whether to link Anthropic's privacy page (a third-party link, but no request).
 7. **How do I keep docs from going stale?**
    Change a doc in the same pull request as the code it describes. Once a month, spend 15 minutes checking that `PROJECT.md` is still true and `AGENTS.md` commands still run. Or ask the skill for an audit: it checks the docs against the code and lists what's missing or stale.
@@ -102,19 +102,19 @@ Every entry with `verified: false` or a `check` is listed as a build warning, as
 The answer text in the JSON-LD has its backticks removed, so it says exactly what the page shows. `<` is escaped.
 
 ## Acceptance criteria
-- [ ] `section#faq` with an h2 that starts with "FAQ" (the nav word, `nav-labels`) and names a noun. The header's FAQ link lands on it.
-- [ ] Nine native `<details>`/`<summary>` rows, in the order above. They work with the keyboard and without JS.
-- [ ] Questions and answers come from `src/content/faq.ts` only. Each answer is ≤ 3 sentences and ≤ 50 words; the build fails otherwise.
-- [ ] Each answer cites kit sources the build checks. File names render in mono.
-- [ ] No TODO text on the page. Unchecked entries are listed by the build.
-- [ ] FAQPage JSON-LD from the same data: nine Questions whose text matches the page, valid JSON.
-- [ ] Open and closed behaviour as F1 decides, with no height animation; it rests under reduced motion.
-- [ ] Sizes: two screens at 1440. At 1024, 820 and 768 it fits whole screens (measured). On a phone it is at least one screen and grows.
-- [ ] Taste checks:
+- [x] `section#faq` with an h2 that starts with "FAQ" (the nav word, `nav-labels`) and names a noun. The header's FAQ link lands on it.
+- [x] Nine native `<details>`/`<summary>` rows, in the order above. They work with the keyboard and without JS.
+- [x] Questions and answers come from `src/content/faq.ts` only. Each answer is ≤ 3 sentences and ≤ 50 words; the build fails otherwise.
+- [x] Each answer cites kit sources the build checks. File names render in mono.
+- [x] No TODO text on the page. Unchecked entries are listed by the build.
+- [x] FAQPage JSON-LD from the same data: nine Questions whose text matches the page, valid JSON.
+- [x] Open and closed behaviour as F1 decides, with no height animation; it rests under reduced motion.
+- [x] Sizes: two screens at 1440. At 1024, 820 and 768 it fits whole screens (measured). On a phone it is at least one screen and grows.
+- [x] Taste checks:
   - copy-lint, consistency and the layout check at 1440, 1024, 820, 768 and 390;
   - dark and light, JS on and off;
   - the gate.
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 
 ## Edge cases
 - **The kit renames or moves a file an answer names:** the build fails with the answer's id.
@@ -166,10 +166,39 @@ The answer text in the JSON-LD has its backticks removed, so it says exactly wha
   - F1's page CSS against `system.css`, the same pattern as spec 006.
   - Rollback: unmount `<Faq/>`.
 
+## Build notes (2026-12-09)
+- **Not taste's `.faq`:** `system.js` opens every `.faq` `<details>` for good and blocks its summary, so an accordion can't live there. The list is `.faq-list`, and globals.css gives it the same look as system.css's `.faq`. From 1024 every answer shows through `::details-content`, and `FaqOpen` keeps `open` true. The summary is made inert only under `@supports selector(::details-content)`, so a browser without it and without JS keeps a working `<details>`.
+- **Loader:** `docs` lists the kit's prose docs (`KIT_DOCS`) with their URL and headings. The FAQ's sources name a file and a heading, not an anchor.
+- **Copy:** copy-lint WARNed on "X, not Y" frames. Answer 5 dropped ", not replace them" and answer 6 now opens "The kit sends nothing:". Both are updated in the draft answers above.
+- **Layout:**
+  - From 1280 the list starts at column 7, on the hero's lines (checker `split-pair`, SR-8). At 1024–1279 the heading stacks over the list (one row: the h2 left, the line and link right), with closer rows.
+  - Phones and tablets: one screen closed (`--h: 1`, `--hm: 1`), closer rows under 640.
+  - Measured:
+
+    | Size | Section | List ends at |
+    |---|---|---|
+    | 1440 | 1800 | 1531 |
+    | 1024×768 | 1536 | 1458 |
+    | 820 | 1180 | 812 |
+    | 768 | 1024 | 811 |
+    | 390 | 844 | 746 |
+- **Checks:**
+  - Layout check: no findings for #faq at the five sizes.
+  - Dark, light, no-JS and reduced motion looked at. Under reduced motion there's no fade and the chevron is instant.
+  - Consistency, open for #faq:
+    - `section-height` below 1024: the checker opens every answer and SR-2 says nothing may change height after load. That's F1's cost, the same FAIL the five layers' accordion has.
+    - At 390 the FAQ also starts 133px off the screen grid, because #layers is 977px tall on a phone (from before this spec).
+    - `text-only` and `cta`: #faq is the last section for now. The checker keeps a lone FAQ at WARN unless it's the closing section, so both clear when the close section follows it.
+    - The questions join the existing `copy-headings` FAIL: the checker counts any `h3` outside a card, including taste's own FAQ recipe.
+    - The `copy-length` WARN (212 words a screen) is the nine answers you chose.
+  - Gate: `GATE: DONE` ("Record it as done, leave the rest for later sections"), 30 open FAILs.
+    - The header's FAQ link now lands, so the dead links went from 22 to 21.
+    - `section-gaps` at 390 (#why / #before-after) appeared because one more gap moved the median. It's not the FAQ's spacing.
+
 ## Tasks
-- [ ] 1. Answers to F1–F8, and your pass over the TODOs.
-- [ ] 2. `faq.ts` with the nine entries and their sources; the checks and their tests.
-- [ ] 3. `Faq.tsx`: the split, the rows, the issues link, the JSON-LD; markup tests.
-- [ ] 4. F1's CSS and motion (emilkowalski-motion); the hash leaf.
-- [ ] 5. Taste checks at five sizes, dark and light, JS on and off; the gate; screenshots.
-- [ ] 6. DESIGN.md, spec 001, PROJECT.md status.
+- [x] 1. Answers to F1–F8, and your pass over the TODOs.
+- [x] 2. `faq.ts` with the nine entries and their sources; the checks and their tests.
+- [x] 3. `Faq.tsx`: the split, the rows, the issues link, the JSON-LD; markup tests.
+- [x] 4. F1's CSS and motion (emilkowalski-motion); the hash leaf.
+- [x] 5. Taste checks at five sizes, dark and light, JS on and off; the gate; screenshots.
+- [x] 6. DESIGN.md, spec 001, PROJECT.md status.

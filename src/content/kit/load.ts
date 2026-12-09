@@ -14,6 +14,18 @@ import { KitContentSchema, type KitContent } from "./schema";
 export const KIT_REPO_URL = "https://github.com/Fawwaz-GitHub/codebase-docs-kit";
 const PLUGIN_PATH = ".claude-plugin/plugin.json";
 
+/** The kit's prose docs the site's copy may cite (spec 012); each must exist, or the build fails. */
+export const KIT_DOCS = [
+  "README.md",
+  "PROJECT.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "LICENSE",
+  "skills/codebase-docs/SKILL.md",
+  "guide/AI_ERA_CODEBASE_DOCS_GUIDE.md",
+  "skills/codebase-docs/references/file-guide.md",
+] as const;
+
 /**
  * Read and validate everything the site shows from the kit checkout (default: ./kit, the git submodule).
  * Build-time only (Node). Throws KitContentError on anything missing or misshapen.
@@ -95,6 +107,10 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
     skillRelease: null,
     selection: parseSelection(read(SELECTION_PATH)),
     fileGuide: { url: blob(FILE_GUIDE_PATH), entries: parseFileGuideHeadings(read(FILE_GUIDE_PATH)), pointers: parseFileGuidePointers(read(FILE_GUIDE_PATH)) },
+    docs: KIT_DOCS.map((p) => {
+      const text = read(p);
+      return { path: p, url: blob(p), headings: p.endsWith(".md") ? parseHeadings(text) : [] };
+    }),
     layers: (() => {
       const { anchor, layers } = parseGuideLayers(read(GUIDE_PATH));
       return { url: `${blob(GUIDE_PATH)}#${anchor}`, items: layers };

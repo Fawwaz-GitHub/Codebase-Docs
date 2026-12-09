@@ -14,13 +14,15 @@ import { templateHref } from "@/content/template-href";
 import { templateNavGroups } from "@/content/templates-nav";
 import { toolsData, unverifiedClaims } from "@/content/tools";
 import { Tools } from "@/components/sections/Tools";
+import { Faq } from "@/components/sections/Faq";
+import { faqData, uncheckedFaq } from "@/content/faq";
 
 /*
  * The one page. It composes the sections in src/components/sections/ (one file each)
  * and passes each one its data from kitContent: never read kit/ here.
  *
  * Order (spec 001 + the taste deal in DESIGN.md):
- *   Header (built, spec 002) · Hero (built, spec 003, collage) · Why (built, spec 004) · Before/after (built, spec 005) · Layers (built, spec 006) · Tools (built, spec 011) · Kit · Picker · Templates
+ *   Header (built, spec 002) · Hero (built, spec 003, collage) · Why (built, spec 004) · Before/after (built, spec 005) · Layers (built, spec 006) · Tools (built, spec 011) · FAQ (built, spec 012; moves after Install at the kit bump) · Kit · Picker · Templates
  *   · Jobs · Install · FAQ · Close (close-type) · Footer (footer-columns)
  */
 export default async function Home() {
@@ -37,6 +39,10 @@ export default async function Home() {
   const tools = toolsData(kitContent);
   const unverified = unverifiedClaims();
   if (unverified.length) console.warn(`tools (#tools): ${unverified.length} claim(s) not verified yet (src/content/tools.ts):\n  ${unverified.join("\n  ")}`);
+  // the FAQ's sources, file names, license and lengths are checked against the kit; unchecked answers are listed (spec 012)
+  const faq = faqData(kitContent);
+  const unchecked = uncheckedFaq();
+  if (unchecked.length) console.warn(`faq (#faq): ${unchecked.length} answer(s) to check (src/content/faq.ts):\n  ${unchecked.join("\n  ")}`);
   return (
     <>
       <Header stars={stars} templateGroups={templateNavGroups(kitContent)} />
@@ -52,6 +58,7 @@ export default async function Home() {
         <BeforeAfter demo={demo} data={BEFORE_AFTER} claimReal={canClaimReal(demo, BEFORE_AFTER)} />
         <Layers layers={FIVE_LAYERS} guideUrl={kitContent.layers.url} />
         <Tools data={tools} />
+        <Faq data={faq} />
       </main>
     </>
   );

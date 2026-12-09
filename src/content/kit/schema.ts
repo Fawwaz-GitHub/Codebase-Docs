@@ -193,6 +193,13 @@ export const KitContentSchema = z.object({
     /** The tool-specific files that must point to AGENTS.md, under its "… tool-specific files" heading (spec 011). */
     pointers: z.object({ heading: z.string().min(1), files: z.array(z.string().min(1)).min(1) }),
   }),
+  /**
+   * The kit's prose docs (spec 012): each file's link at the pinned commit and its headings, so the site's own copy
+   * (the FAQ's sources) can be checked against the kit without reading kit/ outside the loader.
+   */
+  docs: z
+    .array(z.object({ path: z.string().min(1), url: z.url(), headings: z.array(z.string()) }))
+    .min(1),
   /** The guide's five layers of project context (spec 006), with a link to that section at the pinned commit. */
   layers: z.object({
     url: z.url(),

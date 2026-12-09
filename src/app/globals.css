@@ -758,3 +758,67 @@ main > section.section.tools > .wrap > .tools__panel--flow { display: none; }
   main > section.section.tools > .wrap > .tools__panel--hub { display: none; }
   main > section.section.tools > .wrap > .tools__panel--flow { display: block; }
 }
+
+/* ---------------------------------------------------------------- faq (spec 012)
+ * The taste `faq` recipe: from 1024 the split (heading, grey line and link on span 5; the list on span 7), every
+ * answer open. The list is `.faq-list`, with the look of system.css's `.faq` (a 1px rule closing each row, the
+ * question at the lead size, the answer in the ink at 64ch): system.js locks every `.faq` <details> open, and below
+ * 1024 this one is an accordion (F1), all closed. There the chevron turns 180deg over 160ms and an opened answer fades
+ * in, rising 4px (the how-in keyframes). Nothing animates height; everything rests under reduced motion.
+ */
+.section.faq-section { --h: 2; }
+main > section.section.faq-section:not(.hero) > .wrap { align-content: start; }
+main > section.section.faq-section > .wrap > .faq__head { margin-bottom: 0; align-content: start; justify-items: start; }
+.faq__line { margin: 0; }
+.faq-list > details { display: grid; gap: var(--s-2); padding: var(--s-5) 0; border-bottom: 1px solid var(--line); }
+.faq-list > details:first-child { padding-top: 0; }
+.faq-list .faq__sum { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); list-style: none; }
+.faq-list .faq__sum::-webkit-details-marker { display: none; }
+.faq-list .faq__q { font: 500 var(--t-lead)/1.4 var(--font-text); letter-spacing: 0; margin: 0; color: var(--ink); }
+.faq-list .faq__a { margin: 0; color: var(--ink); max-width: 64ch; }
+.faq-list .faq__chev { display: none; flex: none; color: var(--muted); transition: rotate 160ms var(--ease); }
+
+@media (min-width: 1024px) {
+  /* every answer shows, with or without JS (FaqOpen keeps `open` in step); the summary is a label, not a control */
+  .faq-list > details::details-content { content-visibility: visible; }
+}
+/* the summary stops being a control only where CSS can show the answer: a browser without ::details-content and
+   without JS keeps a working <details> */
+@supports selector(::details-content) {
+  @media (min-width: 1024px) { .faq-list .faq__sum { pointer-events: none; cursor: text; } }
+}
+/* from 1280 the split sits on the page's one pair of lines (the hero's: the right column starts at column 7, SR-8) */
+@media (min-width: 1280px) {
+  main > section.section.faq-section > .wrap > .faq-list { grid-column: 7 / span 6; }
+}
+/* 1024–1279: six columns are too narrow for nine answers in two screens, so the heading stacks above the list
+   (no split, so no second pair of lines) and the rows sit closer */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  main > section.section.faq-section > .wrap > :is(.faq__head, .faq-list) { grid-column: 1 / -1; }
+  main > section.section.faq-section > .wrap > .faq__head {
+    margin-bottom: var(--s-5); max-width: none; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-6); row-gap: var(--s-2); align-items: end;
+  }
+  main > section.section.faq-section > .wrap > .faq__head > h2 { grid-row: 1 / 3; }
+  main > section.section.faq-section > .wrap > .faq__head > :not(h2) { grid-column: 2; }
+  .faq-list > details { padding: var(--s-4) 0; }
+  .faq-list .faq__a { max-width: 72ch; }
+}
+@media (max-width: 1023px) {
+  /* closed rows: one screen, growing as rows open */
+  .section.faq-section { --h: 1; --hm: 1; }
+  main > section.section.faq-section > .wrap > .faq__head { margin-bottom: var(--s-5); }
+  .faq-list > details { padding: 0; gap: 0; }
+  .faq-list > details:first-child { border-top: 1px solid var(--line); }
+  .faq-list .faq__sum { cursor: pointer; min-height: 44px; align-items: center; padding: var(--s-4) 0; }
+  .faq-list .faq__a { padding-bottom: var(--s-5); }
+  .faq-list .faq__chev { display: block; }
+  .faq-list > details[open] .faq__chev { rotate: 180deg; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .faq-list > details[open] > .faq__a { animation: how-in 160ms var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) { .faq__chev { transition: none; } }
+@media (max-width: 639px) {
+  /* a phone: closer rows, so the nine closed questions and the heading make one screen */
+  .faq-list .faq__sum { padding: var(--s-3) 0; }
+}

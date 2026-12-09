@@ -20,7 +20,7 @@ There's no single page to share that explains the kit and gets someone to instal
 - [ ] **Template gallery:** every template in `kit/.../templates/`, rendered from the kit, with a copy button and a link to the file on GitHub. Built in spec 008; on the page from the kit bump.
 - [ ] **Three jobs:** set up, audit, phase upgrade, each linking to its fictional example. Built in spec 009 (#how-it-works); on the page from the kit bump.
 - [x] **Every tool** (`#tools`): see [spec 011](../011-tools/spec.md) (`AGENTS.md` in the centre of the taste hub, each tool's own file pointing to it; after How it works, before Install). Built; on the page now, after the five layers.
-- [ ] **FAQ** (`#faq`): short answers to the questions people ask before installing (open, never an accordion: taste rule). Questions and answers come from the kit's docs, nothing invented.
+- [x] **FAQ** (`#faq`): see [spec 012](../012-faq/spec.md). Nine questions, our answers drawn from the kit's docs and checked against them at build, with FAQPage JSON-LD. Open from 1024 (taste); an accordion below 1024 (maintainer, 2026-12-09, F1). Built; on the page now after #tools, moving after Install at the kit bump.
 - [ ] **Install:** see [spec 010](../010-install/spec.md) (tabs Claude Code · Claude app · Any other tool, read from the kit README, with the `.skill` download, the plugin as the alternative, and "Your first 5 minutes").
 - [ ] **Footer:** GitHub, MIT license, current version (from `kit/.claude-plugin/plugin.json`), "issues only, no PRs for now" note linking to CONTRIBUTING.
 - [ ] All kit facts come from `src/content/`; none are hard-coded in components.
