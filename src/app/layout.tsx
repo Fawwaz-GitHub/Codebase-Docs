@@ -91,6 +91,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="stylesheet" href="/assets/backgrounds/backgrounds.css" />
         <link rel="stylesheet" href="/assets/layout/layout.css" />
         <link rel="stylesheet" href="/assets/icons/icon.css" />
+        <link rel="stylesheet" href="/assets/diagrams/diagram.css" />
         <style dangerouslySetInnerHTML={{ __html: BRAND_ROOT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="stylesheet" href="/assets/ui/base.css" />
@@ -118,6 +119,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script type="module" src="/assets/system.js" />
         <script type="module" src="/assets/motion/motion.js" />
         <script type="module" src="/assets/layout/layout.js" />
+        <script type="module" src="/assets/diagrams/mount.js" />
       </body>
     </html>
   );

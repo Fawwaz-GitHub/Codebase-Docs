@@ -1,4 +1,4 @@
-import type { Table } from "mdast";
+import type { RootContent, Table } from "mdast";
 import { KitContentError } from "./errors";
 import { parseMarkdown, toText } from "./markdown";
 
@@ -77,4 +77,28 @@ export function parseFileGuideHeadings(source: string): { heading: string; ancho
     .filter((heading) => heading.toLowerCase() !== "contents");
   if (headings.length === 0) throw new KitContentError(FILE_GUIDE_PATH, 'no "## <file>" headings found');
   return headings.map((heading) => ({ heading, anchor: githubAnchor(heading) }));
+}
+
+/**
+ * The tool-specific files the file guide says must point to AGENTS.md (spec 011): the code spans in the first
+ * paragraph under its "## … tool-specific files" heading, e.g. ["CLAUDE.md", ".cursorrules", ".cursor/rules/", …].
+ */
+export function parseFileGuidePointers(source: string): { heading: string; files: string[] } {
+  const nodes = parseMarkdown(source).children;
+  const at = nodes.findIndex((n) => n.type === "heading" && n.depth === 2 && /tool-specific files$/i.test(toText(n).trim()));
+  const para = at >= 0 ? nodes[at + 1] : undefined;
+  if (!para || para.type !== "paragraph") {
+    throw new KitContentError(FILE_GUIDE_PATH, 'no "## … tool-specific files" heading followed by the list of files');
+  }
+  const files: string[] = [];
+  const walk = (n: RootContent) => {
+    if (n.type === "inlineCode") files.push(n.value);
+    else if ("children" in n) (n.children as RootContent[]).forEach(walk);
+  };
+  para.children.forEach((c) => walk(c as RootContent));
+  if (files.length === 0) throw new KitContentError(FILE_GUIDE_PATH, `"${toText(nodes[at]!).trim()}": no file names in backticks under it`);
+  if (!/must:.*pointer to agents\.md/i.test(toText(nodes[at + 2] ?? para) + toText(nodes[at + 3] ?? para))) {
+    throw new KitContentError(FILE_GUIDE_PATH, `"${toText(nodes[at]!).trim()}" no longer says these files must be a pointer to AGENTS.md`);
+  }
+  return { heading: toText(nodes[at]!).trim(), files };
 }

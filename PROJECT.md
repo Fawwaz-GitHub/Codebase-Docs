@@ -47,4 +47,4 @@ Accuracy (matches the kit) > Clarity > Speed/accessibility > Visual polish > Mor
 - No reported mismatch between the site and the kit repo.
 
 ## Status
-Phase 1: scaffolded (Next.js static export, kit submodule at v0.1.0, content loader, shared UI). Header (spec 002), hero (spec 003) and the problem section #why (spec 004) and the before/after section (spec 005, placeholders until the real outputs are in `public/demo/`) and the five layers (spec 006) built; next are the rest of spec 001's sections.
+Phase 1: scaffolded (Next.js static export, kit submodule at v0.1.0, content loader, shared UI). Header (spec 002), hero (spec 003) and the problem section #why (spec 004) and the before/after section (spec 005, placeholders until the real outputs are in `public/demo/`) and the five layers (spec 006) and every tool, #tools (spec 011; its four tool claims are `verified: false` in `src/content/tools.ts` until checked before launch) built; next are the rest of spec 001's sections.

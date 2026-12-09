@@ -1,5 +1,5 @@
 # Spec 011: Every tool (#tools)
-**Status:** Draft (2026-12-09). Waiting for answers to T1–T9.
+**Status:** Built (2026-12-09), on the page after the five layers. T1–T9 answered: all recommendations (maintainer, 2026-12-09). The four tool claims stay `verified: false` until the maintainer checks them before launch; the build lists them.
 **Goal:** PROJECT.md goal #1 (what the kit is, quickly) · #3 (every fact matches the kit). The kit's PROJECT.md goal 2: "The templates work with **any AI tool**: `AGENTS.md` is the source of truth, and tool-specific files (`CLAUDE.md`, `.cursorrules`, …) only point to it."
 
 Numbered 011 because 010 is install (the request said `010-tools`).
@@ -63,18 +63,18 @@ Visitors who don't use Claude assume a "Claude skill" is no use to them. The kit
   - the markup: one `h2`, the agents.md link, the no-JS list, the diagram spec JSON (four spokes, the alt sentence).
 
 ## Acceptance criteria
-- [ ] `section#tools` with the h2, the diagram, the line and the agents.md link, in that order.
-- [ ] The diagram is the taste hub: `AGENTS.md` in the centre and four spokes, each labelled with the file, its tool and "points to AGENTS.md". There are no logos or icons.
-- [ ] Every file name and tool claim comes from `src/content/tools.ts`, each with a source URL. The file names are checked against the kit at build time.
-- [ ] Unverified claims are listed by the build. Nothing is marked verified that wasn't checked by a person.
-- [ ] Without JS the same facts show as a list. The diagram has an `alt`. The pulse rests under reduced motion and on a phone, and it has a pause disc.
-- [ ] File names in mono.
-- [ ] One screen at 1440, 1024, 820, 768 and 390.
-- [ ] Taste checks:
+- [x] `section#tools` with the h2, the diagram, the line and the agents.md link, in that order.
+- [x] The diagram is the taste hub: `AGENTS.md` in the centre and four spokes, each labelled with the file, its tool and "points to AGENTS.md". There are no logos or icons.
+- [x] Every file name and tool claim comes from `src/content/tools.ts`, each with a source URL. The file names are checked against the kit at build time.
+- [x] Unverified claims are listed by the build. Nothing is marked verified that wasn't checked by a person.
+- [x] Without JS the same facts show as a list. The diagram has an `alt`. The pulse rests under reduced motion and on a phone, and it has a pause disc.
+- [x] File names in mono.
+- [x] One screen at 1440, 1024, 820, 768 and 390.
+- [x] Taste checks:
   - copy-lint, consistency, and the layout check at 1440, 1024, 820, 768 and 390;
   - dark and light, JS on and off;
   - perf.
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 
 ## Edge cases
 - The kit renames or drops a pointer file: the build fails and names it.
@@ -116,9 +116,23 @@ Visitors who don't use Claude assume a "Claude skill" is no use to them. The kit
   - +37 kB of client code (T1).
   - Rollback: unmount `<Tools/>`.
 
+## Build notes (2026-12-09)
+- **Hydration:** diagram.js redraws the `.dg` box before React hydrates, which made React throw #418 and re-render the page without the diagram. The box is now static HTML on its panel (`dangerouslySetInnerHTML`), built from the same data and escaped.
+- **Phones:** four long file names can't sit round a hub in a 340px box (`.github/copilot-instructions.md` alone is ~240px), and they collided. Under 640 a second panel shows the taste `tree` (an indented outline under 480px) with the same spokes as cards, so each row keeps "Tool · points to AGENTS.md". The hub's spokes are `"kind": "card"` so the sub line shows at 640–899 too, not only from 900.
+- **Loading:** `diagram.css` and `mount.js` are in `layout.tsx`'s head and body (not "this section only" as planned): a server component can't add head tags per section, and `mount.js` only acts on `[data-diagram]`.
+- **Data:** `parseFileGuidePointers` reads the file guide's "CLAUDE.md and other tool-specific files" (its file list and the "Must: a pointer to AGENTS.md" rule); `toolsData` fails the build if a spoke's file leaves that list, a source isn't https, or `verified` isn't false or a date.
+- **Checks:**
+  - Layout check: no findings for #tools at 1440, 1024, 820, 768 and 390; one screen at each.
+  - copy-lint: nothing from #tools.
+  - Consistency and the gate: `scroll-reveal` FAILs on both diagrams (1440 and 390). The light fading off a node is a 900ms `color` transition that starts when diagram.js syncs on view, even when held still. The checker exempts `[data-m-loop]`, `[data-ui-loop]` and parts under 96px, not a diagram's core. It's the kit's diagram against the kit's checker: reported, not waived (two waivers would make six, over the cap) and not gamed.
+  - `cta` moved here from #layers, since #tools is the last section on the live page for now. The heading joins the existing `copy-headings` FAIL, which T8 accepted.
+  - Gate: `GATE: DONE` ("Record it as done, leave the rest for later sections"), 29 open FAILs. 22 of them are links to sections that aren't on the page yet.
+  - Perf: the `/%23n` broken request was already there before this spec.
+  - Dark, light and no-JS looked at: in dark the cards go dark on the hub's lit ground; without JS the list sits centred in the box.
+
 ## Tasks
-- [ ] 1. Answers to T1–T9.
-- [ ] 2. `tools.ts` with the four claims, sources and `verified: false`; the kit check and its tests.
-- [ ] 3. `Tools.tsx`: the hub spec, the no-JS list, the line and the link; markup tests.
-- [ ] 4. Taste checks at five widths, dark and light, JS on and off; perf; the gate; screenshots.
-- [ ] 5. DESIGN.md, spec 001, PROJECT.md status.
+- [x] 1. Answers to T1–T9.
+- [x] 2. `tools.ts` with the four claims, sources and `verified: false`; the kit check and its tests.
+- [x] 3. `Tools.tsx`: the hub spec, the no-JS list, the line and the link; markup tests.
+- [x] 4. Taste checks at five widths, dark and light, JS on and off; perf; the gate; screenshots.
+- [x] 5. DESIGN.md, spec 001, PROJECT.md status.

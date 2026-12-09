@@ -12,13 +12,15 @@ import { assertKitPaths } from "@/content/kit-paths";
 import { assertLayers } from "@/content/layers";
 import { templateHref } from "@/content/template-href";
 import { templateNavGroups } from "@/content/templates-nav";
+import { toolsData, unverifiedClaims } from "@/content/tools";
+import { Tools } from "@/components/sections/Tools";
 
 /*
  * The one page. It composes the sections in src/components/sections/ (one file each)
  * and passes each one its data from kitContent: never read kit/ here.
  *
  * Order (spec 001 + the taste deal in DESIGN.md):
- *   Header (built, spec 002) · Hero (built, spec 003, collage) · Why (built, spec 004) · Before/after (built, spec 005) · Layers (built, spec 006) · Kit · Picker · Templates
+ *   Header (built, spec 002) · Hero (built, spec 003, collage) · Why (built, spec 004) · Before/after (built, spec 005) · Layers (built, spec 006) · Tools (built, spec 011) · Kit · Picker · Templates
  *   · Jobs · Install · FAQ · Close (close-type) · Footer (footer-columns)
  */
 export default async function Home() {
@@ -31,6 +33,10 @@ export default async function Home() {
   checkBeforeAfter(demo, BEFORE_AFTER, kitContent);
   // the five layers' names, order and files must match the kit's guide §4 (spec 006)
   assertLayers(kitContent, FIVE_LAYERS);
+  // every tool's file must still be in the kit's file guide; the claims' sources are checked by hand before launch (spec 011)
+  const tools = toolsData(kitContent);
+  const unverified = unverifiedClaims();
+  if (unverified.length) console.warn(`tools (#tools): ${unverified.length} claim(s) not verified yet (src/content/tools.ts):\n  ${unverified.join("\n  ")}`);
   return (
     <>
       <Header stars={stars} templateGroups={templateNavGroups(kitContent)} />
@@ -45,6 +51,7 @@ export default async function Home() {
         <Problem templateHrefs={Object.fromEntries(kitContent.templates.map((t) => [t.slug, templateHref(t.fileName)]))} />
         <BeforeAfter demo={demo} data={BEFORE_AFTER} claimReal={canClaimReal(demo, BEFORE_AFTER)} />
         <Layers layers={FIVE_LAYERS} guideUrl={kitContent.layers.url} />
+        <Tools data={tools} />
       </main>
     </>
   );

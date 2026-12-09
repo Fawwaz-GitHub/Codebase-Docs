@@ -190,6 +190,8 @@ export const KitContentSchema = z.object({
   fileGuide: z.object({
     url: z.url(),
     entries: z.array(z.object({ heading: z.string().min(1), anchor: z.string().min(1) })).min(1),
+    /** The tool-specific files that must point to AGENTS.md, under its "… tool-specific files" heading (spec 011). */
+    pointers: z.object({ heading: z.string().min(1), files: z.array(z.string().min(1)).min(1) }),
   }),
   /** The guide's five layers of project context (spec 006), with a link to that section at the pinned commit. */
   layers: z.object({
