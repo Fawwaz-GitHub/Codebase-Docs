@@ -20,7 +20,7 @@ If this file and the code disagree, the code wins. Then fix this file.
 | Hero | **collage**: text left (span 5), the product's main window right (span 6) on a lit ground, cut by the frame's right and bottom edges, one small result card over its lower-left corner |
 | Product UI in the window | one `app-frame` with live HTML: Claude Code running the skill and writing `AGENTS.md` / `PROJECT.md`. The small card shows the finished file list |
 | Lit ground | `sky` (`<html data-ground="sky">`) |
-| Effect (the one) | `silk-folds`, in the hero's art frame (`[data-visual]`) |
+| Effect (the one) | `silk-folds`, in the hero's art frame (`[data-visual]`); under 640px its CSS still (spec 014, L9) |
 | Moments | 1. `iris-opens` (section transition) · 2. `word-highlight` (one large statement of 12–40 words in a one-screen section of its own; not in #why, spec 004 P3: placed in a later section's spec) |
 | Section grounds | hero `bg-mist` · problem `bg-band` · the rest plain |
 | Nav · footer · close | `nav-mega` · `footer-columns` · `close-type` |
@@ -86,7 +86,7 @@ Sections are Next.js components in `src/components/sections/` (one file each). S
 
 ## Motion
 The taste motion layer (`assets/motion`), never stripped or overridden:
-- The hero enters once on load (`data-enter`).
+- The hero enters once on load (`data-enter`), from 640px up. **Under 640px the hero shows at rest and the effect shows its CSS still** (maintainer, 2026-12-10, spec 014 L9 option 4: mobile Lighthouse Performance went from 74 to 96). This overrides taste house rule 5's "every hero enters" on phones only. It uses the kit's own switches: the head line skips `m-enter`, and `fx.js` `config.forceFallback` is set before `system.js` runs. Neither kit file is edited.
 - Hover: linked cards lift 2px, buttons step on hover and press on click, underlines draw.
 - Card loops cycle in 2.5–4s and restart on hover. Anything that runs past 5s gets a pause button.
 - The two dealt moments, each in its own section. Nothing else moves with the scroll.

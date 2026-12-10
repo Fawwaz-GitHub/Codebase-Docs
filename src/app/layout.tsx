@@ -59,6 +59,9 @@ const MOMENTS = ["iris-opens", "word-highlight"];
  * /og.png (src/app/og.png/route.tsx, drawn by src/og/share-image.tsx); the icon is icon.svg.
  */
 const SITE = siteTarget();
+/** spec 014, L9 option 4: the phone width where the hero rests and the effect is its still (taste's phone line, 639px) */
+const PHONE = "(max-width: 639px)";
+const PHONE_STILL_SCRIPT = `import{config}from"/assets/effects/fx.js";if(matchMedia("${PHONE}").matches)config.forceFallback=true;`;
 const TITLE = "codebase-docs-kit: Markdown docs for AI coding agents";
 
 export const metadata: Metadata = {
@@ -124,7 +127,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)",
+              // spec 014, L9 option 4 (maintainer, 2026-12-10): under 640px the hero shows at rest; the
+              // taste entrance (motion.js) runs only when this line set m-enter
+              `if(!matchMedia('${PHONE}').matches){document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)}`,
           }}
         />
         <script src="/assets/backgrounds/backgrounds.js" />
@@ -142,6 +147,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body suppressHydrationWarning>
         {children}
+        {/* spec 014, L9 option 4: under 640px every effect shows its CSS still (fx.js config, read by system.js) */}
+        <script type="module" dangerouslySetInnerHTML={{ __html: PHONE_STILL_SCRIPT }} />
         <script type="module" src="/assets/system.js" />
         <script type="module" src="/assets/motion/motion.js" />
         <script type="module" src="/assets/layout/layout.js" />

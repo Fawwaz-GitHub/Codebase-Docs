@@ -17,3 +17,4 @@ All notable changes to the site. The format follows [Keep a Changelog](https://k
 - Share card for links (Open Graph and X), a favicon, a canonical URL, `sitemap.xml` and `robots.txt`.
 - `/llms.txt`: the kit summarised for AI agents, with links to its guide, templates and examples.
 - Cookieless page-view analytics (Vercel Web Analytics, from the site's own domain).
+- On phones the hero shows at once, with a still picture in place of the moving effect, so the page loads faster.

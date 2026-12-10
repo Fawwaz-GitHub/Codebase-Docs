@@ -1,5 +1,5 @@
 # Spec 014: Launch polish (metadata, share cards, crawl files, analytics, Lighthouse)
-**Status:** Built (2026-12-10), except mobile Lighthouse Performance, which waits on the maintainer (L9, see Build notes). L1–L9 approved as recommended on 2026-12-10: Vercel Hobby, page views now.
+**Status:** Built (2026-12-10). Mobile Lighthouse 96 after the maintainer chose L9 option 4 (see Build notes). L1–L9 approved as recommended on 2026-12-10: Vercel Hobby, page views now.
 **Goal:** PROJECT.md goals #2 (one link to share), #3 (facts match the kit) and #4 (fast and accessible: Lighthouse ≥ 95)
 
 Numbered 014: 013 is the close and footer (`docs/specs/013-cta-footer/`).
@@ -105,7 +105,7 @@ The loader gains `examplesList` (folder names under `examples/`, sorted, failing
 - [x] `out/llms.txt` follows the llmstxt.org shape, every link is at the pinned commit, and tests check it against the kit (10 templates, the examples folders, the guide).
 - [x] No production build without a real `SITE_URL` (L3).
 - [x] Analytics: no cookies or storage writes (a test reads `document.cookie` and storage after clicks); events fire only for `data-track` elements with the allowed names and values (tests); nothing loads outside production.
-- [ ] (Open, L9) Lighthouse mobile ≥ 95 in all four categories on the built page, reports kept locally, numbers in the build notes.
+- [x] Lighthouse mobile ≥ 95 in all four categories on the built page, reports kept locally, numbers in the build notes.
 - [x] `CHANGELOG.md` exists; README, PROJECT.md, AGENTS.md, ARCHITECTURE.md and DESIGN.md are updated.
 - [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass; the taste gate is run (no new FAILs from this spec).
 
@@ -189,7 +189,7 @@ The loader gains `examplesList` (folder names under `examples/`, sorted, failing
 - [x] 3. The share image (fonts, layout) and its test; look at it.
 - [x] 4. `sitemap.xml`, `robots.txt`, `/llms.txt` and the loader's `examplesList`, with tests.
 - [x] 5. Analytics leaf, `data-track` attributes, tests; ADR-0003 accepted; PROJECT.md and AGENTS.md updated.
-- [ ] 6. Lighthouse mobile ×3 (and desktop once): fix to ≥ 95, record the numbers.
+- [x] 6. Lighthouse mobile ×3 (and desktop once): fix to ≥ 95, record the numbers.
 - [x] 7. `CHANGELOG.md`, README, ARCHITECTURE.md, DESIGN.md; the taste gate; commit.
 
 ## Build notes (2026-12-10)
@@ -219,4 +219,17 @@ Mobile misses are LCP 4.1 s and TBT 500 ms. The LCP element is `p.hero__lead`, a
 | Reduced motion (entrance off) | 86 | 1.4 s | 530 ms |
 | Reduced motion and effect blocked | 94 | 1.5 s | 270 ms |
 
-Both causes are dealt parts the taste skill says never to strip (the entrance, house rule 5; the one effect, `silk-folds`), and their scripts are kit files that can't be edited. Per L9 nothing was removed. The maintainer chooses the next step.
+Both causes are dealt parts the taste skill says never to strip (the entrance, house rule 5; the one effect, `silk-folds`), and their scripts are kit files that can't be edited. Per L9 nothing was removed, and the numbers went to the maintainer.
+
+**Decision (maintainer, 2026-12-10): option 4.** Under 640px the hero shows at rest and the effect shows its CSS still. Desktop keeps both. It uses the kit's own switches, and no kit file is edited:
+- The head line in `layout.tsx` adds `m-enter` only from 640px up. Without it, `motion.js` marks the hero `is-still` and shows the words at once.
+- A small module before `system.js` imports `fx.js` and sets `config.forceFallback = true` under 640px. `system.js` imports the same module (same URL), so `silk-folds` draws its CSS still in the same colours, with no WebGL context.
+
+This overrides taste house rule 5's "every hero enters" on phones only (recorded in DESIGN.md, Motion).
+
+| After option 4 | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Mobile, median of 3 | **96** (95/97/96) | 100 | 100 | 100 |
+| Desktop, 1 run | 97 | 100 | 100 | 100 |
+
+The remaining mobile flag is TBT at 210 ms (the diagrams and `ui.js`), within the 95 target.
