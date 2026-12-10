@@ -417,14 +417,27 @@ html:not([data-theme]) main > :is(section.how, section.install) { height: auto; 
   .picker__list { max-height: 36svh; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-right: var(--s-1); }
 }
 @media (min-width: 1024px) {
-  .picker__list { max-height: min(100svh - 80px, 880px); }
   .picker__bar { grid-template-columns: minmax(0, 1fr) auto; }
   .picker__answer { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); }
+  /* the frame is the section's .fill (taste): it runs to the foot of the two screens whatever the answer, so a
+     short answer never leaves a screen of empty ground and a pick never moves the page; each group's list takes
+     the height left under its heading and scrolls inside it */
+  .frame.picker__tool.fill { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
+  .picker__answers, .picker__answer { min-height: 0; }
+  .picker__answer { height: 100%; }
+  .picker__group { grid-template-rows: auto minmax(0, max-content) auto; min-height: 0; }
+  .picker__list { max-height: none; min-height: 0; align-content: start; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"]) .picker[data-picked] .picker__list > li { animation: picker-in 160ms var(--ease); }
 }
 @keyframes picker-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* the picker's and the gallery's frames fill their two screens from 1024 only (.fill, taste); below that they keep
+   their content's height and the section grows with them (the taste .fill rule, flex: 1 1 0, would squeeze them) */
+@media (max-width: 1023px) {
+  main > section > .wrap > .frame.fill:is(.picker__tool, .gallery) { flex: none; }
+}
 
 /* ---------------------------------------------------------------- template gallery (spec 008)
  * One .frame: from 1024 the list (a third) beside the viewer; below 1024 the list, and a picked template full
@@ -516,6 +529,17 @@ html:not(.mo-js) .tpl__wait, html.mo-js .tpl:not(.tpl--failed) .tpl__nojs, .tpl-
   .frame.gallery { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-7); }
   .gallery:not(:has(.tpl:target)) .tpl:first-child { display: grid; gap: var(--s-4); }
   .tpl__back { display: none; }
+  /* the frame is the section's .fill (taste): it runs to the foot of the two screens, the list scrolls inside its
+     third and the open view takes the height left under the viewer's head and actions */
+  .frame.gallery.fill { align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .gallery__list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .gallery__views { display: flex; flex-direction: column; min-height: 0; }
+  .tpl:target, .gallery:not(:has(.tpl:target)) .tpl:first-child { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .tpl__file--template, .tpl:has(.tpl__switch :checked) .tpl__file--example { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .tpl:has(.tpl__switch :checked) .tpl__file--template { display: none; }
+  .tpl__tabs, .tpl__tabs > .tabs__panels { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .tpl__tabs > .tabs__panels > [role="tabpanel"]:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .tpl__pane.snippets, .tpl pre.md { flex: 1 1 0; max-height: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* only after a visitor acts in the section (data-picked, Interacted.tsx): never as it first renders */
@@ -668,7 +692,8 @@ html[data-theme] .install__tool { display: none; }
 .install__file:is(:hover, :focus-visible) .badge--file { border-color: var(--line-strong); }
 
 .install__first { display: grid; gap: var(--s-3); margin-top: var(--s-8); }
-.install__first-h { margin: 0; font: 500 var(--t-label)/1.4 var(--font-text); color: var(--muted); }
+/* an h3 like every other on the page: one size per level (taste heading-scale) */
+.install__first-h { margin: 0; font: 500 var(--t-card)/1.3 var(--font-text); color: var(--ink); }
 .install__minutes { margin: 0; padding: 0; list-style: none; counter-reset: minutes; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3) var(--gutter); }
 .install__minutes li { counter-increment: minutes; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--s-3); align-items: center; align-content: start; }
 .install__minutes li::before { align-self: center; }
@@ -706,7 +731,7 @@ html[data-theme] .install__tool { display: none; }
   .install__steps { gap: var(--s-3); }
   .install__alt { margin-top: var(--s-3); }
   .install__tabs > .tabs__panels { margin-top: var(--s-5); }
-  .install__first { margin-top: var(--s-4); }
+  .install__first { margin-top: var(--s-3); gap: var(--s-2); }
   .install__step .install__words, .install__alt > .install__text, .install__row > .install__text, .install__row > .install__words { padding-top: var(--s-2); }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { .install__why { font-size: var(--t-label); } }

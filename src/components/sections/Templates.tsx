@@ -171,7 +171,7 @@ export function Templates({ entries }: { entries: GalleryEntry[] }) {
           <h2 id="templates-h">Copy a template</h2>
           <p className="lede">Every template in the kit, exactly as it ships. Read it, copy it or download the file.</p>
         </div>
-        <div className="frame gallery">
+        <div className="frame gallery fill">
           <nav className="gallery__list" aria-label="Templates">
             <ul role="list">
               {entries.map((e) => (

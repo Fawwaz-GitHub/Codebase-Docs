@@ -97,7 +97,7 @@ export function Picker({ data }: { data: PickerData }) {
           <h2 id="picker-h">Which files does your project need?</h2>
           <p className="lede">Pick a project type and phase. The answer comes from the kit&rsquo;s own selection guide.</p>
         </div>
-        <div className="frame picker__tool">
+        <div className="frame picker__tool fill">
           <div className="picker__bar">
             <form className="picker__controls" aria-label="Project">
               <fieldset className="picker__set">
