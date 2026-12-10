@@ -195,3 +195,67 @@ export function pickerData(content: KitContent): PickerData {
   );
   return { types, phases, answers, situationalUrl: `${content.kit.repoUrl}/blob/${content.kit.commit}/${SELECTION}#situational` };
 }
+
+/** A type × phase pair as the page writes it: "saas:start". */
+export const comboKey = (type: string, phase: string): string => `${type}:${phase}`;
+
+/** One row as it shows in one group, with every type × phase pair it shows for (spec 007, P-rows). */
+export interface PickerRow {
+  entry: PickerEntry;
+  /** The pairs this exact row shows for, in page order. */
+  on: string[];
+}
+
+export interface PickerGroupRows {
+  rows: PickerRow[];
+  /** Each pair's row count, for the group heading. */
+  counts: Record<string, number>;
+}
+
+export type PickerRows = Record<"now" | "when" | "skip", PickerGroupRows>;
+
+/** Everything about a row that the page prints in a group: same signature, same markup. */
+const signature = (e: PickerEntry): string => JSON.stringify([e.key, e.note, e.existing, e.detail, e.href, e.why, e.label]);
+
+/**
+ * The 20 answers folded into one list per group: a row written once with the pairs it shows for, so the page holds
+ * each distinct row once instead of once per answer (spec 007, maintainer 2026-12-10: option 1). Every pair's rows,
+ * read in list order, are exactly its answer in its own order, or this throws (a kit change the fold can't place).
+ */
+export function pickerRows(data: PickerData): PickerRows {
+  const groups = ["now", "when", "skip"] as const;
+  const out = {} as PickerRows;
+  for (const g of groups) {
+    const rows: PickerRow[] = [];
+    const counts: Record<string, number> = {};
+    for (const answer of data.answers) {
+      const combo = comboKey(answer.type, answer.phase);
+      counts[combo] = answer[g].length;
+      // each row goes after the previous row of this answer, so every answer keeps its own order
+      let floor = -1;
+      for (const entry of answer[g]) {
+        const sig = signature(entry);
+        let at = rows.findIndex((r, i) => i > floor && signature(r.entry) === sig);
+        if (at < 0) {
+          if (rows.some((r, i) => i <= floor && signature(r.entry) === sig)) {
+            throw new KitContentError(SELECTION, `the picker can't keep one order for ${entry.key} in "${g}" across answers`);
+          }
+          rows.splice(floor + 1, 0, { entry, on: [] });
+          at = floor + 1;
+        }
+        rows[at].on.push(combo);
+        floor = at;
+      }
+    }
+    // the check the page relies on: each pair, read in list order, is its answer
+    for (const answer of data.answers) {
+      const combo = comboKey(answer.type, answer.phase);
+      const seen = rows.filter((r) => r.on.includes(combo)).map((r) => signature(r.entry));
+      if (JSON.stringify(seen) !== JSON.stringify(answer[g].map(signature))) {
+        throw new KitContentError(SELECTION, `the picker's folded "${g}" list doesn't match the ${combo} answer`);
+      }
+    }
+    out[g] = { rows, counts };
+  }
+  return out;
+}

@@ -93,7 +93,7 @@ The first draft found `selection.md` too loose in three rows (`DESIGN.md`, `docs
 **Checks**
 - [ ] `copy-lint`, `consistency` and the layout check at 1440, 1024, 820, 768 and 390, dark and light, JS on and off.
 - [ ] `tap-size` and the keyboard (Tab into a group, arrows across it).
-- [ ] The weight of the 20 rendered answers stays under 25 kB gzipped in `perf.mjs` (K10).
+- [x] The weight of the 20 rendered answers stays under 25 kB gzipped in `perf.mjs` (K10): 4 kB once folded (build notes, 2026-12-10).
 - [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 
 ## Edge cases
@@ -119,3 +119,9 @@ The first draft found `selection.md` too loose in three rows (`DESIGN.md`, `docs
 - **K8. Layout:** three groups side by side from 1024 inside one taste `.frame` (the tool shown as product UI, which also gives the section its visual), two screens at 1440. *Recommend: yes.*
 - **K9. `nav-labels` WARN:** the nav says "Picker" and the heading doesn't. *Recommend: keep your heading and accept the WARN* (as #why did).
 - **K10. Render all 20 answers in the HTML** so the picker works without JS. *Recommend: yes*, if `perf.mjs` keeps it under 25 kB gzipped. Otherwise only the default answer works without JS, and JS renders the rest.
+
+## Build notes (2026-12-10, on the page with kit v0.2.0)
+- **Mounted** after #layers with the kit bump (`chore(kit): bump to v0.2.0`).
+- **The answers are folded (maintainer, option 1).** As first built, the 20 answers were 430 rows and 182 kB of HTML (6,251 tags). `pickerRows()` in `src/content/picker.ts` now writes each distinct row once per group with the type × phase pairs it shows for (`data-on="saas:start …"`); the counts and the empty lines are written once per value. One CSS rule per pair (20 in all) hides what isn't written for the checked radios, so it still works without JS. 92 rows, 55 kB, 4 kB gzipped. `pickerRows()` throws if any pair, read in list order, isn't exactly its answer; a test checks all 20.
+- **Motion:** a row that appears fades in (160ms, 4px); rows the two answers share stay put.
+- **Lighthouse:** the fold made the page 40% smaller but didn't move mobile Performance (86 with the picker and gallery mounted, 96 before). The blocking time is layout and script work across the longer page, not the picker's selectors; that is tracked in spec 014.

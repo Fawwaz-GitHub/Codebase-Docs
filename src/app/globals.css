@@ -368,8 +368,9 @@ html:not([data-theme]) main > :is(section.how, section.install) { height: auto; 
 
 /* ---------------------------------------------------------------- file picker (spec 007)
  * Two fieldsets of native radios styled as the taste tabs (pills, 44px), the checked one in the action fill;
- * the 20 answers are in the HTML and the inline <style> in Picker.tsx hides all but the checked pair.
- * A shown answer fades in over 160ms, rising 4px (opacity and transform only, no stagger); at rest under
+ * the 20 answers are folded into one list per group, each row written once with the pairs it shows for
+ * (data-on), and the inline <style> in Picker.tsx hides the rows not written for the checked pair.
+ * A row that appears fades in over 160ms, rising 4px (opacity and transform only, no stagger); at rest under
  * reduced motion. Nothing animates height; nothing moves by itself or with the scroll.
  */
 .frame.picker__tool { display: grid; align-items: start; justify-content: stretch; gap: var(--s-6); text-align: left; }
@@ -420,7 +421,7 @@ html:not([data-theme]) main > :is(section.how, section.install) { height: auto; 
   .picker__answer { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .picker__answer { animation: picker-in 160ms var(--ease); }
+  html:not([data-motion="off"]) .picker__list > li { animation: picker-in 160ms var(--ease); }
 }
 @keyframes picker-in { from { opacity: 0; transform: translateY(4px); } }
 

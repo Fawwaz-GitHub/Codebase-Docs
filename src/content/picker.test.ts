@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseSelection, SELECTION_PATH } from "./kit/parse-selection";
 import type { KitContent } from "./kit/schema";
-import { checklist, DEFAULT_PHASE, DEFAULT_TYPE, linkFor, parseQuery, phaseSlug, pickFiles, plain } from "./picker";
+import { checklist, comboKey, DEFAULT_PHASE, DEFAULT_TYPE, linkFor, parseQuery, phaseSlug, pickerData, pickerRows, pickFiles, plain } from "./picker";
+import { loadKitContent } from "./kit/load";
 
 /*
  * Spec 007. A synthetic selection.md in the kit's explicit format (per-type cells and a Why column): the real
@@ -213,5 +214,27 @@ describe("pickerData", () => {
     expect(saasStart?.now[0]).toMatchObject({ key: "ALPHA.md", href: "https://github.com/o/kit/blob/x/file-guide.md#alphamd", external: true });
     expect(saasStart?.checklist).toMatch(/^## Docs for SaaS · Start/);
     expect(data.situationalUrl).toBe(`https://github.com/o/kit/blob/${"a".repeat(40)}/skills/codebase-docs/references/selection.md#situational`);
+  });
+});
+
+describe("pickerRows (one list per group, spec 007 option 1)", () => {
+  const data = pickerData(loadKitContent(KIT));
+  const rows = pickerRows(data);
+
+  it("shows each pair exactly its answer, in its order", () => {
+    for (const g of ["now", "when", "skip"] as const) {
+      for (const a of data.answers) {
+        const combo = comboKey(a.type, a.phase);
+        const shown = rows[g].rows.filter((r) => r.on.includes(combo)).map((r) => [r.entry.key, r.entry.note, r.entry.existing, r.entry.detail]);
+        expect(shown, `${g} ${combo}`).toEqual(a[g].map((e) => [e.key, e.note, e.existing, e.detail]));
+        expect(rows[g].counts[combo]).toBe(a[g].length);
+      }
+    }
+  });
+
+  it("writes far fewer rows than the 20 answers did", () => {
+    const before = data.answers.reduce((n, a) => n + a.now.length + a.when.length + a.skip.length, 0);
+    const after = rows.now.rows.length + rows.when.rows.length + rows.skip.rows.length;
+    expect(after).toBeLessThan(before / 3);
   });
 });

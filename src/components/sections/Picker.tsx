@@ -1,14 +1,15 @@
 import type { CSSProperties } from "react";
 import { trackAttrs } from "@/content/analytics";
 import type { Inline } from "@/content/kit/schema";
-import { DEFAULT_PHASE, DEFAULT_TYPE, type PickerAnswer, type PickerData, type PickerEntry } from "@/content/picker";
+import { comboKey, DEFAULT_PHASE, DEFAULT_TYPE, pickerRows, type PickerData, type PickerEntry, type PickerGroupRows } from "@/content/picker";
 import { Badge } from "@/components/ui/Badge";
 import { PickerSync } from "@/components/sections/PickerSync";
 
 /**
  * The file picker (spec 007). Every answer (type × phase) comes from the kit's selection.md at build time
- * (src/content/picker.ts) and is in the HTML; CSS shows the one whose radios are checked, so it works
- * without JS. PickerSync (client) adds the URL query and the copy button.
+ * (src/content/picker.ts). The 20 answers are folded into one list per group (pickerRows): each distinct row is
+ * written once with the pairs it shows for (data-on="saas:start …"), and one CSS rule per pair hides the rest, so
+ * it works without JS (maintainer, 2026-12-10: option 1). PickerSync (client) adds the URL query and copy.
  */
 
 function Label({ inline }: { inline: Inline }) {
@@ -23,10 +24,10 @@ function Label({ inline }: { inline: Inline }) {
 
 const text = (inline: Inline | null) => (inline ?? []).map((p) => p.value).join("");
 
-function Item({ entry, group }: { entry: PickerEntry; group: "now" | "when" | "skip" }) {
+function Item({ entry, group, on }: { entry: PickerEntry; group: "now" | "when" | "skip"; on: string[] }) {
   const tag = group === "now" ? (entry.existing ? "should already exist" : entry.note) : "";
   return (
-    <li>
+    <li data-on={on.join(" ")}>
       <a className="picker__item" href={entry.href} {...(entry.external ? { rel: "noopener" } : {})}>
         <span className="picker__file">
           <Label inline={entry.label} />
@@ -46,37 +47,47 @@ const GROUPS = [
   { key: "skip", title: "Skip for now", empty: "Nothing to skip at this phase." },
 ] as const;
 
-function Answer({ answer, typeLabel, phaseName }: { answer: PickerAnswer; typeLabel: string; phaseName: string }) {
+/** The pairs that share each value, so a count or an empty line is written once per value, not once per pair. */
+function byValue(values: Record<string, number>): [number, string[]][] {
+  const out = new Map<number, string[]>();
+  for (const [combo, n] of Object.entries(values)) out.set(n, [...(out.get(n) ?? []), combo]);
+  return [...out.entries()];
+}
+
+function Group({ g, rows }: { g: (typeof GROUPS)[number]; rows: PickerGroupRows }) {
+  const empty = Object.entries(rows.counts).filter(([, n]) => n === 0).map(([combo]) => combo);
   return (
-    <div className="picker__answer" data-type={answer.type} data-phase={answer.phase} aria-label={`${typeLabel} · ${phaseName}`} role="group">
-      {GROUPS.map((g) => (
-        <div className={`picker__group picker__group--${g.key}`} key={g.key}>
-          <h3>
-            {g.title} <span className="picker__count">· {answer[g.key].length}</span>
-          </h3>
-          {answer[g.key].length ? (
-            <ul className="picker__list" role="list">
-              {answer[g.key].map((entry) => (
-                <Item entry={entry} group={g.key} key={entry.key} />
-              ))}
-            </ul>
-          ) : (
-            <p className="picker__empty">{g.empty}</p>
-          )}
-        </div>
-      ))}
+    <div className={`picker__group picker__group--${g.key}`}>
+      <h3>
+        {g.title}{" "}
+        {byValue(rows.counts).map(([n, on]) => (
+          <span className="picker__count" data-on={on.join(" ")} key={n}>
+            · {n}
+          </span>
+        ))}
+      </h3>
+      <ul className="picker__list" role="list">
+        {rows.rows.map((r, i) => (
+          <Item entry={r.entry} group={g.key} on={r.on} key={i} />
+        ))}
+      </ul>
+      {empty.length ? (
+        <p className="picker__empty" data-on={empty.join(" ")}>
+          {g.empty}
+        </p>
+      ) : null}
     </div>
   );
 }
 
 export function Picker({ data }: { data: PickerData }) {
-  // one rule per choice hides the answers of the unchecked ones (ids come from the kit: lower-case slugs)
-  const css = [
-    ...data.types.map((t) => `.picker:has(#pk-type-${t.id}:not(:checked)) .picker__answer[data-type="${t.id}"]`),
-    ...data.phases.map((p) => `.picker:has(#pk-phase-${p.id}:not(:checked)) .picker__answer[data-phase="${p.id}"]`),
-  ].join(",\n");
-  const label = (id: string) => data.types.find((t) => t.id === id)?.label ?? id;
-  const name = (id: string) => data.phases.find((p) => p.id === id)?.name ?? id;
+  // one rule per checked pair hides every row, count and empty line not written for it (ids are the kit's slugs)
+  const css = data.types
+    .flatMap((t) =>
+      data.phases.map((p) => `.picker:has(#pk-type-${t.id}:checked):has(#pk-phase-${p.id}:checked) [data-on]:not([data-on~="${comboKey(t.id, p.id)}"])`),
+    )
+    .join(",\n");
+  const rows = pickerRows(data);
 
   return (
     <section className="section picker" id="picker" aria-labelledby="picker-h" style={{ "--h": 2 } as CSSProperties}>
@@ -118,9 +129,11 @@ export function Picker({ data }: { data: PickerData }) {
             />
           </div>
           <div className="picker__answers">
-            {data.answers.map((a) => (
-              <Answer answer={a} typeLabel={label(a.type)} phaseName={name(a.phase)} key={`${a.type}:${a.phase}`} />
-            ))}
+            <div className="picker__answer" role="group" aria-label="The files for the checked project type and phase">
+              {GROUPS.map((g) => (
+                <Group g={g} rows={rows[g.key]} key={g.key} />
+              ))}
+            </div>
           </div>
         </div>
         <p className="picker__foot">
