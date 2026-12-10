@@ -1,5 +1,5 @@
 # Spec 014: Launch polish (metadata, share cards, crawl files, analytics, Lighthouse)
-**Status:** Built (2026-12-10). Mobile Lighthouse 96 after the maintainer chose L9 option 4 (see Build notes). L1–L9 approved as recommended on 2026-12-10: Vercel Hobby, page views now.
+**Status:** Built (2026-12-10). Mobile Lighthouse 96 after the maintainer chose L9 option 4; 94 with every section mounted, accepted by the maintainer (see Build notes). L1–L9 approved as recommended on 2026-12-10: Vercel Hobby, page views now.
 **Goal:** PROJECT.md goals #2 (one link to share), #3 (facts match the kit) and #4 (fast and accessible: Lighthouse ≥ 95)
 
 Numbered 014: 013 is the close and footer (`docs/specs/013-cta-footer/`).
@@ -105,7 +105,7 @@ The loader gains `examplesList` (folder names under `examples/`, sorted, failing
 - [x] `out/llms.txt` follows the llmstxt.org shape, every link is at the pinned commit, and tests check it against the kit (10 templates, the examples folders, the guide).
 - [x] No production build without a real `SITE_URL` (L3).
 - [x] Analytics: no cookies or storage writes (a test reads `document.cookie` and storage after clicks); events fire only for `data-track` elements with the allowed names and values (tests); nothing loads outside production.
-- [x] Lighthouse mobile ≥ 95 in all four categories on the built page, reports kept locally, numbers in the build notes.
+- [x] Lighthouse mobile ≥ 95 in all four categories on the built page, reports kept locally, numbers in the build notes. (96 when built; 94 Performance once specs 007–010 were mounted, accepted by the maintainer on 2026-12-10.)
 - [x] `CHANGELOG.md` exists; README, PROJECT.md, AGENTS.md, ARCHITECTURE.md and DESIGN.md are updated.
 - [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass; the taste gate is run (no new FAILs from this spec).
 
@@ -247,3 +247,5 @@ Mounting the picker, gallery, how it works and install took mobile Performance f
 | Desktop, 1 run | 99 | 100 | 100 | 100 |
 
 TBT is 270–360 ms across runs. What's left is React hydrating the page (about 210 ms), the Next.js runtime, and the taste kit's `motion.js` and `diagram.js` (about 150 and 115 ms). Taste gate: 22 FAILs, none new.
+
+**Accepted at 94 (maintainer, 2026-12-10, option 1).** Single runs range from 91 to 96, so 94 and 95 are within run-to-run noise; the other three categories are 100 and desktop is 99. No further trimming in this spec. `pnpm lighthouse` still exits non-zero under 95; read a 94 median as the accepted baseline, and treat anything lower as a regression to fix. Options left for later, if the score matters again: lighter static markup in How it works and the gallery's first template (less to hydrate), or holding the `#tools` diagram still on phones (needs a check against the taste rules first).
