@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { KitPathRef } from "@/content/kit-paths";
-import { Badge } from "@/components/ui/Badge";
+import { escapeHtml } from "@/content/html/escape";
 import { ICONS, type IconName } from "@/components/ui/icons";
 
 export interface ProblemCard extends KitPathRef {
@@ -31,40 +31,47 @@ export const PROBLEM_CARDS: readonly ProblemCard[] = [
   },
 ];
 
-/** The problem section (spec 004): the dealt `bg-band` ground, six linked cards three across. */
+/**
+ * The section's inside as static HTML: the dealt `iris-opens` moment (spec 015) adds its stage to the section and
+ * runs as the page loads, maybe before React hydrates it, so React must not own these children (as #tools does
+ * for diagram.js). The same markup the JSX gave.
+ */
+export function problemHtml(templateHrefs: Readonly<Record<string, string>>): string {
+  const cards = PROBLEM_CARDS.map((card) => {
+    const href = templateHrefs[card.template];
+    if (!href) throw new Error(`problem: no template link for ${card.template}`);
+    return (
+      `<li class="span-4 problem__item"><a class="card problem__card" href="${escapeHtml(href)}">` +
+      `<svg class="ic ic-svg ic-24 problem__icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[card.icon]}</svg>` +
+      `<h3>${escapeHtml(card.failure)}</h3>` +
+      `<p class="problem__fix"><span class="problem__arrow" aria-hidden="true">→</span><span class="sr-only">. Fixed by </span>` +
+      `<code class="badge badge--file">${escapeHtml(card.path)}</code>` +
+      (card.suffix ? `<span class="problem__suffix">${escapeHtml(card.suffix)}</span>` : "") +
+      `</p></a></li>`
+    );
+  }).join("");
+  return (
+    `<div class="wrap"><div class="section-head"><h2 id="why-h">Without written context, agents guess.</h2>` +
+    `<p>Whatever isn&#x27;t written down, your agent makes up — confidently.</p></div>` +
+    `<ul class="grid problem__grid" role="list">${cards}</ul></div>`
+  );
+}
+
+/**
+ * The problem section (spec 004): the dealt `bg-band` ground, six linked cards three across. It hosts the dealt
+ * `iris-opens` moment (spec 015): from 640px a disc opens from the hero's ground onto the band.
+ */
 export function Problem({ templateHrefs }: { templateHrefs: Readonly<Record<string, string>> }) {
   return (
     // six stacked cards take two phone screens (--hm, system.css)
-    <section className="section bg-band problem" id="why" aria-labelledby="why-h" style={{ "--hm": 2 } as CSSProperties}>
-      <div className="wrap">
-        <div className="section-head">
-          <h2 id="why-h">Without written context, agents guess.</h2>
-          <p>Whatever isn&apos;t written down, your agent makes up — confidently.</p>
-        </div>
-        <ul className="grid problem__grid" role="list">
-          {PROBLEM_CARDS.map((card) => (
-            <li key={card.failure} className="span-4 problem__item">
-              <a className="card problem__card" href={templateHrefs[card.template]}>
-                <svg
-                  className="ic ic-svg ic-24 problem__icon"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  dangerouslySetInnerHTML={{ __html: ICONS[card.icon] }}
-                />
-                <h3>{card.failure}</h3>
-                <p className="problem__fix">
-                  <span className="problem__arrow" aria-hidden="true">
-                    →
-                  </span>
-                  <span className="sr-only">. Fixed by </span>
-                  <Badge tone="file">{card.path}</Badge>
-                  {card.suffix && <span className="problem__suffix">{card.suffix}</span>}
-                </p>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <section
+      className="section bg-band problem"
+      id="why"
+      aria-labelledby="why-h"
+      style={{ "--hm": 2 } as CSSProperties}
+      data-moment="iris-opens"
+      data-moment-opts='{"from": "base"}'
+      dangerouslySetInnerHTML={{ __html: problemHtml(templateHrefs) }}
+    />
   );
 }

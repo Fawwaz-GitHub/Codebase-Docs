@@ -21,7 +21,7 @@ If this file and the code disagree, the code wins. Then fix this file.
 | Product UI in the window | one `app-frame` with live HTML: Claude Code running the skill and writing `AGENTS.md` / `PROJECT.md`. The small card shows the finished file list |
 | Lit ground | `sky` (`<html data-ground="sky">`) |
 | Effect (the one) | `silk-folds`, in the hero's art frame (`[data-visual]`); under 640px its CSS still (spec 014, L9) |
-| Moments | 1. `iris-opens` (section transition) · 2. `word-highlight` (one large statement of 12–40 words in a one-screen section of its own; not in #why, spec 004 P3: placed in a later section's spec) |
+| Moments | 1. `iris-opens` on #why (section transition, from the hero's ground; spec 015) · 2. `word-highlight` on #context (the kit's own statement, 35 words, in a one-screen section of its own; spec 015) |
 | Section grounds | hero `bg-mist` · problem `bg-band` · the rest plain |
 | Nav · footer · close | `nav-mega` · `footer-columns` · `close-type` |
 | Rhythm · buttons · mark | `surface-pairs` · `arrow` · `initial` |
@@ -52,7 +52,9 @@ The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24
 
 **Hero** (spec 003): the dealt collage. The window shows the kit's fictional `fitzone-booking` repo with the six files arriving once, one by one (CSS only). The small card shows the skill's three steps (the taste step loop) from 1280 up; below that the window shows alone. The text takes six columns from 1024 to 1439 so the h1 stays at 3 lines.
 
-**Problem** (spec 004, `#why`): `bg-band`, the heading and one line, then six linked failure → file cards (three across from 1024, two from 640, one on a phone), each with a lucide icon. Still: hover and focus only. The content is centred in the band (taste `section-gaps`); two phone screens (`--hm: 2`).
+**Problem** (spec 004, `#why`): `bg-band`, the dealt `iris-opens` from 640px (spec 015: an inset panel in the hero's ground opens a disc onto the band, every block appearing whole, done before the section's top is a fifth of the screen down; phones and reduced motion show the section at once), the heading and one line, then six linked failure → file cards (three across from 1024, two from 640, one on a phone), each with a lucide icon. Still: hover and focus only. The content is centred in the band (taste `section-gaps`); two phone screens (`--hm: 2`).
+
+**Statement** (spec 015, `#context`, plain ground, one screen at every size, after #before-after): the dealt `word-highlight` on the taste page model's markup. A small grey label "Why the kit exists" over one `<blockquote>` (cite: SKILL.md at the pinned commit) holding the first three sentences of the kit's SKILL.md why paragraph, read at build time; "removes those guesses" in `<strong>` turns to the accent. The block sits mid-screen; the words rest at half ink and turn to ink as they cross the screen (`to: 0.75`, so the section's top frame shows them finished; at 320×640 the statement fills the screen and finishes a little later). No nav link. Both moment hosts render their inside as static HTML (as #tools does), because the moments change their DOM as the page loads, maybe before React hydrates.
 
 **Before / after** (spec 005, `#before-after`, plain ground): the same prompt without and with docs. From 1024 two panels side by side, each a `.frame` screenshot with numbered marker discs (24px, action colours, mono numerals), its numbered notes and a scrollable text version. Below 1024 the taste tabs "Without docs" / "With docs"; without JS both panels stacked. Hovering or focusing a note lights its marker (a ring, plus a 1.15 scale unless reduced motion; 160ms, `--ease`). Two screens where both panels show once a real screenshot is in. Missing media shows labelled placeholders, which the taste guard outlines in red on purpose.
 

@@ -888,3 +888,12 @@ main > section:not(.hero) {
   /* the open first layer and the template list run past their screens on a phone: laid out as usual there */
   main > section:is(#layers, #templates) { content-visibility: visible; }
 }
+
+/* ---------------------------------------------------------------- the statement (spec 015, #context)
+ * The dealt word-highlight moment on the taste page model's markup: a small label over the kit's own words, which
+ * rest at half ink and turn to ink as they cross the middle of the screen (the moment's CSS and script). The block
+ * sits in the middle of its one screen, so nothing leaves an empty half (taste section-air).
+ */
+main > section.section.statement > .wrap { justify-content: center; gap: var(--s-4); }
+.statement__label { margin: 0; color: var(--muted); }
+.statement .mo-wh__text { margin: 0; }

@@ -3,6 +3,8 @@ import { Header } from "@/components/sections/Header";
 import { Hero } from "@/components/sections/Hero";
 import { FIVE_LAYERS, Layers } from "@/components/sections/Layers";
 import { Problem, PROBLEM_CARDS } from "@/components/sections/Problem";
+import { Statement } from "@/components/sections/Statement";
+import { statementFrom } from "@/content/statement";
 import { kitContent } from "@/content";
 import { getStarCount } from "@/content/github";
 import { BEFORE_AFTER } from "@/content/before-after";
@@ -76,6 +78,7 @@ export default async function Home() {
         />
         <Problem templateHrefs={Object.fromEntries(kitContent.templates.map((t) => [t.slug, templateHref(t.fileName)]))} />
         <BeforeAfter demo={demo} data={BEFORE_AFTER} claimReal={canClaimReal(demo, BEFORE_AFTER)} />
+        <Statement data={statementFrom(kitContent)} />
         <Layers layers={FIVE_LAYERS} guideUrl={kitContent.layers.url} />
         <Picker data={picker} />
         <Templates entries={gallery} />
