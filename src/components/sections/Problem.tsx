@@ -52,7 +52,7 @@ export function problemHtml(templateHrefs: Readonly<Record<string, string>>): st
   }).join("");
   return (
     `<div class="wrap"><div class="section-head"><h2 id="why-h">Without written context, agents guess.</h2>` +
-    `<p>Whatever isn&#x27;t written down, your agent makes up — confidently.</p></div>` +
+    `<p>Six mistakes agents make on real projects, and the file that stops each one.</p></div>` +
     `<ul class="grid problem__grid" role="list">${cards}</ul></div>`
   );
 }

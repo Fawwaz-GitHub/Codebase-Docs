@@ -17,7 +17,7 @@ The hero says agents start with nothing. This section shows what that costs in p
 |---|---|
 | Section | `<section id="why">`: the id is the header's contract (spec 002) |
 | h2 | Without written context, agents guess. |
-| Lead | Whatever isn't written down, your agent makes up — confidently. |
+| Lead | Six mistakes agents make on real projects, and the file that stops each one. (Maintainer, 2026-12-10, spec 015: was "Whatever isn't written down, your agent makes up — confidently.", which the kit's statement in #context now says two sections later.) |
 
 **Cards** (a typed array in the component, as asked):
 
