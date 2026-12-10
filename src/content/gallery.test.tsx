@@ -131,7 +131,8 @@ describe("the gallery follows the kit", () => {
   it("fails on an examples table naming a missing file or an unchanged template", () => {
     const dir = kitCopy();
     const readme = path.join(dir, "README.md");
-    const base = readFileSync(readme, "utf8");
+    // drop the kit's own table (v0.2.0 has one) so only the broken one below is read
+    const base = readFileSync(readme, "utf8").replace(/### Filled examples by template[\s\S]*?(?=\n## )/, "");
     const table = (row: string) => `${base}\n### Filled examples by template\n\n| Template | Example file |\n|---|---|\n${row}\n`;
     writeFileSync(readme, table("| `AGENTS.md` | `examples/nowhere/AGENTS.md` |"));
     expect(() => loadKitContent(dir)).toThrowError(/examples\/nowhere\/AGENTS\.md/);
@@ -139,8 +140,10 @@ describe("the gallery follows the kit", () => {
     expect(() => loadKitContent(dir)).toThrowError(/unchanged/);
   });
 
-  it("needs the examples table and a Why per row (the next kit release)", () => {
-    expect(() => galleryData(loadKitContent(KIT))).toThrowError();
+  it("builds from the pinned kit (v0.2.0): every template has its Why and its place", () => {
+    const entries = galleryData(loadKitContent(KIT));
+    expect(entries).toHaveLength(10);
+    for (const e of entries) expect(e.why, e.fileName).toBeTruthy();
   });
 
   it("orders templates as selection.md places them, PROJECT.md first", () => {

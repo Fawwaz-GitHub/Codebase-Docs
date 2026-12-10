@@ -64,7 +64,8 @@ describe("llmsTxt", () => {
       rmSync(path.join(d, "examples"), { recursive: true });
       execFileSync("mkdir", [path.join(d, "examples")]);
     });
-    expect(() => loadKitContent(empty)).toThrow(/examples: has no example folders/);
+    // v0.2.0's README names example files, so whichever examples check runs first fails the build
+    expect(() => loadKitContent(empty)).toThrow(/examples(\/|: )/);
   });
 
   it("takes the summary from plugin.json", () => {

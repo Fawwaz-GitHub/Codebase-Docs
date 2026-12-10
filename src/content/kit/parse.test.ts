@@ -51,7 +51,7 @@ describe("drift fails loudly", () => {
   it("a missing project-type column", () => {
     expectDrift(
       realSelection
-        .replace("| Phase | Client work | SaaS | Open source | Internal tool | Library |\n|---|---|---|---|---|---|", "| Phase | Client work | SaaS | Open source | Internal tool |\n|---|---|---|---|---|")
+        .replace("| Phase | Client work | SaaS | Open source | Internal tool | Library / SDK |\n|---|---|---|---|---|---|", "| Phase | Client work | SaaS | Open source | Internal tool |\n|---|---|---|---|---|")
         .replace(/^(\| \*\*\d — .*?\|.*?\|.*?\|.*?\|.*?\|).*\|$/gm, "$1"),
       /one column per project type/,
     );
@@ -66,7 +66,7 @@ describe("drift fails loudly", () => {
   });
 
   it("a file row without a file name in backticks", () => {
-    expectDrift(realSelection.replace("| `PROJECT.md` | Always |", "| PROJECT.md | Always |"), /no file name in backticks/);
+    expectDrift(realSelection.replace("| `PROJECT.md` | The why.", "| PROJECT.md | The why."), /no file name in backticks/);
   });
 
   it("a missing kit checkout", () => {

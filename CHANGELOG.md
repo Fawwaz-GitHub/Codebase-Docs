@@ -5,7 +5,7 @@ All notable changes to the site. The format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
-- The page describes codebase-docs-kit v0.1.0, read from the kit at build time.
+- The page describes codebase-docs-kit v0.2.0, read from the kit at build time.
 - Header: the section links, the Templates menu, a light/dark/system theme switch, the kit's GitHub star count, and Install.
 - Hero: what the kit is, with a window showing the skill writing a project's docs.
 - Why: six ways agents go wrong without docs, each linked to the file that fixes it.

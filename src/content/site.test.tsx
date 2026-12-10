@@ -39,7 +39,8 @@ describe("the kit's folders (loader)", () => {
   });
 
   it("fails the build when the examples folder is gone", () => {
-    expect(() => loadKitContent(kitCopy("examples"))).toThrow(/examples: folder not found in the kit/);
+    // v0.2.0's README names example files, so whichever examples check runs first fails the build
+    expect(() => loadKitContent(kitCopy("examples"))).toThrow(/examples(\/|: )/);
   });
 
   it("follows the checkout's commit, not a typed one", () => {

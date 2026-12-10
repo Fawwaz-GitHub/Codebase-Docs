@@ -58,12 +58,13 @@ const stripTags = (html: string) =>
     .replace(/&#x27;|&#39;/g, "'")
     .replace(/&amp;/g, "&");
 
-describe("the kit today (v0.1.0)", () => {
+describe("the pinned kit (v0.2.0)", () => {
   const content = loadKitContent(KIT);
 
-  it("has no Prompt or Files written columns yet, so the section can't be built from it", () => {
-    expect(content.exampleRuns).toBeNull();
-    expect(() => howItWorksData(content)).toThrowError(/no Prompt and Files written columns/);
+  it("has the Prompt and Files written columns, so the section builds from it; without them it fails", () => {
+    expect(content.exampleRuns).not.toBeNull();
+    expect(howItWorksData(content).jobs.map((j) => j.job)).toEqual(["Set up", "Audit", "Phase upgrade"]);
+    expect(() => howItWorksData({ ...content, exampleRuns: null })).toThrowError(/no Prompt and Files written columns/);
   });
 
   it("reads the skill's jobs in order", () => {

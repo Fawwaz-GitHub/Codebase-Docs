@@ -99,9 +99,9 @@ const RELEASE: SkillRelease = {
 };
 
 describe("parseInstall", () => {
-  it("is null for the pinned kit (v0.1.0 has no download option)", () => {
-    expect(parseInstall(realReadme)).toBeNull();
-    expect(loadKitContent(KIT).install).toBeNull();
+  it("reads the pinned kit's download option (v0.2.0); the release itself comes from the build's lookup", () => {
+    expect(parseInstall(realReadme)).not.toBeNull();
+    expect(loadKitContent(KIT).install).toEqual(parseInstall(realReadme));
     expect(loadKitContent(KIT).skillRelease).toBeNull();
   });
 
@@ -224,7 +224,8 @@ describe("installData and the section", () => {
   const content = (): KitContent => ({ ...loadKitContent(kitCopy(readme)), skillRelease: RELEASE });
 
   it("refuses to render before the kit has the download, or without the release", () => {
-    expect(() => installData(loadKitContent(KIT))).toThrow(/no download option yet/);
+    expect(() => installData({ ...loadKitContent(KIT), install: null, skillRelease: RELEASE })).toThrow(/no download option yet/);
+    expect(() => installData(loadKitContent(KIT))).toThrow(/no release asset/);
     expect(() => installData({ ...loadKitContent(kitCopy(readme)), skillRelease: null })).toThrow(/no release asset/);
   });
 

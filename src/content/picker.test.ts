@@ -122,7 +122,9 @@ describe("pickFiles", () => {
   });
 
   it("fails on rows without per-type cells (the v0.1.0 format)", () => {
-    expect(() => pickFiles(parseSelection(real), "saas", 0)).toThrowError(/no per-type cells/);
+    // v0.1.0's phase 0 rows had only File and When; the kit now ships per-type cells, so rebuild that shape here
+    const old = section("## Phase 0 — every project", "## Phase 1", "| File | When | Notes |\n|---|---|---|\n| `ALPHA.md` | Always | Alpha note. |")(explicit);
+    expect(() => pickFiles(parseSelection(old), "saas", 0)).toThrowError(/no per-type cells/);
   });
 
   it("fails on a phase the kit doesn't have", () => {
