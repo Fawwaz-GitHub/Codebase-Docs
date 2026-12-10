@@ -1,5 +1,5 @@
 # Spec 009: How it works (#how-it-works)
-**Status:** Built (2026-12-09), not on the page yet: it mounts after the gallery at the kit bump. H1–H9 approved as recommended ("go with all recommendations"), with the build notes below.
+**Status:** Built (2026-12-09); on the page since the kit v0.2.0 bump (2026-12-10), after #templates. H1–H9 approved as recommended ("go with all recommendations"), with the build notes below.
 **Goal:** PROJECT.md goal #1 (what the kit is, quickly) · #3 (every fact matches the kit). Covers spec 001's "Three jobs" line.
 
 Numbered 009 because 008 is the template gallery (the request said `008-how-it-works`).

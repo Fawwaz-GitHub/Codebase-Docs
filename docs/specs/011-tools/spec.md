@@ -1,5 +1,5 @@
 # Spec 011: Every tool (#tools)
-**Status:** Built (2026-12-09), on the page after the five layers. T1–T9 answered: all recommendations (maintainer, 2026-12-09). The four tool claims stay `verified: false` until the maintainer checks them before launch; the build lists them.
+**Status:** Built (2026-12-09), on the page after #how-it-works (first after the five layers, until specs 007–009 were mounted). T1–T9 answered: all recommendations (maintainer, 2026-12-09). The four tool claims stay `verified: false` until the maintainer checks them before launch; the build lists them.
 **Goal:** PROJECT.md goal #1 (what the kit is, quickly) · #3 (every fact matches the kit). The kit's PROJECT.md goal 2: "The templates work with **any AI tool**: `AGENTS.md` is the source of truth, and tool-specific files (`CLAUDE.md`, `.cursorrules`, …) only point to it."
 
 Numbered 011 because 010 is install (the request said `010-tools`).

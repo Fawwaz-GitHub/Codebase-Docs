@@ -1,5 +1,5 @@
 # Spec 007: File picker (#picker)
-**Status:** Approved (2026-12-09: "go with all recommendations", then "go with option 1" for K1). Site side built; it goes on the page with the kit release that makes `selection.md` explicit.
+**Status:** Approved (2026-12-09: "go with all recommendations", then "go with option 1" for K1). Built; on the page since the kit v0.2.0 bump (2026-12-10), after #layers, with its 20 answers folded into one list per group (maintainer, option 1).
 **Goal:** PROJECT.md goal #1 (what the kit gives you) · #3 (every fact matches the kit)
 
 Numbered 007 because 006 is the five layers (the request said 006-file-picker). The plan is in `plan.md` and the tasks in `tasks.md`.

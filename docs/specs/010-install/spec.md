@@ -1,5 +1,5 @@
 # Spec 010: Install (#install)
-**Status:** Built (2026-12-09), not on the page yet: it mounts at the kit bump, after #how-it-works. I1–I10 approved as recommended ("go with all recommendations"), with the build notes below.
+**Status:** Built (2026-12-09); on the page since the kit v0.2.0 bump (2026-12-10), after #tools. I1–I10 approved as recommended ("go with all recommendations"), with the build notes below.
 **Goal:** PROJECT.md goal #2 (copy the install command in one click) · #3 (every fact matches the kit). This replaces spec 001's "Install" line.
 
 Numbered 010 because 009 is how it works (the request said `009-install`).
@@ -96,7 +96,7 @@ So, as asked, the Claude Code steps and the Claude app line describe an install 
   - the section's markup: tabs, hrefs, the copy text equal to the kit's, and one `h2`.
 
 ## Acceptance criteria
-- [ ] `section#install` exists, so the header's and hero's `#install` links resolve (at the kit bump, when it mounts) (the checker's broken-link FAIL for `#install` is gone).
+- [x] `section#install` exists, so the header's and hero's `#install` links resolve (since the kit v0.2.0 bump; checked at 1440 and 390, 2026-12-10) (the checker's broken-link FAIL for `#install` is gone).
 - [x] Every command, the prompt, file names and the Claude app wording come from `kit/` or the release API at build time, never typed into a component.
 - [x] The download button points at the real asset of the release that matches the pinned submodule (I1). If it's missing, the build fails.
 - [x] Each command is a `<CodeBlock>` with a working copy button. What it copies equals the kit's text exactly (a test checks this).

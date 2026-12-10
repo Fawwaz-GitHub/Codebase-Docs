@@ -1,5 +1,5 @@
 # Spec 008: Template gallery (#templates)
-**Status:** Built (2026-12-09), not on the page yet: it mounts with the picker at the kit bump. G1–G10 approved as recommended, with one change to G9 (below).
+**Status:** Built (2026-12-09); on the page since the kit v0.2.0 bump (2026-12-10), after #picker. G1–G10 approved as recommended, with one change to G9 (below).
 **Goal:** PROJECT.md goal #2 (copy in one click) · #3 (every fact matches the kit)
 
 Numbered 008 because 007 is the file picker (the request said `007-template-gallery`). The plan is in `plan.md` and the tasks in `tasks.md`.

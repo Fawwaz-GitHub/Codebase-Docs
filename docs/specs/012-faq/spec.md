@@ -1,5 +1,5 @@
 # Spec 012: FAQ (#faq)
-**Status:** Built (2026-12-09), on the page after #tools. F1–F8: all recommendations (maintainer, 2026-12-09). The nine answers stay `verified: false` (four with a TODO) until the maintainer checks them; the build lists them.
+**Status:** Built (2026-12-09), on the page after #install (first after #tools, until Install was mounted). F1–F8: all recommendations (maintainer, 2026-12-09). The nine answers stay `verified: false` (four with a TODO) until the maintainer checks them; the build lists them.
 **Goal:** PROJECT.md goal #1 (understand the kit before installing) and #3 (every fact matches the kit)
 
 Numbered 012: 011 is the tools section (`#tools`).

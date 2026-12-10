@@ -40,7 +40,7 @@ The page has no ending. After #faq it just stops: no last call to install, no fo
 
 | Link | Target |
 |---|---|
-| Install the skill | `#install`: on the page from the kit bump; until then it's one of the gate's open `links` FAILs, as the hero's is |
+| Install the skill | `#install`: on the page since the kit v0.2.0 bump (2026-12-10); the gate's `links` FAIL for it is gone |
 | Star on GitHub, GitHub | `kit.repoUrl` |
 | Guide | the guide at the pinned commit (`docs` entry for `guide/AI_ERA_CODEBASE_DOCS_GUIDE.md`) |
 | Templates | `tree/<commit>/skills/codebase-docs/templates` |
