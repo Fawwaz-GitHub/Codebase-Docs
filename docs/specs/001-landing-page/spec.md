@@ -1,5 +1,5 @@
 # Spec 001: Landing page
-**Status:** Draft (needs maintainer approval)
+**Status:** Approved (maintainer, 2026-12-10), with two changes made by later specs: the kit's own words on why come from its SKILL.md in #context (spec 015), and the picker shows the kit's three groups (spec 007).
 **Goal:** PROJECT.md goals #1, #2, #3
 
 ## Why
@@ -13,10 +13,10 @@ There's no single page to share that explains the kit and gets someone to instal
 
 ## Acceptance criteria
 - [x] **Hero:** headline + one-line explanation of the problem, primary "Install" CTA (scrolls to install), secondary "View on GitHub" link. Built in spec 003.
-- [ ] **Why** (`#why`): agents start every session knowing nothing and guess confidently (wording from the kit's PROJECT.md, not invented). Built in spec 004 with the site's own heading and six cards; the kit's own words now come from its SKILL.md, in the statement section `#context` (spec 015), not PROJECT.md. Left open for the maintainer to accept that change.
+- [x] **Why** (`#why`): agents start every session knowing nothing and guess confidently (wording from the kit, not invented). Built in spec 004 with the site's own heading and six cards; the kit's own words come from its SKILL.md, in the statement section `#context` (spec 015), in place of its PROJECT.md (maintainer, 2026-12-10).
 - [ ] **What's in the kit:** guide, skill, templates, examples, each linking to its folder on GitHub.
 - [ ] **What it writes:** the core files (`PROJECT.md`, `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, …) with one line each, plus "AGENTS.md is the source of truth; CLAUDE.md points to it".
-- [ ] **File picker:** choose a project type and phase and see the files that apply, with their "when" notes. Data comes from `selection.md` via the loader. Picking a phase shows every file up to and including that phase, grouped by phase (default chosen 2026-12-08; maintainer may change). Changed in spec 007 (approved): the kit's own three groups, Add now, Add when… and Skip for now. Left open until this spec is approved with that change.
+- [x] **File picker:** choose a project type and phase and see the files that apply, with their "when" notes. Data comes from `selection.md` via the loader. Picking a phase shows every file up to and including that phase, grouped by phase (default chosen 2026-12-08; maintainer may change). Changed in spec 007 (approved): the kit's own three groups, Add now, Add when… and Skip for now (accepted here by the maintainer, 2026-12-10).
 - [x] **Template gallery:** every template in `kit/.../templates/`, rendered from the kit, with a copy button and a link to the file on GitHub. Built in spec 008; on the page since the kit v0.2.0 bump (2026-12-10).
 - [x] **Three jobs:** set up, audit, phase upgrade, each linking to its fictional example. Built in spec 009 (#how-it-works); on the page since the kit v0.2.0 bump (2026-12-10).
 - [x] **Every tool** (`#tools`): see [spec 011](../011-tools/spec.md) (`AGENTS.md` in the centre of the taste hub, each tool's own file pointing to it; after How it works, before Install). Built; on the page after How it works, before Install.
