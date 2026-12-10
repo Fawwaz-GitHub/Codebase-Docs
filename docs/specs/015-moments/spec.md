@@ -1,5 +1,5 @@
 # Spec 015: The two dealt moments (`word-highlight` statement, `iris-opens` on #why)
-**Status:** Built (2026-12-10). M1–M9 approved as recommended (maintainer, 2026-12-10: "go with all recommendations"). Mobile Lighthouse 93, a point under the bar (see Build notes).
+**Status:** Built (2026-12-10). M1–M9 approved as recommended (maintainer, 2026-12-10: "go with all recommendations"). Mobile Lighthouse 93, a point under the bar, accepted by the maintainer (2026-12-10).
 **Goal:** PROJECT.md goal #1 (what the kit is and why it matters) and the taste deal in DESIGN.md (two moments on a long page)
 
 ## Why
@@ -20,7 +20,7 @@ DESIGN.md deals two moments for this page: `iris-opens` (a section transition) a
 - [x] Nothing else on the page moves with the scroll. The gate's `scroll-reveal` and `scroll-linked` findings inside the two `[data-moment]` sections are expected (taste `moments.md`); none appears elsewhere.
 - [x] Every section still lands where its nav link points, at 1440 and 390 (`content-visibility` stays on both sections).
 - [x] The taste gate loses `moment-none`, gains no FAIL, and the layout check gives no new finding at 1440, 1024, 820, 768 and 390.
-- [ ] Lighthouse mobile stays at 94 or better (median of 3), with accessibility, best practices and SEO at 100. Not met: 93 over six runs; accessibility, best practices and SEO are 100 (see Build notes).
+- [ ] Lighthouse mobile stays at 94 or better (median of 3), with accessibility, best practices and SEO at 100. 93 over six runs, accepted by the maintainer (2026-12-10); accessibility, best practices and SEO are 100.
 - [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass. DESIGN.md, PROJECT.md and CHANGELOG.md are updated.
 
 ## Edge cases
@@ -84,6 +84,6 @@ DESIGN.md deals two moments for this page: `iris-opens` (a section transition) a
 | Mobile, six runs (median) | **93** (87, 93, 95, 93, 86, 94) | 100 | 100 | 100 |
 | Desktop, 1 run | 98 | 100 | 100 | 100 |
 
-TBT is 260–500 ms across the runs (270–360 before): the moments' loader, two modules and their scroll listeners. This is a point under the accepted 94; the maintainer decides whether it stands.
+TBT is 260–500 ms across the runs (270–360 before): the moments' loader, two modules and their scroll listeners. A point under the 94 accepted in spec 014; the maintainer accepted 93 (2026-12-10). `pnpm lighthouse` still exits non-zero under 95: read a 93 median as the baseline now, and anything lower as a regression.
 
 **Taste gate:** `GATE: OPEN 20 (rounds used up)`. `moment-none` is gone. New: `copy-contrast` (5 contrast frames, budget 2): the statement's "isn't" is the kit's, and two more are the kit's "instead of guesses" line shown in the picker and the gallery, so it stays open even without our #why line. The iris stage's `container-edges` (the checker's layer rule doesn't know the moment's own element) is waived; the waiver for `span.layer__name "What"`, which matched no finding any more, was removed, so five are still in use.
