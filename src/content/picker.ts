@@ -1,7 +1,6 @@
 import { templateHref } from "./template-href";
 import { KitContentError } from "./kit/errors";
 import type { FileRule, Inline, KitContent, ProjectTypeId, Selection } from "./kit/schema";
-import { PROJECT_TYPE_IDS } from "./kit/schema";
 
 /*
  * The file picker's rules (spec 007). The kit's selection.md says, per phase and project type, whether a file
@@ -11,8 +10,9 @@ import { PROJECT_TYPE_IDS } from "./kit/schema";
 
 const SELECTION = "skills/codebase-docs/references/selection.md";
 
-export const DEFAULT_TYPE: ProjectTypeId = "saas";
-export const DEFAULT_PHASE = "start";
+import { DEFAULT_PHASE, DEFAULT_TYPE, parseQuery } from "./picker-query";
+
+export { DEFAULT_PHASE, DEFAULT_TYPE, parseQuery };
 
 export interface PickItem {
   /** The row's File cell as plain text; unique within one answer. */
@@ -117,17 +117,6 @@ export function checklist(pick: PickResult, typeLabel: string, phaseName: string
   }
   if (pick.when.length) out.push("### Add when…", ...pick.when.map((item) => line(item, ` (when: ${item.detail.replace(/\.$/, "")})`)));
   return `${out.join("\n")}\n`;
-}
-
-/** `?type=&phase=` → ids the picker knows; anything unknown falls back to the default (no error, spec 007). */
-export function parseQuery(search: string, phaseSlugs: readonly string[]): { type: ProjectTypeId; phase: string } {
-  const params = new URLSearchParams(search);
-  const type = params.get("type");
-  const phase = params.get("phase");
-  return {
-    type: (PROJECT_TYPE_IDS as readonly string[]).includes(type ?? "") ? (type as ProjectTypeId) : DEFAULT_TYPE,
-    phase: phase && phaseSlugs.includes(phase) ? phase : DEFAULT_PHASE,
-  };
 }
 
 /** Where a row's link goes: its template in the gallery, else its entry in the kit's file guide on GitHub. */

@@ -26,6 +26,7 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { howItWorksData } from "@/content/how-it-works";
 import { Install } from "@/components/sections/Install";
 import { installData } from "@/content/install";
+import { Interacted } from "@/components/Interacted";
 
 /*
  * The one page. It composes the sections in src/components/sections/ (one file each)
@@ -82,6 +83,7 @@ export default async function Home() {
         <Tools data={tools} />
         <Install data={install} />
         <Faq data={faq} />
+        <Interacted />
       </main>
       <Closing data={closing} />
     </>

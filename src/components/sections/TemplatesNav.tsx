@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { loadExampleView } from "@/components/ui/example-views";
 
 const DESKTOP = "(min-width: 1024px)";
 
@@ -22,7 +23,25 @@ export function TemplatesNav() {
       if (target && section.contains(target)) return target;
       return matchMedia(DESKTOP).matches ? section.querySelector<HTMLElement>(".tpl") : null;
     };
+    // a viewer whose views aren't in the page is filled from its prebuilt views the first time it's shown
+    const fill = (article: HTMLElement | null) => {
+      const src = article?.dataset.templateSrc;
+      if (!article || !src || article.dataset.filled) return;
+      article.dataset.filled = "loading";
+      loadExampleView(src).then(
+        (view) => {
+          article.querySelector('[data-template-pane="rendered"]')!.innerHTML = view.rendered;
+          article.querySelector('[data-template-pane="markdown"]')!.innerHTML = view.markdown;
+          article.dataset.filled = "true";
+        },
+        () => {
+          article.classList.add("tpl--failed"); // CSS shows the GitHub link in place of "Loading"
+          delete article.dataset.filled;
+        },
+      );
+    };
     const mark = () => {
+      fill(shown());
       const current = shown()?.id;
       for (const a of items) {
         if (`templates/${a.dataset.file}` === current) a.setAttribute("aria-current", "true");

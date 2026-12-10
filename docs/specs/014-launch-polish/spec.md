@@ -233,3 +233,17 @@ This overrides taste house rule 5's "every hero enters" on phones only (recorded
 | Desktop, 1 run | 97 | 100 | 100 | 100 |
 
 The remaining mobile flag is TBT at 210 ms (the diagrams and `ui.js`), within the 95 target.
+
+### After the kit-v0.2.0 sections were mounted (2026-12-10)
+Mounting the picker, gallery, how it works and install took mobile Performance from 96 to 86 (TBT 570 ms). Leaving out the picker gave 92 and the gallery 93: the cost was style, layout and script work across a longer page, not HTML size (folding the picker, spec 007, made the page 40% smaller and moved nothing). Maintainer, option 3:
+- **`content-visibility: auto`** on every section below the hero, with each section's screens (`--h`, `--hm` on a phone) less its padding (`--padt`, `--padb`) as the placeholder height. On a phone `#layers` and `#templates` grow past their screens, so they're laid out as usual there. Links to every section land exactly where they do without it (checked at 1440 and 390). Style and layout went from 1.6 s to 0.8 s.
+- **The gallery loads templates when opened** (spec 008 build notes).
+- **Zod left the browser:** `PickerSync` imported `src/content/picker.ts`, which imports the kit schema. Its defaults and `parseQuery` moved to `src/content/picker-query.ts` and the project types to `src/content/kit/project-types.ts`, neither importing zod: a 124 kB chunk (36 kB gzipped) is gone.
+- **Fades only after an action:** with sections rendered as they near the screen, the shown-panel fades would run on scroll, and Lighthouse read the picker rows and the gallery header mid-fade (desktop accessibility 97). `Interacted.tsx` marks a section `data-picked` on the first click, key or change, and the fades need it.
+
+| | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Mobile, median of 3 | **94** (94/95/91) | 100 | 100 | 100 |
+| Desktop, 1 run | 99 | 100 | 100 | 100 |
+
+TBT is 270–360 ms across runs. What's left is React hydrating the page (about 210 ms), the Next.js runtime, and the taste kit's `motion.js` and `diagram.js` (about 150 and 115 ms). Taste gate: 22 FAILs, none new.

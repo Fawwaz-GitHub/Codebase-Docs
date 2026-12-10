@@ -370,7 +370,8 @@ html:not([data-theme]) main > :is(section.how, section.install) { height: auto; 
  * Two fieldsets of native radios styled as the taste tabs (pills, 44px), the checked one in the action fill;
  * the 20 answers are folded into one list per group, each row written once with the pairs it shows for
  * (data-on), and the inline <style> in Picker.tsx hides the rows not written for the checked pair.
- * A row that appears fades in over 160ms, rising 4px (opacity and transform only, no stagger); at rest under
+ * After a pick (Interacted sets data-picked on the section), a row that appears fades in over 160ms, rising 4px (opacity and
+ * transform only, no stagger); nothing fades when the section first renders. At rest under
  * reduced motion. Nothing animates height; nothing moves by itself or with the scroll.
  */
 .frame.picker__tool { display: grid; align-items: start; justify-content: stretch; gap: var(--s-6); text-align: left; }
@@ -421,7 +422,7 @@ html:not([data-theme]) main > :is(section.how, section.install) { height: auto; 
   .picker__answer { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .picker__list > li { animation: picker-in 160ms var(--ease); }
+  html:not([data-motion="off"]) .picker[data-picked] .picker__list > li { animation: picker-in 160ms var(--ease); }
 }
 @keyframes picker-in { from { opacity: 0; transform: translateY(4px); } }
 
@@ -432,6 +433,9 @@ html:not([data-theme]) main > :is(section.how, section.install) { height: auto; 
  * the filled example's (:has(:checked)). A shown viewer fades in over 160ms, rising 4px (opacity and transform
  * only); it rests under reduced motion. Nothing moves by itself or with the scroll.
  */
+/* a template fetched when opened: "Loading" with JS, the GitHub link without it or when the fetch fails */
+.tpl__wait, .tpl__nojs { margin: 0; color: var(--muted); font: 400 var(--t-small)/1.5 var(--font-text); white-space: normal; }
+html:not(.mo-js) .tpl__wait, html.mo-js .tpl:not(.tpl--failed) .tpl__nojs, .tpl--failed .tpl__wait { display: none; }
 /* one screen below 1024 (the list alone at rest; an open template grows the section), two from 1024 (list and viewer) */
 .section.templates { --h: 1; }
 @media (min-width: 1024px) { .section.templates { --h: 2; } }
@@ -514,7 +518,8 @@ html:not([data-theme]) main > :is(section.how, section.install) { height: auto; 
   .tpl__back { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .tpl:is(:target, :first-child), html:not([data-motion="off"]) .tpl__file { animation: tpl-in 160ms var(--ease); }
+  /* only after a visitor acts in the section (data-picked, Interacted.tsx): never as it first renders */
+  html:not([data-motion="off"]) .templates[data-picked] :is(.tpl:is(:target, :first-child), .tpl__file) { animation: tpl-in 160ms var(--ease); }
 }
 @keyframes tpl-in { from { opacity: 0; transform: translateY(4px); } }
 
@@ -609,7 +614,7 @@ html[data-theme] .how__job::first-letter { text-transform: uppercase; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .how__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
+  html:not([data-motion="off"]) [data-picked] .how__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
 }
 @keyframes how-in { from { opacity: 0; transform: translateY(4px); } }
 
@@ -718,7 +723,7 @@ html[data-theme] .install__tool { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .install__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
+  html:not([data-motion="off"]) [data-picked] .install__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
 }
 
 /* ---------------------------------------------------------------- code block (ui/CodeBlock)
@@ -842,3 +847,19 @@ footer.closing .footer__legal a:is(:hover, :focus-visible) { color: var(--ink); 
   footer.closing .closing__kit ul { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { html body footer.closing > .wrap { row-gap: var(--s-6); } }
+
+/* ---------------------------------------------------------------- page weight (spec 014, kit v0.2.0)
+ * Below the hero the browser lays out a section only once it nears the screen. Until then its height is its
+ * screens (--h; --hm on a phone), the system's own section heights; the estimate is the content box, so the
+ * section's padding (--padt, --padb) comes off it and a link to #install lands where it would without this.
+ * Rendering is unchanged once on screen (spec 014, 2026-12-10: mobile Performance with every section mounted).
+ */
+main > section:not(.hero) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(var(--h, 1) * 100svh - var(--padt) - var(--padb));
+}
+@media (max-width: 639px) {
+  main > section:not(.hero) { contain-intrinsic-size: auto calc(var(--hm, var(--h, 1)) * 100svh - var(--padt) - var(--padb)); }
+  /* the open first layer and the template list run past their screens on a phone: laid out as usual there */
+  main > section:is(#layers, #templates) { content-visibility: visible; }
+}

@@ -1,6 +1,6 @@
 import { KitContentError } from "./kit/errors";
 import { templateHref } from "./template-href";
-import { exampleViewHref, kitFileHref } from "./kit/kit-files";
+import { exampleViewHref, kitFileHref, templateViewHref } from "./kit/kit-files";
 import { TEMPLATES_DIR } from "./kit/parse-template";
 import type { Inline, KitContent, Template } from "./kit/schema";
 
@@ -38,7 +38,8 @@ export interface GalleryEntry {
   why: Inline;
   /** Where the file goes, as selection.md writes it, e.g. "docs/decisions/NNNN-title.md". */
   path: string;
-  template: GalleryFile;
+  /** The template; its prebuilt views are at `views` (only the first template is in the page itself). */
+  template: GalleryFile & { views: string };
   /** The filled example; its views are fetched from `views` when shown (the page carries only the templates). */
   example: (GalleryFile & { folder: string; relPath: string; views: string }) | null;
 }
@@ -120,6 +121,7 @@ export function galleryData(content: KitContent): GalleryEntry[] {
           githubUrl: template.githubUrl,
           download: kitFileHref(kitPath),
           downloadName: template.fileName,
+          views: templateViewHref(template.fileName),
         },
         example: ex
           ? {

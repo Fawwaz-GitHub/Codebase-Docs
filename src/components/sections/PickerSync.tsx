@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { DEFAULT_PHASE, DEFAULT_TYPE, parseQuery } from "@/content/picker";
+import { DEFAULT_PHASE, DEFAULT_TYPE, parseQuery } from "@/content/picker-query";
 
 const noop = () => () => {};
 

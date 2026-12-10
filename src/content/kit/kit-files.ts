@@ -18,6 +18,12 @@ export function kitFileHref(kitPath: string): string {
 /** A filled example's prebuilt views (spec 008): fetched when its switch is turned on, so the page doesn't carry them. */
 export const exampleViewHref = (templateFileName: string): string => `${KIT_FILES_URL}/views/${templateFileName}.json`;
 
+/**
+ * A template's prebuilt views (spec 008, 2026-12-10): the gallery carries only the first template; the rest are
+ * fetched when their viewer is opened, so the page doesn't lay out ten templates it shows one at a time.
+ */
+export const templateViewHref = (templateFileName: string): string => `${KIT_FILES_URL}/views/templates/${templateFileName}.json`;
+
 /** What an example view file holds: the file's exact text (Copy) and its two views as escaped HTML. */
 export interface ExampleView {
   text: string;
@@ -46,6 +52,11 @@ export function writeKitFiles(content: KitContent, kitDir: string, outDir: strin
     const to = path.join(outDir, kitFileHref(rel).slice(KIT_FILES_URL.length + 1));
     mkdirSync(path.dirname(to), { recursive: true });
     copyFileSync(from, to);
+  }
+  for (const t of content.templates) {
+    const to = path.join(outDir, templateViewHref(t.fileName).slice(KIT_FILES_URL.length + 1));
+    mkdirSync(path.dirname(to), { recursive: true });
+    writeFileSync(to, JSON.stringify(exampleView(t.body)));
   }
   for (const ex of content.examples ?? []) {
     const to = path.join(outDir, exampleViewHref(ex.template).slice(KIT_FILES_URL.length + 1));

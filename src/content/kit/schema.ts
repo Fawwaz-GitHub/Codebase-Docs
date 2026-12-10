@@ -1,3 +1,4 @@
+import { PROJECT_TYPE_IDS } from "./project-types";
 import { z } from "zod";
 
 /**
@@ -28,7 +29,7 @@ export const SkillReleaseSchema = z.object({
 
 const InstallCodeSchema = z.object({ lang: z.string().nullable(), value: z.string().min(1) });
 
-export const PROJECT_TYPE_IDS = ["client", "saas", "open-source", "internal", "library"] as const;
+export { PROJECT_TYPE_IDS };
 export const ProjectTypeIdSchema = z.enum(PROJECT_TYPE_IDS);
 
 export const ProjectTypeSchema = z.object({
@@ -226,7 +227,7 @@ export const KitContentSchema = z.object({
 });
 
 export type Inline = z.infer<typeof InlineSchema>;
-export type ProjectTypeId = z.infer<typeof ProjectTypeIdSchema>;
+export type { ProjectTypeId } from "./project-types";
 export type ProjectType = z.infer<typeof ProjectTypeSchema>;
 export type Phase = z.infer<typeof PhaseSchema>;
 export type Applicability = z.infer<typeof ApplicabilitySchema>;

@@ -14,6 +14,8 @@ import { TemplatesNav } from "@/components/sections/TemplatesNav";
  * The template gallery (spec 008). Every template the kit ships, from src/content/gallery.ts (nothing listed by
  * name here). A list of links and one viewer per template, chosen by `#templates/<file>`: CSS `:target` shows it,
  * so the gallery works without JS; TemplatesNav (client) keeps the scroll, focus and the list's current mark.
+ * Only the first template's views are in the page (a desktop shows it first); TemplatesNav fills the others from
+ * their prebuilt views when opened, and without JS they link to the file on GitHub (maintainer, 2026-12-10).
  */
 
 /** The Markdown view: the file verbatim, highlighted at build time (src/content/html/markdown-view.ts). */
@@ -27,7 +29,7 @@ export function MarkdownView({ body, label }: { body: string; label: string }) {
 
 type Shown = { kitPath: string; githubUrl: string; download: string; downloadName: string };
 
-function Actions({ file, text, src }: { file: Shown; text?: string; src?: string }) {
+function Actions({ file, text, src, track = true }: { file: Shown; text?: string; src?: string; track?: boolean }) {
   return (
     <div className="btn-row tpl__actions">
       <CopyButton
@@ -37,7 +39,7 @@ function Actions({ file, text, src }: { file: Shown; text?: string; src?: string
         variant="primary"
         size="md"
         // spec 014: a template copy counts once it succeeded; a filled example's copy isn't counted
-        track={src ? undefined : trackAttrs("template_copy", { template: file.kitPath.split("/").pop() ?? "" })}
+        track={track ? trackAttrs("template_copy", { template: file.kitPath.split("/").pop() ?? "" }) : undefined}
       />
       <Button variant="secondary" href={file.download} download={file.downloadName}>
         Download .md
@@ -49,23 +51,50 @@ function Actions({ file, text, src }: { file: Shown; text?: string; src?: string
   );
 }
 
-/** The template: both views in the page (it's what the gallery is for, and it works without JS). */
-function TemplateView({ entry }: { entry: GalleryEntry }) {
+/** A view that TemplatesNav fills when its template is opened; without JS, a link to the file on GitHub. */
+function Waiting({ entry }: { entry: GalleryEntry }) {
+  return (
+    <>
+      <p className="tpl__wait">Loading the template…</p>
+      <p className="tpl__nojs">
+        Read{" "}
+        <a className="link" href={entry.template.githubUrl}>
+          {entry.fileName} on GitHub
+        </a>
+      </p>
+    </>
+  );
+}
+
+/** The template: both views, in the page for the first template and fetched for the rest. */
+function TemplateView({ entry, inline }: { entry: GalleryEntry; inline: boolean }) {
   const file = entry.template;
+  const rendered = inline ? (
+    <Snippets tree={parseMarkdown(file.body)} label={`${entry.fileName}, rendered`} className="snippets prose tpl__pane" />
+  ) : (
+    <div className="snippets prose tpl__pane" tabIndex={0} role="region" aria-label={`${entry.fileName}, rendered`} data-template-pane="rendered">
+      <Waiting entry={entry} />
+    </div>
+  );
+  const markdown = inline ? (
+    <MarkdownView body={file.body} label={`${entry.fileName}, Markdown`} />
+  ) : (
+    <pre className="md" tabIndex={0} aria-label={`${entry.fileName}, Markdown`}>
+      <code data-template-pane="markdown">
+        <Waiting entry={entry} />
+      </code>
+    </pre>
+  );
   return (
     <div className="tpl__file tpl__file--template">
-      <Actions file={file} text={file.body} />
+      {inline ? <Actions file={file} text={file.body} /> : <Actions file={file} src={file.views} />}
       <Tabs
         label={`${entry.fileName}: view`}
         stackWithoutJs
         className="tpl__tabs"
         items={[
-          {
-            id: `tpl-${entry.slug}-r`,
-            label: "Rendered",
-            content: <Snippets tree={parseMarkdown(file.body)} label={`${entry.fileName}, rendered`} className="snippets prose tpl__pane" />,
-          },
-          { id: `tpl-${entry.slug}-m`, label: "Markdown", content: <MarkdownView body={file.body} label={`${entry.fileName}, Markdown`} /> },
+          { id: `tpl-${entry.slug}-r`, label: "Rendered", content: rendered },
+          { id: `tpl-${entry.slug}-m`, label: "Markdown", content: markdown },
         ]}
       />
     </div>
@@ -78,7 +107,7 @@ function ExampleView({ entry }: { entry: GalleryEntry }) {
   const name = `${ex.folder}/${ex.relPath}`;
   return (
     <div className="tpl__file tpl__file--example">
-      <Actions file={ex} src={ex.views} />
+      <Actions file={ex} src={ex.views} track={false} />
       <Tabs
         label={`${name}: view`}
         className="tpl__tabs"
@@ -107,10 +136,10 @@ function ExampleView({ entry }: { entry: GalleryEntry }) {
   );
 }
 
-function Viewer({ entry }: { entry: GalleryEntry }) {
+function Viewer({ entry, inline }: { entry: GalleryEntry; inline: boolean }) {
   const h = `tpl-h-${entry.slug}`;
   return (
-    <article className="tpl" id={entry.id} aria-labelledby={h}>
+    <article className="tpl" id={entry.id} aria-labelledby={h} {...(inline ? {} : { "data-template-src": entry.template.views })}>
       <a className="tpl__back" href="#templates">
         <span aria-hidden="true">←</span> All templates
       </a>
@@ -128,7 +157,7 @@ function Viewer({ entry }: { entry: GalleryEntry }) {
         </p>
         {entry.example ? <ExampleSwitch src={entry.example.views} folder={entry.example.folder} githubUrl={entry.example.githubUrl} /> : null}
       </header>
-      <TemplateView entry={entry} />
+      <TemplateView entry={entry} inline={inline} />
       {entry.example ? <ExampleView entry={entry} /> : null}
     </article>
   );
@@ -159,8 +188,8 @@ export function Templates({ entries }: { entries: GalleryEntry[] }) {
             </ul>
           </nav>
           <div className="gallery__views">
-            {entries.map((e) => (
-              <Viewer entry={e} key={e.slug} />
+            {entries.map((e, i) => (
+              <Viewer entry={e} inline={i === 0} key={e.slug} />
             ))}
           </div>
         </div>

@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { MarkdownView } from "@/components/sections/Templates";
+import { MarkdownView, Templates } from "@/components/sections/Templates";
 import { galleryData, templateHref } from "./gallery";
-import { type ExampleView, kitFileHref, writeKitFiles } from "./kit/kit-files";
+import { type ExampleView, kitFileHref, templateViewHref, writeKitFiles } from "./kit/kit-files";
 import { loadKitContent } from "./kit/load";
 import { TEMPLATES_DIR } from "./kit/parse-template";
 import type { KitContent } from "./kit/schema";
@@ -187,5 +187,42 @@ describe("markdown highlighter", () => {
     const html = renderToStaticMarkup(<MarkdownView body={"<script>alert(1)</script>\n"} label="x" />);
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
+  });
+});
+
+describe("the gallery loads templates when opened (spec 008, 2026-12-10)", () => {
+  const content = loadKitContent(path.resolve(__dirname, "../../kit"));
+  const entries = galleryData(content);
+  const html = renderToStaticMarkup(<Templates entries={entries} />);
+  const article = (file: string) => {
+    const start = html.indexOf(`id="templates/${file}"`);
+    return html.slice(start, html.indexOf("</article>", start));
+  };
+
+  it("carries only the first template's views; the rest name their prebuilt views and link to GitHub", () => {
+    const [first, ...rest] = entries;
+    expect(article(first.fileName)).not.toContain("data-template-src");
+    expect(article(first.fileName)).not.toContain("tpl__wait");
+    for (const e of rest) {
+      const a = article(e.fileName);
+      expect(a).toContain(`data-template-src="${templateViewHref(e.fileName)}"`);
+      expect(a).toContain(`href="${e.template.githubUrl}">${e.fileName} on GitHub</a>`);
+      expect(a.match(/data-template-pane=/g)).toHaveLength(2);
+    }
+  });
+
+  it("writes a view for every template, with the file's exact text", () => {
+    const out = mkdtempSync(path.join(tmpdir(), "kit-files-views-"));
+    try {
+      writeKitFiles(content, path.resolve(__dirname, "../../kit"), out);
+      for (const e of entries) {
+        const view = JSON.parse(readFileSync(path.join(out, templateViewHref(e.fileName).slice("/kit-files/".length)), "utf8")) as ExampleView;
+        expect(view.text).toBe(e.template.body);
+        expect(view.markdown.length).toBeGreaterThan(0);
+        expect(view.rendered.length).toBeGreaterThan(0);
+      }
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
   });
 });
