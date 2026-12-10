@@ -9,7 +9,8 @@
     "preview": "serve out",
     "test": "vitest run",
     "typecheck": "pnpm content && next typegen && tsc --noEmit",
-    "lint": "eslint"
+    "lint": "eslint",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -22,8 +23,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "chrome-launcher": "1.2.3",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "happy-dom": "^21.0.4",
+    "lighthouse": "13.7.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "serve": "^14.2.8",

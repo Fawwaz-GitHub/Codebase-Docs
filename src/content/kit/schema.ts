@@ -109,6 +109,8 @@ export const KitContentSchema = z.object({
   kit: z.object({
     /** From kit/.claude-plugin/plugin.json. */
     version: z.string().regex(/^\d+\.\d+\.\d+/),
+    /** plugin.json's one-line description (spec 014: the page's meta description and /llms.txt's summary). */
+    description: z.string().min(20),
     /** The submodule commit the site was built from. */
     commit: z.string().regex(/^[0-9a-f]{40}$/),
     repoUrl: z.url(),
@@ -206,7 +208,14 @@ export const KitContentSchema = z.object({
     .array(z.object({ path: z.string().min(1), url: z.url(), headings: z.array(z.string()) }))
     .min(1),
   /** The kit's templates and examples folders at the pinned commit (spec 013: the footer's links). */
-  folders: z.object({ templates: z.url(), examples: z.url() }),
+  folders: z.object({
+    templates: z.url(),
+    examples: z.url(),
+    /** Each examples/ folder, sorted, at the pinned commit (spec 014: /llms.txt). */
+    examplesList: z.array(z.object({ name: z.string().min(1), url: z.url() })).min(1),
+  }),
+  /** The kit README's first paragraph as Markdown, relative links made absolute at the pinned commit (spec 014: /llms.txt). */
+  readmeIntro: z.string().min(20),
   /** The guide's five layers of project context (spec 006), with a link to that section at the pinned commit. */
   layers: z.object({
     url: z.url(),

@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { kitContent } from "@/content";
+import { siteTarget } from "@/content/site-url";
+import { alt as SHARE_ALT, size as SHARE_SIZE } from "@/og/share-image";
+import { Analytics } from "@/components/Analytics";
 
 /*
  * The page shell follows the taste skill's starter (public/assets/starter.html) and the deal in DESIGN.md:
@@ -49,13 +53,35 @@ const THEME_SCRIPT = `(function(){var d=document.documentElement,p;try{p=localSt
 /** The dealt moments (DESIGN.md): preloaded here, mounted by system.js. */
 const MOMENTS = ["iris-opens", "word-highlight"];
 
-// TODO(spec 001): final title/description come with the copy pass (taste copy rules).
+/*
+ * Spec 014: the title is ours (L2: the product name first), the description is the kit's own sentence from plugin.json,
+ * and every URL is absolute from SITE_URL (L3; a Vercel production build fails without it). The share image is
+ * /og.png (src/app/og.png/route.tsx, drawn by src/og/share-image.tsx); the icon is icon.svg.
+ */
+const SITE = siteTarget();
+const TITLE = "codebase-docs-kit: Markdown docs for AI coding agents";
+
 export const metadata: Metadata = {
-  title: "codebase-docs-kit: the Markdown docs AI coding agents need",
-  description:
-    "A Claude skill, templates and a guide that set up PROJECT.md, AGENTS.md, DESIGN.md and the rest of your repo's docs.",
-  openGraph: { type: "website" },
-  twitter: { card: "summary_large_image" },
+  metadataBase: new URL(SITE.origin),
+  title: TITLE,
+  description: kitContent.kit.description,
+  alternates: { canonical: "/" },
+  robots: SITE.indexable ? { index: true, follow: true } : { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "codebase-docs-kit",
+    title: TITLE,
+    description: kitContent.kit.description,
+    locale: "en",
+    images: [{ url: "/og.png", ...SHARE_SIZE, alt: SHARE_ALT, type: "image/png" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: kitContent.kit.description,
+    images: [{ url: "/og.png", alt: SHARE_ALT }],
+  },
   other: { "site-kind": "software", "page-type": "software" },
 };
 
@@ -120,6 +146,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script type="module" src="/assets/motion/motion.js" />
         <script type="module" src="/assets/layout/layout.js" />
         <script type="module" src="/assets/diagrams/mount.js" />
+        {/* spec 014, ADR-0003: Vercel Web Analytics page views, production only; no cookies */}
+        <Analytics enabled={SITE.production} />
       </body>
     </html>
   );

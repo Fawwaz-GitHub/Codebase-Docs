@@ -1,4 +1,5 @@
 import { formatCount, KIT_REPO } from "@/content/github";
+import { trackAttrs } from "@/content/analytics";
 import type { TemplateGroup } from "@/content/templates-nav";
 import { Button } from "@/components/ui/Button";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -84,6 +85,7 @@ export function Header({ stars, templateGroups }: { stars: number | null; templa
             className="nav__link nav__github"
             href={`https://github.com/${KIT_REPO}`}
             aria-label={`GitHub${starLabel}`}
+            {...trackAttrs("github", { from: "header" })}
           >
             {/* the real GitHub mark from the taste icon set; ic-ink turns it white on a dark ground */}
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, a local SVG */}
@@ -95,7 +97,9 @@ export function Header({ stars, templateGroups }: { stars: number | null; templa
               </span>
             )}
           </a>
-          <Button href="#install">Install</Button>
+          <Button href="#install" {...trackAttrs("install", { from: "header" })}>
+            Install
+          </Button>
         </div>
 
         <button

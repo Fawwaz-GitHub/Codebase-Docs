@@ -1,5 +1,5 @@
 # Spec 014: Launch polish (metadata, share cards, crawl files, analytics, Lighthouse)
-**Status:** Draft (2026-12-09). Waiting for answers to L1–L9.
+**Status:** Built (2026-12-10), except mobile Lighthouse Performance, which waits on the maintainer (L9, see Build notes). L1–L9 approved as recommended on 2026-12-10: Vercel Hobby, page views now.
 **Goal:** PROJECT.md goals #2 (one link to share), #3 (facts match the kit) and #4 (fast and accessible: Lighthouse ≥ 95)
 
 Numbered 014: 013 is the close and footer (`docs/specs/013-cta-footer/`).
@@ -99,15 +99,15 @@ The loader gains `examplesList` (folder names under `examples/`, sorted, failing
 - PROJECT.md (the analytics TODO, the status line), AGENTS.md (the guardrail's one exception, and the CHANGELOG step now live), ARCHITECTURE.md, DESIGN.md (the share image's look).
 
 ## Acceptance criteria
-- [ ] `out/index.html` has the title, the description (equal to `plugin.json`'s), the canonical URL, `og:url`, `og:image` (absolute, 1200×630), `twitter:card` `summary_large_image` with `twitter:image`, `theme-color` and an icon.
-- [ ] `out/opengraph-image.png` (or the file Next names) is 1200×630, shows the hero h1 and the file tree, and is made at build (no network).
-- [ ] `out/sitemap.xml` and `out/robots.txt` use `SITE_URL`. A preview build disallows everything and adds `noindex`.
-- [ ] `out/llms.txt` follows the llmstxt.org shape, every link is at the pinned commit, and tests check it against the kit (10 templates, the examples folders, the guide).
-- [ ] No production build without a real `SITE_URL` (L3).
-- [ ] Analytics: no cookies or storage writes (a test reads `document.cookie` and storage after clicks); events fire only for `data-track` elements with the allowed names and values (tests); nothing loads outside production.
-- [ ] Lighthouse mobile ≥ 95 in all four categories on the built page, reports kept locally, numbers in the build notes.
-- [ ] `CHANGELOG.md` exists; README, PROJECT.md, AGENTS.md, ARCHITECTURE.md and DESIGN.md are updated.
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass; the taste gate is run (no new FAILs from this spec).
+- [x] `out/index.html` has the title, the description (equal to `plugin.json`'s), the canonical URL, `og:url`, `og:image` (absolute, 1200×630), `twitter:card` `summary_large_image` with `twitter:image`, `theme-color` and an icon.
+- [x] `out/og.png` (the file Next names: see Build notes) is 1200×630, shows the hero h1 and the file tree, and is made at build (no network).
+- [x] `out/sitemap.xml` and `out/robots.txt` use `SITE_URL`. A preview build disallows everything and adds `noindex`.
+- [x] `out/llms.txt` follows the llmstxt.org shape, every link is at the pinned commit, and tests check it against the kit (10 templates, the examples folders, the guide).
+- [x] No production build without a real `SITE_URL` (L3).
+- [x] Analytics: no cookies or storage writes (a test reads `document.cookie` and storage after clicks); events fire only for `data-track` elements with the allowed names and values (tests); nothing loads outside production.
+- [ ] (Open, L9) Lighthouse mobile ≥ 95 in all four categories on the built page, reports kept locally, numbers in the build notes.
+- [x] `CHANGELOG.md` exists; README, PROJECT.md, AGENTS.md, ARCHITECTURE.md and DESIGN.md are updated.
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass; the taste gate is run (no new FAILs from this spec).
 
 ## Edge cases
 - **`SITE_URL` missing:**
@@ -184,10 +184,39 @@ The loader gains `examplesList` (folder names under `examples/`, sorted, failing
   - Rollback is per part: each is a separate file.
 
 ## Tasks
-- [ ] 1. Answers to L1–L9 (and the Vercel plan).
-- [ ] 2. `siteUrl()`, metadata, the icon, and their tests.
-- [ ] 3. The share image (fonts, layout) and its test; look at it.
-- [ ] 4. `sitemap.xml`, `robots.txt`, `/llms.txt` and the loader's `examplesList`, with tests.
-- [ ] 5. Analytics leaf, `data-track` attributes, tests; ADR-0003 accepted; PROJECT.md and AGENTS.md updated.
+- [x] 1. Answers to L1–L9 (and the Vercel plan).
+- [x] 2. `siteUrl()`, metadata, the icon, and their tests.
+- [x] 3. The share image (fonts, layout) and its test; look at it.
+- [x] 4. `sitemap.xml`, `robots.txt`, `/llms.txt` and the loader's `examplesList`, with tests.
+- [x] 5. Analytics leaf, `data-track` attributes, tests; ADR-0003 accepted; PROJECT.md and AGENTS.md updated.
 - [ ] 6. Lighthouse mobile ×3 (and desktop once): fix to ≥ 95, record the numbers.
-- [ ] 7. `CHANGELOG.md`, README, ARCHITECTURE.md, DESIGN.md; the taste gate; commit.
+- [x] 7. `CHANGELOG.md`, README, ARCHITECTURE.md, DESIGN.md; the taste gate; commit.
+
+## Build notes (2026-12-10)
+- **Share image is `/og.png`, not `opengraph-image.tsx`.** Under `output: 'export'` the file convention wrote `out/opengraph-image` with no extension, which a static host serves without `image/png`. A `force-static` route `src/app/og.png/route.tsx` calls `shareImage()` from `src/og/share-image.tsx`, and `layout.tsx` names it in `openGraph.images` and `twitter.images` with its size and alt.
+- **Fonts are `.woff`, not TTF or woff2:** `ImageResponse` doesn't read woff2. The files come from the Fontsource npm packages (5.3.1; the Google Fonts repo wasn't reachable here), with both OFL texts, 92 kB in all, in `src/og/fonts/`.
+- **`SITE_URL` is required only when `VERCEL_ENV=production`.** There's no CI, so a local `pnpm build` uses `SITE_URL` or `http://localhost:3000`. Previews use `https://$VERCEL_URL` and are noindex, with robots.txt `Disallow: /`. All three were checked by building.
+- **No `@vercel/analytics` dependency.** `src/components/Analytics.tsx` writes the same queue stub and deferred `/_vercel/insights/script.js` that the package's `inject()` writes (checked in its `dist`). Events go through `window.va("event", …)` and are off behind `EVENTS_ON = false` in `src/content/analytics.ts` until the plan records them (ADR-0003).
+- **Dev dependencies added:** `happy-dom` (DOM tests for the analytics leaf), and `lighthouse` with `chrome-launcher` for `pnpm lighthouse`. No runtime dependency.
+- **Favicon:** Next's default `favicon.ico` was replaced with the `initial` mark, plus `icon.svg`.
+- **`placedTemplates`** was split out of `galleryData`, because v0.1.0 has no Why column and no examples table. `llms.txt` lists the 10 templates without a Why until the kit has one. The gallery still requires both.
+- **The loader's folder check now runs before it reads `examples/`**, so a missing folder still fails with "folder not found in the kit".
+- **Taste gate:** `GATE: DONE` with 32 FAILs, the same as at spec 013. None are from this spec. They're the unmounted sections' links, the moment not built yet, two IntersectionObserver colour transitions and one section gap.
+
+### Lighthouse (local, `pnpm lighthouse`, Lighthouse 13.7.0, simulated 4× CPU, 150 ms RTT)
+| Run | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Mobile, median of 3 | **74** (73/75/74) | 100 | 100 | 100 |
+| Desktop, 1 run | 99 | 100 | 100 | 100 |
+
+Mobile misses are LCP 4.1 s and TBT 500 ms. The LCP element is `p.hero__lead`, and 1.56 s of it is element render delay: the dealt hero entrance (`data-enter`) keeps the words at opacity 0 until `motion.js` runs. Experiments (Performance only, one run each):
+
+| Change | Perf | LCP | TBT |
+|---|---|---|---|
+| None | 69 | 4.5 s | 580 ms |
+| Effect scripts blocked | 81 | 3.9 s | 320 ms |
+| Effect, diagrams and ui.js blocked | 85 | 3.7 s | 230 ms |
+| Reduced motion (entrance off) | 86 | 1.4 s | 530 ms |
+| Reduced motion and effect blocked | 94 | 1.5 s | 270 ms |
+
+Both causes are dealt parts the taste skill says never to strip (the entrance, house rule 5; the one effect, `silk-folds`), and their scripts are kit files that can't be edited. Per L9 nothing was removed. The maintainer chooses the next step.

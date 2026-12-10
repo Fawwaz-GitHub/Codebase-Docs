@@ -6,6 +6,9 @@ import type { KitContent } from "./kit/schema";
  * kit's references/file-guide.md); the paths are kit facts, checked below against the kit's templates
  * and selection.md, so a renamed or removed file fails the build instead of showing a stale tree.
  */
+/** The hero's h1 (spec 003), shared with the share image (spec 014, L4) so the two never differ. */
+export const HERO_HEADLINE = "Your AI agent starts every session knowing nothing.";
+
 const TREE = [
   { path: "PROJECT.md", comment: "why it exists, and what's out of scope" },
   { path: "README.md", comment: "from git clone to running" },

@@ -1,3 +1,4 @@
+import { trackAttrs } from "@/content/analytics";
 import type { ClosingData } from "@/content/site";
 import { Button } from "@/components/ui/Button";
 
@@ -16,11 +17,11 @@ export function Closing({ data }: { data: ClosingData }) {
             <h2 id="close-h">{data.heading}</h2>
             <p>{data.line}</p>
           </div>
-          <Button href={data.action.href} size="xl" className="btn--wide">
+          <Button href={data.action.href} size="xl" className="btn--wide" {...trackAttrs("install", { from: "close" })}>
             {data.action.label}
           </Button>
           <p className="closing__star">
-            <a className="link" href={data.star.href}>
+            <a className="link" href={data.star.href} {...trackAttrs("github", { from: "close" })}>
               {data.star.label}
             </a>
           </p>
@@ -42,7 +43,9 @@ export function Closing({ data }: { data: ClosingData }) {
               <ul>
                 {data.kitLinks.map((link) => (
                   <li key={link.label}>
-                    <a href={link.href}>{link.label}</a>
+                    <a href={link.href} {...(link.label === "GitHub" ? trackAttrs("github", { from: "footer" }) : {})}>
+                      {link.label}
+                    </a>
                   </li>
                 ))}
               </ul>

@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { KitContentError } from "./errors";
 import { FILE_GUIDE_PATH, GUIDE_PATH, parseFileGuideHeadings, parseFileGuidePointers, parseGuideLayers } from "./parse-guide";
-import { parseExampleRefs, README_PATH } from "./parse-examples";
+import { parseExampleRefs, parseReadmeIntro, README_PATH } from "./parse-examples";
 import { parseInstall } from "./parse-install";
 import { parseExampleRuns, parseHeadings, parseSkillJobs } from "./parse-runs";
 import { parseSelection, SELECTION_PATH } from "./parse-selection";
@@ -49,8 +49,9 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
   const blob = (rel: string) => `${KIT_REPO_URL}/blob/${commit}/${rel}`;
 
   let version: unknown;
+  let description: unknown;
   try {
-    version = JSON.parse(read(PLUGIN_PATH)).version;
+    ({ version, description } = JSON.parse(read(PLUGIN_PATH)));
   } catch (error) {
     if (error instanceof KitContentError) throw error;
     throw new KitContentError(PLUGIN_PATH, `not valid JSON (${(error as Error).message})`);
@@ -99,7 +100,8 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
   }
 
   const content = {
-    kit: { version, commit, repoUrl: KIT_REPO_URL, license: parseLicense(read(LICENSE_PATH)) },
+    kit: { version, description, commit, repoUrl: KIT_REPO_URL, license: parseLicense(read(LICENSE_PATH)) },
+    readmeIntro: parseReadmeIntro(read(README_PATH), (rel) => blob(rel)),
     skillSteps: parseSkillSteps(skillText),
     skill,
     templates,
@@ -119,7 +121,18 @@ export function loadKitContent(kitDir = path.resolve(process.cwd(), "kit")): Kit
         if (!existsSync(path.join(kitDir, rel))) throw new KitContentError(rel, "folder not found in the kit");
         return `${KIT_REPO_URL}/tree/${commit}/${rel}`;
       };
-      return { templates: tree(TEMPLATES_DIR), examples: tree(EXAMPLES_DIR) };
+      const templates = tree(TEMPLATES_DIR);
+      const examplesUrl = tree(EXAMPLES_DIR);
+      const examples = readdirSync(path.join(kitDir, EXAMPLES_DIR), { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+        .sort();
+      if (examples.length === 0) throw new KitContentError(EXAMPLES_DIR, "has no example folders");
+      return {
+        templates,
+        examples: examplesUrl,
+        examplesList: examples.map((name) => ({ name, url: tree(`${EXAMPLES_DIR}/${name}`) })),
+      };
     })(),
     layers: (() => {
       const { anchor, layers } = parseGuideLayers(read(GUIDE_PATH));

@@ -1,3 +1,4 @@
+import { trackAttrs } from "@/content/analytics";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -27,7 +28,7 @@ function PanelName({ children }: { children: string }) {
 function Download({ download, variant }: { download: InstallData["download"]; variant: "primary" | "secondary" }) {
   return (
     <div className="install__download">
-      <Button href={download.url} variant={variant} download={download.name}>
+      <Button href={download.url} variant={variant} download={download.name} {...trackAttrs("install", { from: "install" })}>
         Download the skill
       </Button>
       <p className="install__meta">

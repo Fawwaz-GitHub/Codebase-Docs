@@ -1,4 +1,5 @@
 import type { GalleryEntry } from "@/content/gallery";
+import { trackAttrs } from "@/content/analytics";
 import { parseMarkdown } from "@/content/kit/markdown";
 import { markdownViewHtml } from "@/content/html/markdown-view";
 import { Badge } from "@/components/ui/Badge";
@@ -29,7 +30,15 @@ type Shown = { kitPath: string; githubUrl: string; download: string; downloadNam
 function Actions({ file, text, src }: { file: Shown; text?: string; src?: string }) {
   return (
     <div className="btn-row tpl__actions">
-      <CopyButton text={text} src={src} label="Copy" variant="primary" size="md" />
+      <CopyButton
+        text={text}
+        src={src}
+        label="Copy"
+        variant="primary"
+        size="md"
+        // spec 014: a template copy counts once it succeeded; a filled example's copy isn't counted
+        track={src ? undefined : trackAttrs("template_copy", { template: file.kitPath.split("/").pop() ?? "" })}
+      />
       <Button variant="secondary" href={file.download} download={file.downloadName}>
         Download .md
       </Button>

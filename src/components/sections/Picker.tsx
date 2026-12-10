@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { trackAttrs } from "@/content/analytics";
 import type { Inline } from "@/content/kit/schema";
 import { DEFAULT_PHASE, DEFAULT_TYPE, type PickerAnswer, type PickerData, type PickerEntry } from "@/content/picker";
 import { Badge } from "@/components/ui/Badge";
@@ -93,7 +94,7 @@ export function Picker({ data }: { data: PickerData }) {
                 <div className="picker__pills">
                   {data.types.map((t) => (
                     <label className="tab picker__pill" key={t.id}>
-                      <input className="sr-only" type="radio" name="type" value={t.id} id={`pk-type-${t.id}`} defaultChecked={t.id === DEFAULT_TYPE} />
+                      <input className="sr-only" type="radio" name="type" value={t.id} id={`pk-type-${t.id}`} {...trackAttrs("picker_select", { field: "type", value: t.id })} defaultChecked={t.id === DEFAULT_TYPE} />
                       {t.label}
                     </label>
                   ))}
@@ -104,7 +105,7 @@ export function Picker({ data }: { data: PickerData }) {
                 <div className="picker__pills">
                   {data.phases.map((p) => (
                     <label className="tab picker__pill" key={p.id}>
-                      <input className="sr-only" type="radio" name="phase" value={p.id} id={`pk-phase-${p.id}`} defaultChecked={p.id === DEFAULT_PHASE} />
+                      <input className="sr-only" type="radio" name="phase" value={p.id} id={`pk-phase-${p.id}`} {...trackAttrs("picker_select", { field: "phase", value: p.id })} defaultChecked={p.id === DEFAULT_PHASE} />
                       {p.name}
                     </label>
                   ))}

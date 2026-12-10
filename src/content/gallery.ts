@@ -53,11 +53,20 @@ function rowMatches(template: Template, file: string): boolean {
   return false;
 }
 
-export function galleryData(content: KitContent): GalleryEntry[] {
-  if (content.examples === null) {
-    throw new KitContentError("README.md", 'the gallery needs the kit README\'s "Filled examples by template" table (spec 008)');
-  }
-  const examples = content.examples;
+export interface PlacedTemplate {
+  template: Template;
+  phase: number;
+  phaseName: string;
+  /** null while the kit's selection.md has no Why column (v0.1.0); the gallery requires it, /llms.txt doesn't. */
+  why: Inline | null;
+  path: string;
+}
+
+/**
+ * Every template with the selection.md row that places it (its phase, Why and path), in selection.md's order. Used by
+ * the gallery and by /llms.txt (spec 014); needs no filled examples. Throws on a template no row places.
+ */
+export function placedTemplates(content: KitContent): PlacedTemplate[] {
   const placed: { template: Template; phase: number; why: Inline | null; path: string; order: number }[] = [];
   let order = 0;
   for (const block of content.selection.filesByPhase) {
@@ -78,12 +87,22 @@ export function galleryData(content: KitContent): GalleryEntry[] {
   return placed
     .sort((a, b) => a.order - b.order)
     .map(({ template, phase, why, path }) => {
+      const phaseName = content.selection.phases.find((p) => p.number === phase)?.name;
+      if (!phaseName) throw new KitContentError(SELECTION, `phase ${phase} has no name in the Phases table`);
+      return { template, phase, phaseName, why, path };
+    });
+}
+
+export function galleryData(content: KitContent): GalleryEntry[] {
+  if (content.examples === null) {
+    throw new KitContentError("README.md", 'the gallery needs the kit README\'s "Filled examples by template" table (spec 008)');
+  }
+  const examples = content.examples;
+  return placedTemplates(content).map(({ template, phaseName, why, path }) => {
+      if (!why) throw new KitContentError(SELECTION, `the row for ${path} has no Why, which the gallery shows`);
       if (!/^[A-Za-z0-9._-]+$/.test(template.fileName)) {
         throw new KitContentError(`${TEMPLATES_DIR}/${template.fileName}`, "the gallery needs a plain file name (letters, digits, . _ -) for its link");
       }
-      if (!why) throw new KitContentError(SELECTION, `the row for ${path} has no Why, which the gallery shows`);
-      const phaseName = content.selection.phases.find((p) => p.number === phase)?.name;
-      if (!phaseName) throw new KitContentError(SELECTION, `phase ${phase} has no name in the Phases table`);
       const kitPath = `${TEMPLATES_DIR}/${template.fileName}`;
       const ex = examples.find((e) => e.template === template.fileName);
       return {

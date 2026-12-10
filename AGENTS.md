@@ -32,6 +32,7 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 - Typecheck: `pnpm typecheck` (content + `next typegen` + `tsc`) · Lint: `pnpm lint` (ESLint)
 - Test all: `pnpm test` · One file: `pnpm test src/content/kit/parse.test.ts` (Vitest)
 - Build: `pnpm build` (static export to `out/`) · Preview the build: `pnpm preview` (serves `out/` on http://localhost:3000)
+- Lighthouse (local): `pnpm lighthouse` after `pnpm build` (mobile, 3 runs, median; fails under 95) · `pnpm lighthouse --desktop --runs 1`
 
 ## Conventions
 - TypeScript strict. No `any` without a comment saying why.
@@ -47,7 +48,7 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 - Hard-code template text or picker rows in components; a loader change belongs in `src/content/`.
 - Swallow a parse error, or fall back to stale or empty content. The build must fail.
 - Invent testimonials, user/star/download counts or "used by" logos.
-- Add a backend, form handler, auth, cookies or a third-party tracking script. (The Google Fonts `<link>` printed by the taste skill is the one allowed third-party request.)
+- Add a backend, form handler, auth, cookies or a third-party tracking script. (The Google Fonts `<link>` printed by the taste skill is the one allowed third-party request. The one analytics allowed is ADR-0003's: cookieless Vercel Web Analytics from the site's own domain, events only through `data-track` and `src/content/analytics.ts`.)
 - Use real client or personal data in copy or screenshots; use the kit's fictional examples only.
 - Commit `.env*` files or secrets. Add a dependency without justifying it in the PR.
 
@@ -60,7 +61,7 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 1. `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
 2. No kit text was hand-copied; facts not loaded from `kit/` were checked against it.
 3. The taste skill's gate passes on the built page: `node ~/.claude/skills/design-taste-frontend/scripts/gate.mjs out/index.html --root out` → `GATE: PASS` (or `OPEN` with reasoned waivers). Arm it when the first section is built (taste SKILL.md, step 1).
-4. Vercel preview deploy builds. User-facing change → `CHANGELOG.md` "Unreleased" (once it exists).
+4. Vercel preview deploy builds. User-facing change → `CHANGELOG.md` "Unreleased".
 
 ## Commits & PRs
 - Small PRs, one spec task or fix each. Conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `content:`). A submodule bump is its own PR: `chore(kit): bump to vX.Y.Z`.

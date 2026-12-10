@@ -54,3 +54,20 @@ export function codeSpans(cell: TableCell | undefined): string[] {
   walk((cell?.children ?? []) as RootContent[]);
   return out;
 }
+
+/**
+ * The README's first paragraph after its h1 (spec 014: /llms.txt), as its own Markdown source, with relative link
+ * targets made absolute by `absolute` (the file at the pinned commit). Throws when the README opens with no paragraph.
+ */
+export function parseReadmeIntro(source: string, absolute: (rel: string) => string): string {
+  const root = parseMarkdown(source);
+  const h1 = root.children.findIndex((n) => n.type === "heading" && n.depth === 1);
+  const para = root.children.slice(h1 + 1).find((n) => n.type !== "html");
+  if (!para || para.type !== "paragraph" || para.position?.start.offset == null || para.position.end.offset == null) {
+    throw new KitContentError(README_PATH, "expected a paragraph right after the h1 (what the kit is)");
+  }
+  const text = source.slice(para.position.start.offset, para.position.end.offset).replace(/\s*\n\s*/g, " ");
+  return text.replace(/\]\(([^)\s]+)\)/g, (whole, target: string) =>
+    /^[a-z][a-z0-9+.-]*:|^#/i.test(target) ? whole : `](${absolute(target.replace(/^\.\//, ""))})`,
+  );
+}

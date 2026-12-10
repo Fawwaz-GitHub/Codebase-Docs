@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import type { HeroFile } from "@/content/hero";
+import { trackAttrs } from "@/content/analytics";
+import { HERO_HEADLINE, type HeroFile } from "@/content/hero";
 import { Button, ButtonRow } from "@/components/ui/Button";
 
 /** The kit's fictional example repo (PROJECT.md: examples use the kit's fictional projects only). */
@@ -34,14 +35,16 @@ export function Hero({ files, skillSteps, version, license, repoUrl }: HeroProps
       <div className="wrap">
         <div className="hero-text grid hero__grid">
           <div className="hero__text span-5">
-            <h1 id="hero-h">Your AI agent starts every session knowing nothing.</h1>
+            <h1 id="hero-h">{HERO_HEADLINE}</h1>
             <p className="hero__lead">
               A guide, a Claude skill and templates for the Markdown files that give AI coding agents your
               project&apos;s context — what it&apos;s for, how it&apos;s built, and what not to touch.
             </p>
             <ButtonRow>
-              <Button href="#install">Install the skill</Button>
-              <Button variant="secondary" href={repoUrl}>
+              <Button href="#install" {...trackAttrs("install", { from: "hero" })}>
+                Install the skill
+              </Button>
+              <Button variant="secondary" href={repoUrl} {...trackAttrs("github", { from: "hero" })}>
                 View on GitHub
               </Button>
             </ButtonRow>

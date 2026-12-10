@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to the site. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the site isn't versioned yet, so everything is under Unreleased. Kit changes are in the [kit's own changelog](https://github.com/Fawwaz-GitHub/codebase-docs-kit/blob/main/CHANGELOG.md).
+
+## [Unreleased]
+
+### Added
+- The page describes codebase-docs-kit v0.1.0, read from the kit at build time.
+- Header: the section links, the Templates menu, a light/dark/system theme switch, the kit's GitHub star count, and Install.
+- Hero: what the kit is, with a window showing the skill writing a project's docs.
+- Why: six ways agents go wrong without docs, each linked to the file that fixes it.
+- Before and after: the same prompt with and without docs (placeholders until the real outputs are in).
+- The five layers of project context, from the kit's guide.
+- Every tool: one `AGENTS.md`, pointed to by each tool's own file.
+- FAQ: nine questions, also published as FAQPage structured data.
+- Close and footer: one last Install, Star on GitHub, the kit's guide, templates, examples and license, and the kit version.
+- Share card for links (Open Graph and X), a favicon, a canonical URL, `sitemap.xml` and `robots.txt`.
+- `/llms.txt`: the kit summarised for AI agents, with links to its guide, templates and examples.
+- Cookieless page-view analytics (Vercel Web Analytics, from the site's own domain).
