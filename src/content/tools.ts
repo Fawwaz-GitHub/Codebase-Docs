@@ -27,31 +27,28 @@ export const TOOL_FILES: readonly ToolClaim[] = [
     tool: "Claude Code",
     claim: "Claude Code reads CLAUDE.md from the project at the start of a session.",
     source: "https://code.claude.com/docs/en/memory",
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     path: ".cursor/rules/",
     tool: "Cursor",
     claim: "Cursor reads project rules from .cursor/rules/.",
-    // TODO: verify (this session's network couldn't reach docs.cursor.com)
     source: "https://docs.cursor.com/context/rules",
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     path: ".github/copilot-instructions.md",
     tool: "GitHub Copilot",
     claim: "GitHub Copilot reads repository custom instructions from .github/copilot-instructions.md.",
-    // TODO: verify (this session's network couldn't reach docs.github.com)
     source: "https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot",
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     path: "GEMINI.md",
     tool: "Gemini CLI",
     claim: "Gemini CLI reads GEMINI.md context files from the project.",
-    // TODO: verify (github.com answered 403 to this session)
     source: "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md",
-    verified: false,
+    verified: "2026-12-15",
   },
 ];
 

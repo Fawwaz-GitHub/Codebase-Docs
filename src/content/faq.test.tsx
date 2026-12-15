@@ -68,7 +68,8 @@ describe("faqData", () => {
   });
 
   it("lists what's left to check", () => {
-    expect(uncheckedFaq()).toHaveLength(FAQ.length);
+    expect(uncheckedFaq()).toEqual([]); // all nine checked by the maintainer, 2026-12-15
+    expect(uncheckedFaq(with1({ verified: false, check: undefined }))[0]).toMatch(/not verified yet/);
     expect(uncheckedFaq(with1({ verified: "2026-12-09", check: undefined }))).toEqual([]);
     expect(uncheckedFaq(with1({ verified: "2026-12-09", check: "x" }))[0]).toMatch(/TODO x/);
   });

@@ -42,7 +42,7 @@ export const FAQ: readonly FaqEntry[] = [
       { path: GUIDE, heading: "1. Why Docs Matter More When AI Writes Code" },
       { path: GUIDE, heading: "README.md" },
     ],
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     id: "context",
@@ -54,7 +54,7 @@ export const FAQ: readonly FaqEntry[] = [
       { path: GUIDE, heading: "13. Anti-Patterns to Avoid" },
       { path: SKILL, heading: "Step 3 — Write the files" },
     ],
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     id: "all-files",
@@ -65,7 +65,7 @@ export const FAQ: readonly FaqEntry[] = [
       { path: GUIDE, heading: "3. The Golden Rule" },
       { path: GUIDE, heading: "Quick Start" },
     ],
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     id: "without-claude",
@@ -76,21 +76,18 @@ export const FAQ: readonly FaqEntry[] = [
       { path: "README.md", heading: "Not using Claude?" },
       { path: "PROJECT.md", heading: "Goals" },
     ],
-    check:
-      'v0.1.0 says Claude Code only; the kit change waiting on the bump adds the Claude app. Check "runs in Claude" for the release this goes out with.',
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     id: "overwrite",
     question: "Will it overwrite my existing docs?",
     answer:
-      "No. The skill tells Claude to edit and extend your files and keep your voice. If it merges duplicated agent rules into `AGENTS.md` and turns the others into pointers, it says so, so review the diff as you would any agent change.",
+      "It shouldn't. The skill tells Claude to edit and extend your files and keep your voice. If it merges duplicated agent rules into `AGENTS.md` and turns the others into pointers, it says so, so review the diff as you would any agent change.",
     sources: [
       { path: SKILL, heading: "Step 3 — Write the files" },
       { path: GUIDE, heading: "13. Anti-Patterns to Avoid" },
     ],
-    check: 'This is what the skill instructs, not a guarantee. Is "No." too strong? An alternative is "It shouldn\'t."',
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     id: "privacy",
@@ -98,9 +95,7 @@ export const FAQ: readonly FaqEntry[] = [
     answer:
       "The kit sends nothing: it's Markdown and a skill, with no server, API or tracking. The skill runs in your own Claude session, which reads your repo as it does for any task, under your Claude plan's terms.",
     sources: [{ path: "SECURITY.md" }, { path: "PROJECT.md", heading: "Non-goals — do NOT build" }],
-    check:
-      "The second sentence is about Claude, not the kit. Check the wording, and whether to link Anthropic's privacy page.",
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     id: "stale",
@@ -112,7 +107,7 @@ export const FAQ: readonly FaqEntry[] = [
       { path: GUIDE, heading: "14. Maintenance Checklist" },
       { path: SKILL, heading: "Auditing existing docs" },
     ],
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     id: "client-work",
@@ -125,7 +120,7 @@ export const FAQ: readonly FaqEntry[] = [
       { path: GUIDE, heading: "docs/HANDOVER.md (client work)" },
       { path: GUIDE, heading: "13. Anti-Patterns to Avoid" },
     ],
-    verified: false,
+    verified: "2026-12-15",
   },
   {
     id: "license",
@@ -133,9 +128,7 @@ export const FAQ: readonly FaqEntry[] = [
     answer:
       "MIT. You can use, change and share the kit, in commercial and client work too, as long as copies of the kit keep its license notice.",
     sources: [{ path: "LICENSE" }, { path: "README.md", heading: "License" }],
-    check:
-      "Confirm you don't want to say anything about docs written from the templates (the answer stays silent on them on purpose).",
-    verified: false,
+    verified: "2026-12-15",
   },
 ];
 

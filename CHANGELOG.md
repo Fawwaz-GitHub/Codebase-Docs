@@ -20,3 +20,6 @@ All notable changes to the site. The format follows [Keep a Changelog](https://k
 - On phones the hero shows at once, with a still picture in place of the moving effect, so the page loads faster.
 - On laptops and desktops the file picker and the template gallery fill their two screens: a long answer or template shows more before it scrolls, and picking an answer no longer moves the page.
 - A statement section with the kit's own words on why agents need docs, lighting up word by word as you scroll; the Why section opens through a widening circle on larger screens.
+
+### Changed
+- FAQ: "Will it overwrite my existing docs?" now answers "It shouldn't.", which is what the skill can promise.
