@@ -32,7 +32,7 @@ Rules for AI coding agents (and humans) working on this repo. This file is the s
 - Typecheck: `pnpm typecheck` (content + `next typegen` + `tsc`) · Lint: `pnpm lint` (ESLint)
 - Test all: `pnpm test` · One file: `pnpm test src/content/kit/parse.test.ts` (Vitest)
 - Build: `pnpm build` (static export to `out/`) · Preview the build: `pnpm preview` (serves `out/` on http://localhost:3000)
-- Lighthouse (local): `pnpm lighthouse` after `pnpm build` (mobile, 3 runs, median; fails under 95) · `pnpm lighthouse --desktop --runs 1`
+- Lighthouse (local): `pnpm lighthouse` after `pnpm build` (mobile, 3 runs, median; fails under 90 Performance or 95 elsewhere) · `pnpm lighthouse --desktop --runs 1`
 
 ## Conventions
 - TypeScript strict. No `any` without a comment saying why.

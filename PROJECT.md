@@ -3,7 +3,7 @@
 **One line:** A small, fast marketing site that explains what [codebase-docs-kit](https://github.com/Fawwaz-GitHub/codebase-docs-kit) is and gets developers to install it.
 
 ## Context
-- **Type:** Open source marketing site for an open source project (the kit is MIT; TODO: choose this repo's license)
+- **Type:** Open source marketing site for an open source project (this site and the kit are both MIT; see `LICENSE`)
 - **Built by:** one maintainer (Fawwaz), working with AI coding agents
 - **Stakeholders:** the maintainer decides scope, copy and design, and approves every change.
 - **The product it sells:** the kit itself lives in its own repo. Its [PROJECT.md](https://github.com/Fawwaz-GitHub/codebase-docs-kit/blob/main/PROJECT.md) keeps the website out of that repo on purpose. This repo is where the site lives.
@@ -22,13 +22,13 @@ The kit's GitHub README does the job for people who already landed on the repo, 
 1. A visitor understands **what the kit is and why it matters within one screen** (hero + problem statement).
 2. A visitor can **copy the install command in one click** and reach the GitHub repo from every page.
 3. Every fact on the site (commands, file names, version, features) **matches the kit repo exactly**.
-4. The site is **fast and accessible**: TODO: confirm targets. Proposed: Lighthouse ≥ 95 in every category, WCAG 2.1 AA.
+4. The site is **fast and accessible**: mobile Lighthouse Performance ≥ 90; desktop Performance and every other category ≥ 95; WCAG 2.1 AA (maintainer, 2026-12-15).
 
 ## Non-goals: do NOT build
 - **Hand-edited copies of kit content.** The kit repo is the source of truth. The template gallery and file picker are rendered at build time from the kit (pinned submodule, [ADR-0001](docs/decisions/0001-content-source.md)), never copied or edited here. The full guide isn't rendered on the site in v1; link to it.
 - Accounts, login, newsletter sign-up, comments, or any backend / database.
 - A paid tier, pricing page or "pro" content (the kit has no paid tier).
-- A blog in v1. TODO: confirm.
+- A blog in v1 (confirmed by the maintainer, 2026-12-15).
 - Made-up social proof: no invented testimonials, user counts, star counts or company logos.
 - Tracking cookies or third-party ad/analytics scripts. Cookieless, same-domain analytics is allowed ([ADR-0003](docs/decisions/0003-analytics.md): Vercel Web Analytics, page views now; the four click events once the Vercel plan records them).
 
@@ -36,14 +36,14 @@ The kit's GitHub README does the job for people who already landed on the repo, 
 - Solo maintainer: keep it small enough for one person to keep correct, with no build step or service that needs babysitting.
 - Static output only, so it can be hosted for free. Stack and hosting: [ADR-0002](docs/decisions/0002-stack-and-hosting.md) (Next.js static export).
 - Examples or screenshots use the kit's fictional examples only (fitzone-booking, sunrise-dental, taskboard-audit). No real client data.
-- TODO: launch date, if there is one.
-- TODO: domain name.
+- No fixed launch date: the site launches when the launch items are done (maintainer, 2026-12-15).
+- Domain: the Vercel subdomain (`*.vercel.app`) for now, set as `SITE_URL`; switch `SITE_URL` when a domain is bought (maintainer, 2026-12-15).
 
 ## Priorities (when in doubt)
 Accuracy (matches the kit) > Clarity > Speed/accessibility > Visual polish > More pages
 
 ## Success metrics
-- TODO: confirm. Proposed: plugin installs and GitHub stars going up after launch, page views now, and clicks on Install, GitHub, template copy and the picker once events are on (ADR-0003).
+- Plugin installs and GitHub stars going up after launch, page views now, and clicks on Install, GitHub, template copy and the picker once events are on (ADR-0003; confirmed by the maintainer, 2026-12-15).
 - No reported mismatch between the site and the kit repo.
 
 ## Status

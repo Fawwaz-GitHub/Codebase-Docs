@@ -28,14 +28,14 @@ The design system is the taste skill; its files live in `public/assets/`. Its ch
 | `pnpm preview` | Serve `out/` locally (http://localhost:3000) |
 | `pnpm test` | Unit tests: the content parser and its drift cases, the sections' data, metadata, `llms.txt` and analytics (Vitest) |
 | `pnpm typecheck` / `pnpm lint` | `tsc` (after content + route types) / ESLint |
-| `pnpm lighthouse` | Lighthouse on the built `out/` (mobile, 3 runs, median; fails under 95). `--desktop --runs 1` for desktop. Reports in `.lighthouse/` |
+| `pnpm lighthouse` | Lighthouse on the built `out/` (mobile, 3 runs, median; fails under 90 Performance or 95 elsewhere, PROJECT.md goal #4). `--desktop --runs 1` for desktop. Reports in `.lighthouse/` |
 
 ## Environment variables
 None are needed locally. On Vercel:
 
 | Variable | Where | What it does |
 |---|---|---|
-| `SITE_URL` | Production | The canonical origin (e.g. `https://docs.example.com`) for the canonical link, `og:url`, `og:image`, `sitemap.xml` and `robots.txt`. **A production build fails without it.** Previews use their own `VERCEL_URL` and are `noindex`. |
+| `SITE_URL` | Production | The canonical origin (e.g. `https://docs.example.com`) for the canonical link, `og:url`, `og:image`, `sitemap.xml` and `robots.txt`. **A production build fails without it.** Until a domain is bought, set it to the project's production `https://<project>.vercel.app` address. Previews use their own `VERCEL_URL` and are `noindex`. |
 | `DEMO_REQUIRED=1` | Production | Fails the build while the before/after section still shows placeholders (spec 005). |
 | `GITHUB_TOKEN` | Optional | Used by `pnpm content` for the star count and release lookups, to avoid GitHub's anonymous rate limit. |
 

@@ -2,6 +2,7 @@
   "name": "codebase-docs-site",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "content": "tsx scripts/build-content.ts",
     "dev": "pnpm content && next dev",

@@ -1,6 +1,6 @@
 /**
  * Spec 014, L8: Lighthouse on the built page (out/), mobile by default, three runs, the median score per category.
- * Exits non-zero when any category's median is under 95. Local only (not CI): scores vary run to run.
+ * Exits non-zero when a category's median is under its target (PROJECT.md goal #4): mobile Performance 90, everything else 95. Local only (not CI): scores vary run to run.
  *   pnpm build && pnpm lighthouse            # mobile, 3 runs
  *   pnpm lighthouse --desktop --runs 1       # desktop, for the record
  * Reports go to .lighthouse/ (git-ignored). CHROME_PATH picks the browser (default: the one Playwright installed).
@@ -18,7 +18,8 @@ const runs = Number(args[args.indexOf("--runs") + 1]) || 3;
 const PORT = 4173;
 const URL_ = `http://localhost:${PORT}/`;
 const CATEGORIES = ["performance", "accessibility", "best-practices", "seo"];
-const TARGET = 95;
+// PROJECT.md goal #4 (maintainer, 2026-12-15): mobile Performance ≥ 90; desktop Performance and every other category ≥ 95.
+const target = (c) => (c === "performance" && !desktop ? 90 : 95);
 
 if (!existsSync("out/index.html")) {
   console.error("lighthouse: out/index.html is missing; run `pnpm build` first");
@@ -62,8 +63,8 @@ const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const result = CATEGORIES.map((c) => [c, median(scores[c])]);
 console.log(`\n${desktop ? "desktop" : "mobile"} median of ${runs}: ${result.map(([c, s]) => `${c} ${s}`).join(" · ")}`);
 if (failing.size) console.log(`audits under 0.9:\n  ${[...failing].map(([k, v]) => `${k}: ${v}`).join("\n  ")}`);
-const low = result.filter(([, s]) => s < TARGET);
+const low = result.filter(([c, s]) => s < target(c));
 if (low.length) {
-  console.error(`\nlighthouse: under ${TARGET}: ${low.map(([c, s]) => `${c} ${s}`).join(", ")}`);
+  console.error(`\nlighthouse: under target: ${low.map(([c, s]) => `${c} ${s} (target ${target(c)})`).join(", ")}`);
   process.exit(1);
 }
