@@ -138,3 +138,6 @@ export const BEFORE_AFTER: BeforeAfterData = {
   - the known links to sections not built yet.
   - The `section-gaps` WARNs at the band edges are the ones spec 004 accepted.
 - **Tests:** 59 pass (loader states, PNG header, every data check, the guard, the Snippets escaping, the Tabs row).
+
+## Making the outputs (maintainer, 2026-12-15)
+The maintainer runs them, as this spec requires. `scripts/demo-setup.sh` sets up two copies of the kit's fictional `fitzone-booking` example (README only; README plus the kit's docs), and `public/demo/README.md` has the steps. The prompt, chosen by the maintainer: "Add a page where members book a class and pay for it." (the example's `PROJECT.md` lists payments as a non-goal). Both runs use the same model, in plan mode, with the maintainer's own settings and skills off.
