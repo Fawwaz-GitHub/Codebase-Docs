@@ -466,6 +466,8 @@ html:not(.mo-js) .tpl__wait, html.mo-js .tpl:not(.tpl--failed) .tpl__nojs, .tpl-
 .gallery__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .gallery__phase { font-size: var(--t-label); color: var(--muted); }
 .gallery__why { font-size: var(--t-small); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+/* A tinted row (hover, focus, the open template) takes the muted grey under AA (4.1:1), so its grey text turns to the ink. */
+.gallery__item:is(:hover, :focus-visible, [aria-current="true"]) :is(.gallery__phase, .gallery__why) { color: var(--ink); }
 
 .tpl { display: none; scroll-margin-top: calc(var(--nav) + var(--s-4)); min-width: 0; }
 .tpl:target { display: grid; gap: var(--s-4); }

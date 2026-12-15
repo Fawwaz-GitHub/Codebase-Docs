@@ -28,6 +28,17 @@ export interface HeroFile {
   comment: string;
 }
 
+/** The kit's fictional example repo the hero's window shows (PROJECT.md: the kit's fictional examples only). */
+export const HERO_EXAMPLE = "fitzone-booking";
+
+/** The example's name, checked against the kit's examples/ folders, so a renamed example fails the build. */
+export function heroExample(content: KitContent, name: string = HERO_EXAMPLE): string {
+  if (!content.folders.examplesList.some((e) => e.name === name)) {
+    throw new KitContentError("examples/", `the hero's window names ${name}, but the kit has no such example`);
+  }
+  return name;
+}
+
 export function heroTree(content: KitContent): HeroFile[] {
   const templateNames = new Set(content.templates.map((t) => t.fileName));
   const selectionPaths = new Set(content.selection.filesByPhase.flatMap((p) => p.rules.flatMap((r) => r.files)));

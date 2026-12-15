@@ -3,9 +3,6 @@ import { trackAttrs } from "@/content/analytics";
 import { HERO_HEADLINE, type HeroFile } from "@/content/hero";
 import { Button, ButtonRow } from "@/components/ui/Button";
 
-/** The kit's fictional example repo (PROJECT.md: examples use the kit's fictional projects only). */
-const EXAMPLE_REPO = "fitzone-booking";
-
 const check = (
   <svg viewBox="0 0 16 16" aria-hidden="true">
     <path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -14,6 +11,8 @@ const check = (
 
 interface HeroProps {
   files: HeroFile[];
+  /** The kit's example repo the window shows, checked against the kit (src/content/hero.ts). */
+  example: string;
   /** The skill's steps, from the kit's SKILL.md. */
   skillSteps: string[];
   version: string;
@@ -27,7 +26,7 @@ interface HeroProps {
  * files arrive one by one once (CSS only, globals.css), and the small card with the skill's steps
  * (the taste step loop, layout.js [data-ly-steps]). Everything is in the HTML, finished.
  */
-export function Hero({ files, skillSteps, version, license, repoUrl }: HeroProps) {
+export function Hero({ files, example, skillSteps, version, license, repoUrl }: HeroProps) {
   const rows = rowsFor(files);
   const fileList = files.map((f) => f.path).join(", ");
   return (
@@ -58,7 +57,7 @@ export function Hero({ files, skillSteps, version, license, repoUrl }: HeroProps
             data-fx="silk-folds"
             data-fx-seed="11"
             role="img"
-            aria-label={`The ${EXAMPLE_REPO} repo after the codebase-docs skill ran: ${fileList}, each with a one-line comment`}
+            aria-label={`The ${example} repo after the codebase-docs skill ran: ${fileList}, each with a one-line comment`}
           >
             <div className="ly-piece ly-piece--main tree-win" aria-hidden="true">
               <div className="tree-win__bar">
@@ -68,7 +67,7 @@ export function Hero({ files, skillSteps, version, license, repoUrl }: HeroProps
                   <i />
                 </span>
                 <span className="tree-win__title">
-                  <b>{EXAMPLE_REPO}</b> · codebase-docs v{version}
+                  <b>{example}</b> · codebase-docs v{version}
                 </span>
               </div>
               <ul className="tree">

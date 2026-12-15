@@ -9,7 +9,7 @@ import { kitContent } from "@/content";
 import { getStarCount } from "@/content/github";
 import { BEFORE_AFTER } from "@/content/before-after";
 import { canClaimReal, checkBeforeAfter, loadDemo } from "@/content/demo";
-import { heroTree } from "@/content/hero";
+import { heroExample, heroTree } from "@/content/hero";
 import { assertKitPaths } from "@/content/kit-paths";
 import { assertLayers } from "@/content/layers";
 import { templateHref } from "@/content/template-href";
@@ -71,6 +71,7 @@ export default async function Home() {
       <main id="top" data-kit-version={kitContent.kit.version}>
         <Hero
           files={heroTree(kitContent)}
+          example={heroExample(kitContent)}
           skillSteps={kitContent.skillSteps}
           version={kitContent.kit.version}
           license={kitContent.kit.license}

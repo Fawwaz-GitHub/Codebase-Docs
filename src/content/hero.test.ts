@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { kitContent } from ".";
-import { heroTree } from "./hero";
+import { heroExample, heroTree } from "./hero";
 
 describe("heroTree", () => {
   it("matches the real kit", () => {
@@ -20,5 +20,12 @@ describe("heroTree", () => {
     for (const p of content.selection.filesByPhase)
       for (const r of p.rules) r.files = r.files.map((f) => (f === "docs/ARCHITECTURE.md" ? "ARCHITECTURE.md" : f));
     expect(() => heroTree(content)).toThrowError(/doesn't place a file there/);
+  });
+});
+
+describe("heroExample", () => {
+  it("names one of the kit's examples", () => {
+    expect(heroExample(kitContent)).toBe("fitzone-booking");
+    expect(() => heroExample(kitContent, "gym-app")).toThrow(/no such example/);
   });
 });
