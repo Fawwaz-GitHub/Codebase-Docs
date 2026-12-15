@@ -899,3 +899,15 @@ main > section:not(.hero) {
 main > section.section.statement > .wrap { justify-content: center; gap: var(--s-4); }
 .statement__label { margin: 0; color: var(--muted); }
 .statement .mo-wh__text { margin: 0; }
+
+/* Spec 001 box 5 (maintainer, 2026-12-15): the iris moment's ring grows by width and height, which Chrome counts as
+   layout shift while a visitor scrolls (CLS 0.15–0.22 from 640px). The same 1px accent circle is painted here
+   instead, from the moment's own --mo-cx, --mo-cy and --mo-r on the same stage, so nothing moves in layout.
+   The kit's files are untouched; the ring element stays in the DOM, hidden. */
+.mo-io > .mo-io__stage > .mo-io__ring { display: none; }
+.mo-io > .mo-io__stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--mo-cx) var(--mo-cy),
+    transparent calc(var(--mo-r) - 1.5px), var(--accent) calc(var(--mo-r) - 1px),
+    var(--accent) var(--mo-r), transparent calc(var(--mo-r) + 0.5px));
+}
