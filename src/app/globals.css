@@ -46,18 +46,24 @@
 /* C2: the hairline shows only once the page has scrolled (and while the sheet is open) */
 header.nav { border-bottom-color: transparent; transition: border-color 160ms var(--ease); }
 /* Glass bar (maintainer, 2026-12-27; this overrides taste's "opaque, no blur" header): the page shows through,
-   blurred, under a tint of the page's own ground, so the bar's words keep their contrast on any section. Opaque where
-   the browser can't blur, where the visitor asks for less transparency, and while the phone's menu sheet is open. */
+   blurred, under a tint of the page's own ground, so the bar's words keep their contrast on any section. The glass is
+   a layer behind the bar (::before), never a filter on the header itself: a backdrop-filter on the header would make
+   it the containing block of its fixed children, and the phone's full-screen menu sheet would be cut to the 56px bar.
+   Opaque where the browser can't blur, where the visitor asks for less transparency, and while the sheet is open. */
 header.nav {
   /* the grey drops under AA over a light section (dark theme) or a dark screenshot (light theme) once the bar is
      see-through, so the bar's secondary text (the star count, the theme icons) is 80% ink: 4.5:1 or more over anything */
   --muted: color-mix(in oklab, var(--ink) 80%, var(--bg));
+  background: transparent;
+}
+header.nav::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: color-mix(in oklab, var(--bg) 72%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { header.nav { background: var(--bg); } }
-@media (prefers-reduced-transparency: reduce) { header.nav { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-header.nav.is-open { background: var(--bg); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { header.nav::before { background: var(--bg); } }
+@media (prefers-reduced-transparency: reduce) { header.nav::before { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+header.nav.is-open, header.nav.is-open::before { background: var(--bg); }
 /* the bar's one button, distilled (maintainer, 2026-12-27): slimmer, no arrow; on a phone it keeps its 44px target */
 header.nav .nav__actions .btn--primary::after { content: none; }
 @media (min-width: 1024px) {
