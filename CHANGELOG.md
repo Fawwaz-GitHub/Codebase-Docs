@@ -9,7 +9,7 @@ All notable changes to the site. The format follows [Keep a Changelog](https://k
 - Header: the section links, the Templates menu, a light/dark/system theme switch, the kit's GitHub star count, and Install.
 - Hero: what the kit is, with a window showing the skill writing a project's docs.
 - Why: six ways agents go wrong without docs, each linked to the file that fixes it.
-- Before and after: the same prompt with and without docs (placeholders until the real outputs are in).
+- Before and after: the same prompt with and without docs, the maintainer's real Claude Code plans with four numbered notes and a link to the full transcripts.
 - The five layers of project context, from the kit's guide.
 - Every tool: one `AGENTS.md`, pointed to by each tool's own file.
 - FAQ: nine questions, also published as FAQPage structured data.

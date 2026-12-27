@@ -29,9 +29,14 @@ export interface BeforeAfterData {
 }
 
 export const BEFORE_AFTER: BeforeAfterData = {
-  transcriptsUrl: null,
-  prompt: null,
+  transcriptsUrl: "https://gist.github.com/Fawwaz-GitHub/64a07a21a54a62326ba7d72bc5be0cdb",
+  prompt: "Add a page where members book a class and pay for it.",
+  // The four notes: drafted from the real outputs and approved by the maintainer, 2026-12-27 (spec 005).
   annotations: [
     // { n: 1, panel: "after", x: 62, y: 40, text: "Non-goal respected: no payment step", file: "PROJECT.md" },
+    { n: 1, panel: "before", x: 44, y: 22, text: "Builds a Razorpay checkout: it can't see that payments are a non-goal", file: "PROJECT.md" },
+    { n: 2, panel: "before", x: 83, y: 51, text: "Invents a sign-in shortcut (a cookie stub) to get past an open question", file: "PROJECT.md" },
+    { n: 3, panel: "after", x: 50, y: 22, text: "Leaves payments out and says why: fees stay on Razorpay links", file: "PROJECT.md" },
+    { n: 4, panel: "after", x: 16, y: 55, text: "Writes a draft spec for approval before any code", file: "AGENTS.md" },
   ],
 };

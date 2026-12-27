@@ -1,5 +1,5 @@
 # Spec 005: Before / after (the same prompt, with and without docs)
-**Status:** Done (built 2026-12-08, placeholder state). Recommendations B1–B9 accepted by the maintainer
+**Status:** Done (built 2026-12-08; the real outputs and notes in 2026-12-27). Recommendations B1–B9 accepted by the maintainer
 **Goal:** PROJECT.md goal #1 (why it matters) · #3 (every fact matches: here, real outputs only)
 
 Numbered 005 because 004 is the problem section (the request said 004-before-after).
@@ -141,3 +141,5 @@ export const BEFORE_AFTER: BeforeAfterData = {
 
 ## Making the outputs (maintainer, 2026-12-15)
 The maintainer runs them, as this spec requires. `scripts/demo-setup.sh` sets up two copies of the kit's fictional `fitzone-booking` example (README only; README plus the kit's docs), and `public/demo/README.md` has the steps. The prompt, chosen by the maintainer: "Add a page where members book a class and pay for it." (the example's `PROJECT.md` lists payments as a non-goal). Both runs use the same model, in plan mode, with the maintainer's own settings and skills off.
+
+**Outputs in (2026-12-27):** the maintainer ran both plans (Claude Code v2.1.332, `claude-opus-5-5`, plan mode, the recommended option on every question) and added `before.png`, `after.png`, both snippet files and the transcripts gist. The four notes were drafted from those outputs and approved by the maintainer. `DEMO_REQUIRED=1 pnpm build` passes.
