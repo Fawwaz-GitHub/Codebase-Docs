@@ -79,7 +79,7 @@ The taste system: one `.wrap` per section (1280px wide, 80px gutters at 1440; 24
 **Header** (spec 002): the taste `nav-mega` bar at **64px** (`--nav: 64px` from 640px up; 56px on a phone, as taste sets it). The bottom hairline shows only after scrolling. The section on screen is marked with the taste "current" line (`aria-current="location"`). Native smooth scroll on link clicks, off under reduced motion and while moving by keyboard (`data-keyboard`, spec 004). Below 1024px: logo + Install + menu sheet. Templates opens the one small menu (template file names).
 
 ## Components
-Sections are Next.js components in `src/components/sections/` (one file each). Shared UI is in `src/components/ui/` (Button, CodeBlock with copy, Tabs, Badge, Card, ThemeToggle). Both **take the taste starter's markup and classes** (`assets/starter.html`, `assets/ui/*`, `system.css`). They are thin React wrappers, not a second design system.
+Sections are Next.js components in `src/components/sections/` (one file each). Shared UI is in `src/components/ui/` (Button, CodeBlock with copy, Tabs, Badge, Card, ThemeToggle). Both **take the taste starter's markup and classes** (`public/assets/starter.html`, `public/assets/ui/*`, `public/assets/system.css`). They are thin React wrappers, not a second design system.
 - Buttons: the dealt `arrow` style, one button pair across the page; labels are a verb + object ("Install the skill").
 - Cards: one card family (`cards.md`). Feature cards show UI fragments, real icons (`icons.mjs`), or pulsing diagram cards (0–2).
 - Tabs: the system's tabs (keyboard, never timed).
@@ -105,7 +105,7 @@ The taste skill's copy layer (`copy.md`, `copy-voice.md`), checked with `copy-li
 
 ## Checks (part of done)
 Built page `out/index.html`, run with `--root out`:
-- During fix rounds: `copy-lint.mjs`, `consistency.mjs`, `assets/layout/check.mjs`, `shoot.mjs`, `perf.mjs`.
+- During fix rounds: `copy-lint.mjs`, `consistency.mjs`, `public/assets/layout/check.mjs`, `shoot.mjs`, `perf.mjs`.
 - Done means `gate.mjs` ends in `GATE: PASS` (or `OPEN` with each waiver reasoned in `.taste-skill/waivers.json`).
 
 These need the taste skill installed (`npx skills add Leonxlnx/taste-skill`).
