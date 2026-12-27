@@ -13,6 +13,8 @@ function Arrow() {
 type Common = {
   variant?: "primary" | "secondary";
   size?: "sm" | "md" | "xl";
+  /** The primary's drawn arrow; the header's distilled button goes without it (globals.css also drops the CSS glyph). */
+  arrow?: boolean;
   children: ReactNode;
   className?: string;
 };
@@ -25,7 +27,7 @@ type AsButton = Common & { href?: undefined } & Omit<ComponentProps<"button">, k
  * Renders an <a> when given href, otherwise a <button type="button">.
  */
 export function Button(props: AsLink | AsButton) {
-  const { variant = "primary", size = "md", children, className, ...rest } = props;
+  const { variant = "primary", size = "md", arrow = true, children, className, ...rest } = props;
   const classes = [
     "btn",
     `btn--${variant}`,
@@ -38,7 +40,7 @@ export function Button(props: AsLink | AsButton) {
   const content = (
     <>
       {children}
-      {variant === "primary" && <Arrow />}
+      {variant === "primary" && arrow && <Arrow />}
     </>
   );
   if (rest.href !== undefined) {

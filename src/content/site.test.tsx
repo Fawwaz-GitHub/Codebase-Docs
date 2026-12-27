@@ -83,7 +83,7 @@ describe("<Closing>", () => {
     expect(html.match(/<h2/g)).toHaveLength(1);
     expect(html).toContain("Give your agent the context it&#x27;s missing.");
     expect(html.match(/class="btn /g)).toHaveLength(1);
-    expect(html).toMatch(/<a class="btn btn--primary btn--xl btn--wide" href="#install" data-track="install" data-track-from="close">Install the skill/);
+    expect(html).toMatch(/<a class="btn btn--primary" href="#install" data-track="install" data-track-from="close">Install the skill/);
     expect(html).toContain(`<a class="link" href="${content.kit.repoUrl}" data-track="github" data-track-from="close">Star on GitHub</a>`);
     expect(html).not.toContain("target=");
   });

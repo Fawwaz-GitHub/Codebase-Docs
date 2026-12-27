@@ -45,6 +45,24 @@
 
 /* C2: the hairline shows only once the page has scrolled (and while the sheet is open) */
 header.nav { border-bottom-color: transparent; transition: border-color 160ms var(--ease); }
+/* Glass bar (maintainer, 2026-12-27; this overrides taste's "opaque, no blur" header): the page shows through,
+   blurred, under a tint of the page's own ground, so the bar's words keep their contrast on any section. Opaque where
+   the browser can't blur, where the visitor asks for less transparency, and while the phone's menu sheet is open. */
+header.nav {
+  /* the grey drops under AA over a light section (dark theme) or a dark screenshot (light theme) once the bar is
+     see-through, so the bar's secondary text (the star count, the theme icons) is 80% ink: 4.5:1 or more over anything */
+  --muted: color-mix(in oklab, var(--ink) 80%, var(--bg));
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { header.nav { background: var(--bg); } }
+@media (prefers-reduced-transparency: reduce) { header.nav { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+header.nav.is-open { background: var(--bg); }
+/* the bar's one button, distilled (maintainer, 2026-12-27): slimmer, no arrow; on a phone it keeps its 44px target */
+header.nav .nav__actions .btn--primary::after { content: none; }
+@media (min-width: 1024px) {
+  header.nav .nav__actions .btn--primary { height: 40px; padding-inline: var(--s-4); font-size: var(--t-small); }
+}
 header.nav:is([data-scrolled], .is-open) { border-bottom-color: var(--line); }
 
 /* the section on screen: the taste "current" line (still, no glide), set by HeaderBehaviour */
@@ -890,6 +908,15 @@ footer.closing .closing__star { margin: 0; }
 footer.closing .footer__legal a:is(:hover, :focus-visible) { color: var(--ink); }
 /* on a phone system.css makes these links flex boxes (44px targets), which drops the space before a file name */
 footer.closing .footer__legal a:has(> code.file) { column-gap: .3em; }
+/* From 1280 system.css fixes the close and footer at one screen and lets the close's row shrink to nothing, so on a
+   short window (under ~850px tall) the footer's columns were drawn over the close (bug, 2026-12-27). It now keeps at
+   least one screen and grows with its content there too, as it already does from 640 to 1279. */
+@media (min-width: 1280px) {
+  html footer.closing { height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  html body footer.closing > .wrap { flex: 1 0 auto; height: auto; grid-template-rows: minmax(min-content, 1fr) auto; }
+}
+/* the close's one button at the normal size beside its link (maintainer, 2026-12-27: the full-width bar is gone) */
+footer.closing .closing__cta > .btn-row { margin-top: var(--s-2); }
 /* "The kit" starts on the hero's right line (column 7), as every split on the page does (split-pair) */
 @media (min-width: 1024px) {
   footer.closing .closing__links > .grid > .closing__brand { grid-column: 1 / span 5; }

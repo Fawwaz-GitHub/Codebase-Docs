@@ -1,10 +1,10 @@
 import { trackAttrs } from "@/content/analytics";
 import type { ClosingData } from "@/content/site";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonRow } from "@/components/ui/Button";
 
 /**
  * The close and the footer (spec 013): the taste `footer.closing` (public/assets/system.css), one last screen whose
- * .wrap holds exactly two rows: the dealt `close-type` (the h2, one line, the big button across the .wrap) and the
+ * .wrap holds exactly two rows: the dealt `close-type` (the h2, one line, the button and the star link) and the
  * dealt `footer-columns` links (the company block, "The kit", then the legal row with the credits line last).
  * Server-only markup: nothing here needs JS.
  */
@@ -17,14 +17,14 @@ export function Closing({ data }: { data: ClosingData }) {
             <h2 id="close-h">{data.heading}</h2>
             <p>{data.line}</p>
           </div>
-          <Button href={data.action.href} size="xl" className="btn--wide" {...trackAttrs("install", { from: "close" })}>
-            {data.action.label}
-          </Button>
-          <p className="closing__star">
+          <ButtonRow>
+            <Button href={data.action.href} {...trackAttrs("install", { from: "close" })}>
+              {data.action.label}
+            </Button>
             <a className="link" href={data.star.href} {...trackAttrs("github", { from: "close" })}>
               {data.star.label}
             </a>
-          </p>
+          </ButtonRow>
         </div>
 
         <div className="closing__links">

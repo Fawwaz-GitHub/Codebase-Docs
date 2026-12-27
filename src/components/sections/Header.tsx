@@ -97,7 +97,7 @@ export function Header({ stars, templateGroups }: { stars: number | null; templa
               </span>
             )}
           </a>
-          <Button href="#install" {...trackAttrs("install", { from: "header" })}>
+          <Button href="#install" arrow={false} {...trackAttrs("install", { from: "header" })}>
             Install
           </Button>
         </div>
