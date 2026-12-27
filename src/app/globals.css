@@ -1,0 +1,972 @@
+/*
+ * Tailwind is a helper layer only. The design system is the taste skill (public/assets/system.css,
+ * linked in layout.tsx) and its tokens win (DESIGN.md). No preflight: system.css sets the base.
+ * Tailwind's own colours and fonts are cleared, so the only colours available map to taste tokens.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* the taste grid's column classes (start-1 … start-12, system.css) share names with Tailwind's inset
+   utilities; never generate those, so a taste class never moves a box */
+@source not inline("{-,}start-{0,1,2,3,4,5,6,7,8,9,10,11,12,13}");
+
+@theme inline {
+  --color-*: initial;
+  --font-*: initial;
+
+  /* taste skill runtime tokens (system.css derives them from the --p-* block in layout.tsx) */
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+}
+
+/* ---------------------------------------------------------------- header (spec 002)
+ * Page CSS on top of the taste nav (public/assets/system.css). Unlayered, with selectors one step more
+ * specific than system.css so the order of stylesheets doesn't matter. One motion language: the taste
+ * --dur / --ease tokens; opacity and transform only (emilkowalski-motion); nothing under reduced motion.
+ */
+
+/* C1: 64px bar from 640px up (taste: 72); the phone keeps taste's 56 */
+@media (min-width: 640px) {
+  html:root { --nav: 64px; }
+}
+
+/* C6: native smooth scroll for in-page links, never a library; instant under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  /* not while moving by keyboard (HeaderBehaviour sets data-keyboard): focus lands at once, in view */
+  html:root:not([data-keyboard]) { scroll-behavior: smooth; }
+}
+
+/* C2: the hairline shows only once the page has scrolled (and while the sheet is open) */
+header.nav { border-bottom-color: transparent; transition: border-color 160ms var(--ease); }
+/* Glass bar (maintainer, 2026-12-27; this overrides taste's "opaque, no blur" header): the page shows through,
+   blurred, under a tint of the page's own ground, so the bar's words keep their contrast on any section. The glass is
+   a layer behind the bar (::before), never a filter on the header itself: a backdrop-filter on the header would make
+   it the containing block of its fixed children, and the phone's full-screen menu sheet would be cut to the 56px bar.
+   Opaque where the browser can't blur, where the visitor asks for less transparency, and while the sheet is open. */
+header.nav {
+  /* the grey drops under AA over a light section (dark theme) or a dark screenshot (light theme) once the bar is
+     see-through, so the bar's secondary text (the star count, the theme icons) is 80% ink: 4.5:1 or more over anything */
+  --muted: color-mix(in oklab, var(--ink) 80%, var(--bg));
+  background: transparent;
+}
+header.nav::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { header.nav::before { background: var(--bg); } }
+@media (prefers-reduced-transparency: reduce) { header.nav::before { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+header.nav.is-open, header.nav.is-open::before { background: var(--bg); }
+/* the bar's one button, distilled (maintainer, 2026-12-27): slimmer, no arrow; on a phone it keeps its 44px target */
+header.nav .nav__actions .btn--primary::after { content: none; }
+@media (min-width: 1024px) {
+  header.nav .nav__actions .btn--primary { height: 40px; padding-inline: var(--s-4); font-size: var(--t-small); }
+}
+header.nav:is([data-scrolled], .is-open) { border-bottom-color: var(--line); }
+
+/* the section on screen: the taste "current" line (still, no glide), set by HeaderBehaviour */
+header.nav .nav__link[aria-current="location"]::after {
+  content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: currentColor;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  header.nav .nav__link[aria-current="location"]::after { left: var(--s-2); right: var(--s-2); }
+}
+
+/* GitHub: the real mark (white on the dark theme), the label and the build-time star count */
+header.nav .nav__github { gap: var(--s-2); }
+header.nav .nav__github-mark { width: 18px; height: 18px; }
+html:not([data-theme="light"]) header.nav .nav__github-mark { filter: invert(1); }
+@media (prefers-color-scheme: light) { html:not([data-theme]) header.nav .nav__github-mark { filter: none; } }
+header.nav .nav__stars { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Templates menu: file names in mono */
+header.nav .menu-col__file { font-family: var(--font-mono); font-weight: 400; font-size: var(--t-small); color: var(--ink); }
+
+/* theme toggle: one segmented control, the secondary button's border */
+.theme-toggle { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--r-btn); }
+.theme-toggle__option {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: calc(var(--r-btn) * 0.75);
+  background: transparent; color: var(--muted); cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.theme-toggle__option:hover { color: var(--ink); }
+.theme-toggle__option[aria-checked="true"] { background: color-mix(in oklab, var(--ink) 10%, var(--bg)); color: var(--ink); }
+.theme-toggle__option:active { transform: scale(.96); }
+
+@media (max-width: 1023px) {
+  /* in the sheet's foot: a full-width row with 44px targets */
+  header.nav.is-open .theme-toggle { justify-content: center; width: 100%; }
+  header.nav.is-open .theme-toggle__option { flex: 1; height: 44px; }
+  header.nav.is-open .nav__github { order: 1; }
+  header.nav.is-open .nav__link[aria-current="location"]::after { left: 0; right: auto; width: 24px; bottom: 10px; }
+
+  /* the sheet opens with the taste menu motion: a 6px drop and a fade, 200ms */
+  @media (prefers-reduced-motion: no-preference) {
+    header.nav.is-open :is(.nav__links, .nav__actions) { animation: sheet-in 200ms var(--ease) both; }
+  }
+}
+@keyframes sheet-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------------------------------------------------------------- hero (spec 003)
+ * On top of the taste hero--collage (layout.css). The window and the small card are this page's own
+ * UI in taste tokens (the collage demo's d-win / d-card shapes, without their raw colours).
+ * Motion: the files arrive once, one by one (CSS only, transform + opacity, the taste --ease);
+ * finished from the first paint under reduced motion, with data-motion="off", and in print.
+ */
+
+/* H6: the 51-character h1 keeps to 3 lines below 1440 with the text on six columns (5 from 1440) */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .hero--collage .hero__text.span-5 { grid-column: 1 / span 6; }
+}
+.hero--collage .hero__proof { margin-top: var(--s-5); font-size: var(--t-small); color: var(--muted); }
+code.file { font-family: var(--font-mono); font-size: .92em; color: var(--ink); }
+
+/* the window: the page's own colours on the lit ground */
+.tree-win {
+  container-type: inline-size;
+  background: var(--bg); color: var(--ink); border-radius: var(--r-md); overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 30px 70px -30px color-mix(in oklab, var(--ink) 35%, transparent);
+  font: 400 var(--t-small)/1.4 var(--font-mono);
+}
+html:not([data-theme="light"]) .tree-win { box-shadow: 0 0 0 1px var(--line-strong), 0 30px 70px -30px color-mix(in oklab, var(--bg) 90%, transparent); }
+.tree-win__bar { display: flex; align-items: center; gap: var(--s-3); height: 40px; padding: 0 var(--s-4); border-bottom: 1px solid var(--line); background: var(--surface); font-family: var(--font-text); color: var(--muted); white-space: nowrap; }
+.tree-win__dots { display: flex; gap: 6px; }
+.tree-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
+.tree-win__title b { font-weight: 500; color: var(--ink); }
+.tree {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; column-gap: var(--s-4);
+  list-style: none; margin: 0; padding: var(--s-4) var(--ly-cut-room, var(--s-5)) var(--s-8) var(--s-4); min-height: 760px;
+}
+.tree__row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; padding: 4px var(--s-2); border-radius: var(--r-sm); }
+.tree__row + .tree__row { margin-top: 2px; }
+.tree__row--old, .tree__row--folder { color: var(--muted); }
+.tree__row--in .tree__name { padding-left: 2ch; }
+.tree__name { position: relative; display: inline-flex; align-items: baseline; white-space: nowrap; }
+.tree__add { width: 2ch; flex: none; color: color-mix(in oklab, var(--accent) 72%, var(--ink)); font-weight: 600; }
+.tree__row--folder .tree__name::before, .tree__row--old .tree__name::before { content: ""; display: inline-block; width: 2ch; }
+.tree__comment { color: var(--muted); min-width: 0; }
+.tree__row--new { background: color-mix(in oklab, var(--accent) 7%, transparent); }
+.tree__caret { display: none; width: .6ch; height: 1.1em; margin-left: 2px; align-self: center; background: var(--accent); }
+
+/* a narrow window (a phone, or 640-1023): the comment goes under its file name, nothing is cut */
+@container (max-width: 480px) {
+  .tree { grid-template-columns: minmax(0, 1fr); }
+  .tree__row { grid-template-columns: minmax(0, 1fr); }
+  .tree__comment { padding-left: 2ch; font-size: .92em; }
+  .tree__row--in .tree__comment { padding-left: 4ch; }
+  .tree { padding-right: var(--ly-cut-room, var(--s-5)); }
+}
+
+/* the small card over the window's lower-left corner (taste collage: 300px, 32px in) */
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+/* below 1280 the window's rows stack (narrow window) and the card would cover them: the window alone,
+   as taste does with a split frame's second piece from 1024 to 1279 and on a phone */
+@media (min-width: 1280px) and (max-width: 1439px) { .hero__art > .ly-piece--note { left: var(--s-5); bottom: var(--s-4); width: 280px; } }
+@media (max-width: 1279px) { .hero__art > .ly-piece--note { display: none; } }
+.tree-card {
+  background: var(--card); color: var(--ink); border-radius: var(--r-md); padding: var(--s-4);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 18px 40px -20px color-mix(in oklab, var(--ink) 40%, transparent);
+  font-size: var(--t-small);
+}
+.tree-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-2); }
+.tree-card__title { font-family: var(--font-mono); font-weight: 500; }
+.tree-card__chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 var(--s-2); border-radius: 99px; font-weight: 500; background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--accent); }
+.tree-card__chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tree-card__line { display: flex; align-items: center; gap: var(--s-3); padding: 7px 0; border-top: 1px solid var(--line); }
+.tree-card__line i { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--accent); }
+.tree-card__line svg { width: 14px; height: 14px; }
+
+/* H3: the files arrive once, 300ms apart, after the h1 starts; a caret sits on the row being written */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .tree :is(.tree__row--new, .tree__row--folder) {
+    --at: calc(600ms + var(--i) * 300ms);
+    animation: tree-in 220ms var(--ease) var(--at) both;
+  }
+  html:not([data-motion="off"]) .tree .tree__comment { animation: tree-fade 220ms var(--ease) calc(var(--at) + 80ms) both; }
+  html:not([data-motion="off"]) .tree .tree__caret { display: inline-block; opacity: 0; animation: tree-caret 300ms linear var(--at) forwards; }
+  html:not([data-motion="off"]) .tree .tree__row--new:last-child .tree__caret { animation-duration: 500ms; }
+}
+@keyframes tree-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes tree-fade { from { opacity: 0; } }
+@keyframes tree-caret { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------------------------------------------------------------- problem (spec 004)
+ * The taste section, card and badge (system.css) on the dealt bg-band ground. Three across from
+ * 1024, two from 640, one on a phone. Each card links to its template: the taste lift on hover;
+ * here only the badge's border and the arrow answer (transform/colour, --dur/--ease), none under
+ * reduced motion. Nothing moves by itself or with the scroll.
+ */
+/* backgrounds.css gives a band min(88svh, 860px), which beats system.css's screen minimum below 1280
+   (a tall tablet shows a short band; a phone's two-screen band ends mid-screen): keep it at least its screens */
+@media (min-width: 640px) and (max-width: 1279px) {
+  main > section.section.bg-band:not(.hero, .section--hero) { min-height: calc(var(--h, 1) * 100svh); }
+}
+@media (max-width: 639px) {
+  main > section.section.bg-band:not(.hero, .section--hero) { min-height: calc(var(--hm, var(--h, 1)) * 100lvh); }
+}
+/* the six cards fill about 60% of the band's screen: centred in it, so the space above and below the
+   band's content matches the gaps at the page's other changes of ground (taste section-gaps) */
+main > section#why > .wrap { justify-content: center; }
+.problem__grid { list-style: none; margin: 0; padding: 0; }
+.problem__item { display: flex; }
+@media (min-width: 640px) and (max-width: 1023px) { .problem__grid > .problem__item { grid-column: auto / span 6; } }
+@media (max-width: 639px) { .problem__grid > .problem__item { grid-column: 1 / -1; } }
+a.problem__card { flex: 1; color: var(--ink); text-decoration: none; }
+.problem__icon { color: var(--muted); margin-bottom: var(--s-3); }
+.problem__fix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: auto 0 0; padding-top: var(--s-3); color: var(--muted); }
+.problem__arrow { display: inline-block; color: var(--accent); transition: transform var(--dur) var(--ease); }
+.problem__suffix { color: var(--ink); }
+
+/* the file-name badge (DESIGN.md): the taste .badge shape, mono, a line border and a faint ink fill */
+.badge.badge--file {
+  height: 26px; padding: 0 var(--s-2); border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink);
+  border: 1px solid var(--line); font: 400 var(--t-small)/1 var(--font-mono);
+  transition: border-color var(--dur) var(--ease);
+}
+a.problem__card:is(:hover, :focus-visible) .badge--file { border-color: var(--line-strong); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) a.problem__card:is(:hover, :focus-visible) .problem__arrow { transform: translateX(2px); }
+}
+
+/* ---------------------------------------------------------------- before / after (spec 005)
+ * Two panels side by side from 1024 (the tab row hidden); the taste tabs below that once JS has run
+ * (html[data-theme], set by the head script); without JS both panels stacked. Markers light up while
+ * their note is hovered or focused (--on, set per annotation in BeforeAfter.tsx): scale + ring, 160ms,
+ * the taste --ease; the ring alone under reduced motion. Nothing moves by itself or with the scroll.
+ */
+
+/* Tabs stackWithoutJs: no tab row without JS; with JS, the unselected panel is hidden from the first
+   paint by its tab's aria-selected (system.js then sets [hidden] the same way) */
+.tabs-stack > [role="tablist"] { display: none; }
+html[data-theme] .tabs-stack > [role="tablist"] { display: flex; }
+.tabs-stack > .tabs__panels { display: grid; gap: var(--s-8); }
+html[data-theme] .tabs-stack > .tabs__panels > [role="tabpanel"]:is(#panel-ba-before, #panel-ba-after) { display: none; }
+html[data-theme] .tabs-stack:has(#tab-ba-before[aria-selected="true"]) #panel-ba-before,
+html[data-theme] .tabs-stack:has(#tab-ba-after[aria-selected="true"]) #panel-ba-after { display: block; }
+
+/* from 1024: both panels side by side, whatever the tabs say */
+@media (min-width: 1024px) {
+  html[data-theme] .ba.tabs-stack > [role="tablist"] { display: none; }
+  .ba.tabs-stack > .tabs__panels { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+  html[data-theme] .ba.tabs-stack > .tabs__panels > [role="tabpanel"] { display: block !important; }
+}
+/* from 1024 with the real captures in: the two panels share rows (label, screenshot, notes, text), so both
+   columns' notes and text start on one line whatever each screenshot's shape, and the text takes the room left in
+   the section's two screens (the taste .fill) instead of leaving it empty under the caption (polish, 2026-12-27) */
+@media (min-width: 1024px) {
+  .before-after--media .ba.fill { display: flex; flex-direction: column; }
+  .before-after--media .ba.fill > .tabs__panels { flex: 1 1 0; min-height: 0; row-gap: var(--s-4); grid-template-rows: auto auto auto minmax(calc(8 * 1.5em), 1fr); }
+  html .before-after--media .ba.fill > .tabs__panels > [role="tabpanel"] { display: grid !important; grid-row: 1 / span 4; grid-template-rows: subgrid; min-height: 0; }
+  .before-after--media .ba__panel { grid-row: 1 / span 4; grid-template-rows: subgrid; gap: inherit; min-height: 0; }
+  .before-after--media .ba__frame { align-self: start; }
+  .before-after--media .ba__panel > .snippets { max-height: none; min-height: 0; }
+}
+/* below 1024 one panel shows at a time and the section grows with it: no fill */
+@media (max-width: 1023px) {
+  main > section > .wrap > .ba.fill { flex: none; }
+}
+
+/* screens: a screenshot, its notes and its text don't fit one screen beside the other panel (from 1024),
+   nor stacked without JS; with the tabs one panel shows at a time, so one screen holds it */
+@media (min-width: 1024px) { main > .before-after--media { --h: 2; } }
+html:not([data-theme]) main > .before-after--media { --h: 2; --hm: 2; }
+/* without JS the tabbed sections stack every panel (stackWithoutJs), so they grow instead of laying their last
+   panels over the next section (from 1280 a taste section's height is fixed) */
+html:not([data-theme]) main > :is(section.how, section.install) { height: auto; min-height: calc(var(--h, 1) * 100vh); }
+.ba__panel { display: grid; gap: var(--s-4); align-content: start; }
+/* with the tab row showing (a phone or tablet with JS), the tab names the panel: its label is for screen readers only */
+@media (max-width: 1023px) {
+  html[data-theme] .ba .ba__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.ba__label { font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); }
+/* a taste .frame holding a real capture: no padding (the screenshot fills it), its own 1px line */
+.frame.ba__frame { margin: 0; padding: 0; display: block; }
+/* a placeholder frame is shorter than a real 16:10 capture, so the placeholder state keeps to one screen */
+.frame.ba__frame:has(> .ba__placeholder) { aspect-ratio: 2 / 1 !important; }
+.ba__shot { position: relative; width: 100%; height: 100%; }
+.ba__shot > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ba__placeholder { display: grid; place-items: center; height: 100%; padding: var(--s-5); text-align: center; color: var(--muted); font-size: var(--t-small); }
+.ba__placeholder--text { display: block; height: auto; padding: 0; text-align: left; }
+.ba__frame:has(.ba__placeholder) { border-style: dashed; border-color: var(--line-strong); }
+
+.ba__marker {
+  --on: 0;
+  position: absolute; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px;
+  border-radius: 50%; background: var(--action); color: var(--action-ink); font: 500 13px/1 var(--font-mono);
+  box-shadow: 0 0 0 calc(var(--on) * 3px) color-mix(in oklab, var(--action) 35%, transparent);
+  transition: box-shadow 160ms var(--ease), scale 160ms var(--ease);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .ba__marker { scale: calc(1 + var(--on) * .15); }
+}
+
+.ba__notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.ba__note { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--s-3); align-items: start; padding: var(--s-1) 0; border-radius: var(--r-sm); }
+.ba__note--placeholder { display: block; color: var(--muted); font-size: var(--t-small); }
+.ba__num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); font: 500 13px/1 var(--font-mono); color: var(--ink); }
+.ba__note:is(:hover, :focus-visible) .ba__num { border-color: var(--action); }
+
+.snippets { max-height: calc(12 * 1.5em); overflow: auto; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--t-small); line-height: 1.5; }
+.snippets > * + * { margin-top: var(--s-2); }
+.snippets :is(h4, h5, h6) { font: 500 var(--t-small)/1.4 var(--font-text); }
+/* a heading sits closer to its own text than to the text before it (system.css gives h5 a bottom margin) (polish) */
+.snippets :is(h4, h5, h6) { margin-bottom: 0; }
+.snippets > * + :is(h4, h5, h6) { margin-top: var(--s-4); }
+.snippets :is(pre, code) { font-family: var(--font-mono); }
+.snippets pre { overflow-x: auto; white-space: pre; }
+.snippets :is(ul, ol) { padding-left: 2.5ch; }
+/* the system resets list markers; in rendered Markdown they carry the structure, so they come back in the grey (polish) */
+.snippets ul { list-style: disc; }
+.snippets ol { list-style: decimal; }
+.snippets ul ul { list-style: circle; }
+.snippets li::marker { color: var(--muted); }
+
+.ba__caption { margin-top: var(--s-6); color: var(--muted); font-size: var(--t-small); }
+
+/* ---------------------------------------------------------------- five layers (spec 006)
+ * One <ol> of <details>. From 1024: a staircase of five equal columns rising from Why, each column lifted one
+ * --rise; one SVG line draws the stair edge (a segment a layer); every layer shows open (::details-content, as
+ * taste's FAQ; LayersOpen keeps `open` in step). The callout sits on step 1's tread, in the free space above it.
+ * Hover or focus brings a layer forward (its segment in the accent, the rest at 60%), 180ms, the taste --ease;
+ * the 2px rise only without reduced motion. Below 1024: an accordion, layer 1 open, the files fading in and
+ * rising 6px on open; nothing animates height. Nothing moves by itself or with the scroll.
+ */
+.layers__list { list-style: none; margin: 0; padding: 0; }
+.layer__sum { list-style: none; cursor: pointer; }
+.layer__sum::-webkit-details-marker { display: none; }
+.layer__num { font: 500 var(--t-small)/1.6 var(--font-mono); color: var(--muted); }
+.layer[data-n="1"] .layer__num { color: var(--accent); }
+.layer__title { display: grid; gap: var(--s-1); }
+.layer__name { font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); line-height: 1.2; color: var(--ink); }
+.layer__q { color: var(--muted); }
+.layer__files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.layer__files .badge--file { white-space: nowrap; transition: border-color 150ms var(--ease); }
+.layers__callout { position: relative; margin: 0; color: var(--ink); max-width: 36ch; }
+.layers__more { margin-top: var(--s-6); }
+
+@media (min-width: 1024px) {
+  .layers__diagram { --rise: clamp(40px, 3.9vw, 56px); position: relative; margin-top: var(--s-6); }
+  .layers__stair { position: absolute; inset: 0 0 auto; width: 100%; height: calc((5 - 1) * var(--rise)); overflow: visible; }
+  .layers__seg { fill: none; stroke: var(--line-strong); stroke-width: 1px; transition: stroke 180ms var(--ease); }
+  .layers__seg[data-n="1"] { stroke: var(--accent); stroke-width: 2px; }
+  .layers__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; }
+  .layer { position: relative; margin-top: calc((4 - var(--i)) * var(--rise)); padding: var(--s-4) 0 0 var(--s-4); transition: opacity 180ms var(--ease), translate 180ms var(--ease); }
+  .layer[data-n="1"] { padding-left: 0; }
+  .layer__d::details-content { content-visibility: visible; }
+  .layer__sum { display: grid; gap: var(--s-2); cursor: default; }
+  .layer__q { font-size: var(--t-small); }
+  .layer__sum > .layer__chev { display: none; }
+  .layer__body { margin-top: var(--s-4); }
+  .layer__files { flex-direction: column; align-items: flex-start; }
+  /* the callout stands on step 1's tread, on the page margin; a short accent leader drops from it to the stair line */
+  .layers__callout { position: absolute; left: 0; bottom: 100%; width: 100%; padding: 0 var(--s-4) var(--s-6) 0; }
+  .layers__callout::after { content: ""; position: absolute; left: 0; bottom: 0; width: 2px; height: var(--s-5); background: var(--accent); }
+
+  /* hover or focus: one layer forward */
+  .layers__list:has(.layer:is(:hover, :focus-within)) .layer:not(:is(:hover, :focus-within)) { opacity: .6; }
+  .layer:is(:hover, :focus-within) .badge--file { border-color: var(--line-strong); }
+  .layers__diagram:has(.layer[data-n="2"]:is(:hover, :focus-within)) .layers__seg[data-n="2"],
+  .layers__diagram:has(.layer[data-n="3"]:is(:hover, :focus-within)) .layers__seg[data-n="3"],
+  .layers__diagram:has(.layer[data-n="4"]:is(:hover, :focus-within)) .layers__seg[data-n="4"],
+  .layers__diagram:has(.layer[data-n="5"]:is(:hover, :focus-within)) .layers__seg[data-n="5"] { stroke: var(--accent); }
+}
+/* 1024–1279: a column is about 170px; the longest names (docs/ONBOARDING.md) fit at the label size */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .layer__files .badge--file { font-size: var(--t-label); padding: 0 var(--s-1); }
+  .layer { padding-left: var(--s-3); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .layer:is(:hover, :focus-within) { translate: 0 -2px; }
+}
+
+@media (max-width: 1023px) {
+  .layers__diagram { margin-top: var(--s-5); }
+  /* the stair stays as a small picture above the list; an open layer lights its step */
+  .layers__stair { display: block; width: 100%; height: 64px; margin-bottom: var(--s-5); overflow: visible; }
+  .layers__seg { fill: none; stroke: var(--line-strong); stroke-width: 1px; transition: stroke 180ms var(--ease); }
+  .layers__seg[data-n="1"] { stroke-width: 2px; }
+  .layers__diagram:has(.layer[data-n="1"] > .layer__d[open]) .layers__seg[data-n="1"],
+  .layers__diagram:has(.layer[data-n="2"] > .layer__d[open]) .layers__seg[data-n="2"],
+  .layers__diagram:has(.layer[data-n="3"] > .layer__d[open]) .layers__seg[data-n="3"],
+  .layers__diagram:has(.layer[data-n="4"] > .layer__d[open]) .layers__seg[data-n="4"],
+  .layers__diagram:has(.layer[data-n="5"] > .layer__d[open]) .layers__seg[data-n="5"] { stroke: var(--accent); }
+  .layer { border-bottom: 1px solid var(--line); }
+  .layer:first-child { border-top: 1px solid var(--line); }
+  .layer__sum { display: grid; grid-template-columns: 2ch minmax(0, 1fr) 20px; gap: var(--s-3); align-items: start; min-height: 44px; padding: var(--s-4) 0; }
+  .layer__chev { color: var(--muted); margin-top: 2px; transition: rotate 180ms var(--ease); }
+  .layer__d[open] .layer__chev { rotate: 180deg; }
+  .layer__body { padding: 0 0 var(--s-5) calc(2ch + var(--s-3)); }
+  /* on the body's left line, an accent bar above it */
+  .layers__callout { margin-top: var(--s-4); padding-top: var(--s-3); }
+  .layers__callout::before { content: ""; position: absolute; left: 0; top: 0; width: var(--s-6); height: 2px; background: var(--accent); }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .layer__d[open] .layer__body { animation: layer-in 180ms var(--ease); }
+}
+@keyframes layer-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------------------------------------------------------------- file picker (spec 007)
+ * Two fieldsets of native radios styled as the taste tabs (pills, 44px), the checked one in the action fill;
+ * the 20 answers are folded into one list per group, each row written once with the pairs it shows for
+ * (data-on), and the inline <style> in Picker.tsx hides the rows not written for the checked pair.
+ * After a pick (Interacted sets data-picked on the section), a row that appears fades in over 160ms, rising 4px (opacity and
+ * transform only, no stagger); nothing fades when the section first renders. At rest under
+ * reduced motion. Nothing animates height; nothing moves by itself or with the scroll.
+ */
+.frame.picker__tool { display: grid; align-items: start; justify-content: stretch; gap: var(--s-6); text-align: left; }
+.frame.picker__tool::before { content: none; }
+.picker__bar { display: grid; gap: var(--s-5); align-items: end; }
+.picker__controls { display: grid; gap: var(--s-4); }
+.picker__set { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s-2); }
+.picker__set legend { padding: 0; margin-bottom: var(--s-2); font: 500 var(--t-label)/1.4 var(--font-text); color: var(--muted); }
+.picker__pills { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.tab.picker__pill { display: inline-flex; align-items: center; height: 44px; user-select: none;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform 120ms var(--ease); }
+.tab.picker__pill:has(:checked) { background: var(--action); color: var(--action-ink); border-color: var(--action); }
+.tab.picker__pill:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .tab.picker__pill:active { transform: scale(.97); }
+}
+.picker__copy { display: grid; gap: var(--s-3); justify-items: start; min-height: 44px; }
+.picker__fallback { width: 100%; min-width: min(100%, 360px); font: 400 var(--t-label)/1.5 var(--font-mono); color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s-3); resize: vertical; }
+.picker__answer { display: grid; gap: var(--s-6); }
+.picker__group { display: grid; align-content: start; gap: var(--s-3); min-width: 0; }
+.picker__group h3 { margin: 0; font-size: var(--t-card); }
+.picker__count { color: var(--muted); font-weight: 400; }
+.picker__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.picker__file .badge--file { font-size: var(--t-label); }
+.picker__item { display: grid; gap: 2px; min-height: 44px; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm);
+  color: var(--ink); text-decoration: none; transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.picker__item:is(:hover, :focus-visible) { border-color: var(--line-strong); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .picker__item:hover { transform: translateY(-2px); }
+}
+.picker__file { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--t-small); }
+.picker__tag { font-size: var(--t-label); color: var(--muted); }
+.picker__group--now .picker__tag { color: var(--accent); }
+.picker__why, .picker__detail { font-size: var(--t-label); line-height: 1.45; color: var(--muted); }
+.picker__detail { color: var(--ink); }
+.picker__group--skip .picker__detail { color: var(--muted); }
+.picker__empty { margin: 0; font-size: var(--t-small); color: var(--muted); }
+.picker__foot { margin-top: var(--s-5); font-size: var(--t-small); color: var(--ink); }
+/* a long answer (Grow & maintain lists 20+ triggers) scrolls inside its group, so the section keeps its screens;
+   on a phone the section grows with the answer instead */
+@media (min-width: 640px) {
+  .picker__list { max-height: 36svh; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-right: var(--s-1); }
+}
+@media (min-width: 1024px) {
+  .picker__bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .picker__answer { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); }
+  /* the frame is the section's .fill (taste): it runs to the foot of the two screens whatever the answer, so a
+     short answer never leaves a screen of empty ground and a pick never moves the page; each group's list takes
+     the height left under its heading and scrolls inside it */
+  .frame.picker__tool.fill { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
+  .picker__answers, .picker__answer { min-height: 0; }
+  .picker__answer { height: 100%; }
+  .picker__group { grid-template-rows: auto minmax(0, max-content) auto; min-height: 0; }
+  .picker__list { max-height: none; min-height: 0; align-content: start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .picker[data-picked] .picker__list > li { animation: picker-in 160ms var(--ease); }
+}
+@keyframes picker-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* the picker's and the gallery's frames fill their two screens from 1024 only (.fill, taste); below that they keep
+   their content's height and the section grows with them (the taste .fill rule, flex: 1 1 0, would squeeze them) */
+@media (max-width: 1023px) {
+  main > section > .wrap > .frame.fill:is(.picker__tool, .gallery) { flex: none; }
+}
+
+/* ---------------------------------------------------------------- template gallery (spec 008)
+ * One .frame: from 1024 the list (a third) beside the viewer; below 1024 the list, and a picked template full
+ * width in its place with "← All templates". CSS `:target` picks the viewer (#templates/<file>), so it works
+ * without JS; with none targeted a desktop shows the first. The example switch swaps the template's view for
+ * the filled example's (:has(:checked)). A shown viewer fades in over 160ms, rising 4px (opacity and transform
+ * only); it rests under reduced motion. Nothing moves by itself or with the scroll.
+ */
+/* a template fetched when opened: "Loading" with JS, the GitHub link without it or when the fetch fails */
+.tpl__wait, .tpl__nojs { margin: 0; color: var(--muted); font: 400 var(--t-small)/1.5 var(--font-text); white-space: normal; }
+html:not(.mo-js) .tpl__wait, html.mo-js .tpl:not(.tpl--failed) .tpl__nojs, .tpl--failed .tpl__wait { display: none; }
+/* one screen below 1024 (the list alone at rest; an open template grows the section), two from 1024 (list and viewer) */
+.section.templates { --h: 1; }
+@media (min-width: 1024px) { .section.templates { --h: 2; } }
+.frame.gallery { display: grid; align-items: start; justify-content: stretch; gap: var(--s-6); text-align: left; }
+.frame.gallery::before { content: none; }
+.gallery__list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); }
+.gallery__item { position: relative; display: grid; gap: var(--s-1); min-height: 44px; padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  border-radius: var(--r-sm); color: var(--ink); text-decoration: none;
+  transition: background-color 160ms var(--ease); }
+.gallery__item::before { content: ""; position: absolute; left: 0; top: var(--s-3); bottom: var(--s-3); width: 2px; border-radius: 2px;
+  background: var(--accent); transform: scaleY(0); transition: transform 180ms var(--ease); }
+.gallery__item:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.gallery__item[aria-current="true"] { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.gallery__item[aria-current="true"]::before { transform: scaleY(1); }
+/* the phase sits at the row's right end, so the phases form one column whatever the file name's width (polish) */
+.gallery__name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.gallery__phase { font-size: var(--t-label); color: var(--muted); }
+.gallery__why { font-size: var(--t-small); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+/* A tinted row (hover, focus, the open template) takes the muted grey under AA (4.1:1), so its grey text turns to the ink. */
+.gallery__item:is(:hover, :focus-visible, [aria-current="true"]) :is(.gallery__phase, .gallery__why) { color: var(--ink); }
+
+.tpl { display: none; scroll-margin-top: calc(var(--nav) + var(--s-4)); min-width: 0; }
+.tpl:target { display: grid; gap: var(--s-4); }
+.tpl__back { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; justify-self: start;
+  font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.tpl__head { display: grid; gap: var(--s-2); }
+.tpl__head h3 { margin: 0; }
+.tpl__head h3 .badge--file { height: 32px; font-size: var(--t-body); }
+.tpl__meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--t-small); color: var(--muted); }
+.tpl__meta code.file { color: var(--ink); }
+.tpl__switch { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-height: 44px; justify-self: start; cursor: pointer; font-size: var(--t-small); font-weight: 500; }
+.tpl__switch input { appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); cursor: pointer; transition: background-color 160ms var(--ease), border-color 160ms var(--ease); }
+.tpl__switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px;
+  background: var(--muted); transition: transform 180ms var(--ease), background-color 160ms var(--ease); }
+.tpl__switch input:checked { background: var(--action); border-color: var(--action); }
+.tpl__switch input:checked::after { transform: translateX(16px); background: var(--action-ink); }
+.tpl__switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tpl__from { color: var(--muted); font-weight: 400; }
+.tpl__file { display: grid; gap: var(--s-4); min-width: 0; }
+.tpl__file--example, .tpl__lines--example { display: none; }
+.tpl:has(.tpl__switch :checked) .tpl__file--template, .tpl:has(.tpl__switch :checked) .tpl__lines--template { display: none; }
+.tpl:has(.tpl__switch :checked) .tpl__file--example { display: grid; }
+.tpl:has(.tpl__switch :checked) .tpl__lines--example { display: inline; }
+.tpl__actions { margin: 0; }
+
+/* the two views: the same box and height, each scrolls inside it */
+.tpl__pane.snippets, .tpl pre.md { max-height: min(100svh - 360px, 620px); min-height: 240px; margin: 0; overflow: auto;
+  padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); }
+.tpl pre.md { font: 400 var(--t-label)/1.6 var(--font-mono); color: var(--ink); white-space: pre; tab-size: 2; }
+.md-heading { color: var(--accent); font-weight: 600; }
+.md-marker, .md-pipe, .md-rule { color: var(--muted); }
+.md-code, .md-fence { color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.md-strong { font-weight: 600; }
+.md-link { color: var(--accent); }
+.md-comment { color: var(--muted); font-style: italic; }
+.md-placeholder { color: var(--accent); background: color-mix(in oklab, var(--accent) 12%, transparent); }
+.md-todo { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+
+/* the rendered view: the snippets reading style, opened up for a whole file */
+.snippets.prose { font-size: var(--t-small); line-height: 1.6; }
+.snippets.prose > * + * { margin-top: var(--s-3); }
+.snippets.prose h4 { font: 500 var(--t-card)/1.3 var(--font-text); }
+.snippets.prose h5 { font: 500 var(--t-body)/1.4 var(--font-text); margin-top: var(--s-5); }
+.snippets.prose h6 { font: 600 var(--t-small)/1.4 var(--font-text); }
+.snippets.prose li + li { margin-top: var(--s-1); }
+.snippets.prose :not(pre) > code { padding: 1px 4px; border-radius: var(--r-sm); background: color-mix(in oklab, var(--ink) 6%, transparent); font-size: .92em; }
+.snippets.prose pre { padding: var(--s-3); border-radius: var(--r-sm); background: color-mix(in oklab, var(--ink) 5%, transparent); font-size: var(--t-label); }
+.snippets.prose blockquote { margin: 0; padding-left: var(--s-3); border-left: 2px solid var(--line-strong); color: var(--muted); }
+.snippets.prose hr { border: 0; border-top: 1px solid var(--line); }
+.snippets__table { overflow-x: auto; }
+.snippets table { border-collapse: collapse; font-size: var(--t-label); min-width: 100%; }
+.snippets :is(th, td) { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.snippets th { font-weight: 600; }
+
+@media (max-width: 1023px) {
+  .gallery:has(.tpl:target) .gallery__list { display: none; }
+  .tpl__pane.snippets, .tpl pre.md { max-height: none; }
+}
+@media (min-width: 1024px) {
+  .frame.gallery { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-7); }
+  .gallery:not(:has(.tpl:target)) .tpl:first-child { display: grid; gap: var(--s-4); }
+  .tpl__back { display: none; }
+  /* the frame is the section's .fill (taste): it runs to the foot of the two screens, the list scrolls inside its
+     third and the open view takes the height left under the viewer's head and actions */
+  .frame.gallery.fill { align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .gallery__list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .gallery__views { display: flex; flex-direction: column; min-height: 0; }
+  .tpl:target, .gallery:not(:has(.tpl:target)) .tpl:first-child { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .tpl__file--template, .tpl:has(.tpl__switch :checked) .tpl__file--example { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .tpl:has(.tpl__switch :checked) .tpl__file--template { display: none; }
+  .tpl__tabs, .tpl__tabs > .tabs__panels { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .tpl__tabs > .tabs__panels > [role="tabpanel"]:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .tpl__pane.snippets, .tpl pre.md { flex: 1 1 0; max-height: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* only after a visitor acts in the section (data-picked, Interacted.tsx): never as it first renders */
+  html:not([data-motion="off"]) .templates[data-picked] :is(.tpl:is(:target, :first-child), .tpl__file) { animation: tpl-in 160ms var(--ease); }
+}
+@keyframes tpl-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------------------------------------------------------------- how it works (spec 009)
+ * The skill's three jobs as taste tabs. From 1024 a panel is two columns: the job, the prompt and the steps (5),
+ * the excerpt in a terminal-styled .frame, the files written and the example's link (7). The terminal is the
+ * gallery's Markdown view in a frame with a slim bar; nothing types or loops in it (the hero holds the page's
+ * one loop). Motion: the shown panel fades in over 160ms, rising 4px (opacity and transform only), resting under
+ * reduced motion; the file badges answer hover like every link. Nothing moves with the scroll.
+ */
+.section.how { --h: 1; }
+/* two screens from a tablet up: its tabs make it more than one below 1024 too, and a section that grows past its
+   screens shows the next one's top in its last view (taste "neighbour", found once #install followed it) */
+.section.how { --hm: 2; }
+@media (min-width: 640px) { .section.how { --h: 2; } }
+
+/* stacked without JS; with JS only the selected panel, from the first paint (system.js then sets [hidden]) */
+html[data-theme] .how__tabs.tabs-stack > .tabs__panels > [role="tabpanel"] { display: none; }
+html[data-theme] .how__tabs:has(> [role="tablist"] > :nth-child(1 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(1),
+html[data-theme] .how__tabs:has(> [role="tablist"] > :nth-child(2 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(2),
+html[data-theme] .how__tabs:has(> [role="tablist"] > :nth-child(3 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(3),
+html[data-theme] .how__tabs:has(> [role="tablist"] > :nth-child(4 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(4) { display: block; }
+
+.how__panel { row-gap: var(--s-7); align-items: start; }
+.how__side { display: grid; gap: var(--s-5); align-content: start; }
+.how__job { margin: 0; font-size: var(--t-card); font-weight: 500; text-wrap: pretty; }
+html[data-theme] .how__job-name { display: none; }
+html[data-theme] .how__job::first-letter { text-transform: uppercase; }
+.how__label { margin: 0; font: 500 var(--t-label)/1.4 var(--font-text); color: var(--muted); }
+.how__ask { display: grid; gap: var(--s-2); padding: var(--s-4); border: 1px solid var(--line); border-left: 2px solid var(--accent);
+  border-radius: var(--r-sm); background: color-mix(in oklab, var(--ink) 4%, transparent); }
+.how__prompt { margin: 0; font: 400 var(--t-small)/1.55 var(--font-mono); color: var(--ink); }
+.how__steps { margin: 0; padding: 0; list-style: none; counter-reset: how; display: grid; gap: var(--s-3); }
+.how__steps li { counter-increment: how; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: var(--s-3); line-height: 1.5; }
+.how__steps li > span { padding-top: 1px; }
+.how__steps li::before { content: counter(how); display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); font: 500 var(--t-label)/1 var(--font-mono); color: var(--accent); }
+
+.how__out { min-width: 0; }
+.how__full { justify-self: start; }
+.frame.how__term { display: grid; justify-content: stretch; align-items: start; width: 100%; padding: 0; text-align: left; overflow: hidden; }
+.frame.how__term::before { content: none; }
+.how__bar { display: flex; align-items: center; gap: var(--s-3); min-width: 0; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+.how__dots { display: inline-flex; gap: 6px; flex: none; }
+.how__dots i { width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); }
+.how__path { font-size: var(--t-label); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.how__pre { margin: 0; padding: var(--s-4) var(--s-5); font: 400 var(--t-small)/1.65 var(--font-mono); color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+/* headings in the ink here: the accent on the frame's surface is under 4.5:1 in the light theme */
+.how__pre .md-heading { color: var(--ink); }
+.how__foot { display: flex; padding: var(--s-3) var(--s-5); border-top: 1px solid var(--line); }
+.how__more { font-size: var(--t-label); }
+.how__files { display: grid; gap: var(--s-3); }
+.how__filelinks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.how__file { display: inline-flex; min-height: 44px; align-items: center; border-radius: var(--r-sm); }
+.how__file .badge--file { font-size: var(--t-label); transition: border-color 160ms var(--ease); }
+.how__file:is(:hover, :focus-visible) .badge--file { border-color: var(--line-strong); }
+.how__filenames { display: none; margin: 0; font-size: var(--t-label); line-height: 1.7; }
+.how__line { display: block; }
+.how__n-phone { display: none; }
+
+.how__principles { list-style: none; margin: var(--s-8) 0 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3) var(--s-6); }
+.how__principles li { display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-small); color: var(--ink); }
+.how__icon { flex: none; color: var(--muted); }
+@media (max-width: 639px) {
+  .how__path { white-space: normal; overflow-wrap: anywhere; }
+  .how__line:nth-child(n + 9) { display: none; }
+  .how__filelinks { display: none; }
+  .how__filenames { display: block; }
+  .how__pre { padding: var(--s-3) var(--s-4); font-size: var(--t-label); line-height: 1.55; }
+  .how__steps li { font-size: var(--t-small); }
+  .how__side { gap: var(--s-3); }
+  .how__n-wide { display: none; }
+  .how__n-phone { display: inline; }
+  .how__panel { row-gap: var(--s-5); }
+  .how__steps { gap: var(--s-2); }
+  .how__ask { padding: var(--s-3); }
+  .how__foot { padding: var(--s-2) var(--s-4); }
+  .how__side { gap: var(--s-4); }
+  .how__principles { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-2); margin-top: var(--s-6); }
+  .how__principles li { align-items: start; }
+}
+@media (min-width: 640px) { .how__principles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .how__principles { grid-template-columns: repeat(4, max-content); justify-content: space-between; }
+  /* the .wrap is the section's full-height column (system.css): the strip sits at its foot, so switching to a
+     shorter or longer tab never moves it */
+  .how__tabs { margin-bottom: var(--s-6); }
+  .how__principles { margin-top: auto; }
+  .how__panel { column-gap: var(--gutter); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) [data-picked] .how__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
+}
+@keyframes how-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------------------------------------------------------------- install (spec 010)
+ * Three taste tabs (from 1024 on the h2's line), then the kit's "Your first 5 minutes" right under the panel. From 1024 each
+ * step's words take six columns and its command the other six, so every command sits beside the sentence that
+ * asks for it; below, the command comes under its step. Motion (emilkowalski-motion inside the taste layer): the shown
+ * panel fades in over 160ms, rising 4px; the copy and download buttons keep the taste step and press; the file
+ * badges answer hover with their border. Opacity and transform only; everything rests under reduced motion.
+ */
+.section.install { --h: 1; --hm: 2; }
+
+/* stacked without JS; with JS only the selected panel, from the first paint (system.js then sets [hidden]) */
+html[data-theme] .install__tabs.tabs-stack > .tabs__panels > [role="tabpanel"] { display: none; }
+html[data-theme] .install__tabs:has(> [role="tablist"] > :nth-child(1 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(1),
+html[data-theme] .install__tabs:has(> [role="tablist"] > :nth-child(2 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(2),
+html[data-theme] .install__tabs:has(> [role="tablist"] > :nth-child(3 of .tab)[aria-selected="true"]) > .tabs__panels > :nth-child(3) { display: block; }
+
+.install__tool { margin: 0 0 var(--s-4); font-size: var(--t-card); font-weight: 500; }
+html[data-theme] .install__tool { display: none; }
+
+.install__steps { margin: 0; padding: 0; list-style: none; counter-reset: install; display: grid; gap: var(--s-5); }
+.install__step, .install__row, .install__alt { row-gap: var(--s-3); align-items: start; }
+/* from 1024 the split's columns share a top (taste SR-8); the words drop to the command's first line */
+@media (min-width: 1024px) {
+  .install__step .install__words, .install__alt > .install__text, .install__row > .install__text, .install__row > .install__words { padding-top: var(--s-3); }
+  /* a lone paragraph's line box adds its half-leading: a smaller pad keeps its first line on the command's */
+  main .install__alt > .install__text { padding-top: var(--s-1); }
+}
+.install__alt { margin-top: var(--s-5); }
+.install__words { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--s-3); row-gap: var(--s-2); align-content: start; }
+.install__words > * { grid-column: 2; }
+.install__step .install__words { counter-increment: install; }
+.install__step .install__words::before { content: counter(install); grid-column: 1; grid-row: 1; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: var(--r-sm); border: 1px solid var(--line); font: 500 var(--t-label)/1 var(--font-mono); color: var(--accent); }
+.install__text { margin: 0; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+/* the plugin line and the panels with no numeral line up with the numbered steps' words */
+.install__alt > .install__text, .install__row > .install__text { padding-left: calc(24px + var(--s-3)); }
+.install__row > .install__words { grid-template-columns: minmax(0, 1fr); }
+.install__row > .install__words > * { grid-column: 1; }
+.install__row > .install__words { padding-left: calc(24px + var(--s-3)); }
+.install__note, .install__aside { margin: 0; font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
+.install__do { min-width: 0; }
+.install__download { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+.install__meta { margin: 0; font-size: var(--t-small); color: var(--muted); }
+.install__meta .link { display: inline-flex; min-height: 44px; align-items: center; }
+
+.install__files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.install__file { display: inline-flex; min-height: 44px; align-items: center; border-radius: var(--r-sm); }
+.install__file .badge--file { transition: border-color 160ms var(--ease); }
+.install__file:is(:hover, :focus-visible) .badge--file { border-color: var(--line-strong); }
+
+.install__first { display: grid; gap: var(--s-3); margin-top: var(--s-8); }
+/* an h3 like every other on the page: one size per level (taste heading-scale) */
+.install__first-h { margin: 0; font: 500 var(--t-card)/1.3 var(--font-text); color: var(--ink); }
+.install__minutes { margin: 0; padding: 0; list-style: none; counter-reset: minutes; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3) var(--gutter); }
+.install__minutes li { counter-increment: minutes; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--s-3); align-items: center; align-content: start; }
+.install__minutes li::before { align-self: center; }
+.install__minutes li::before { content: counter(minutes); grid-row: 1; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: var(--r-sm); border: 1px solid var(--line); font: 500 var(--t-label)/1 var(--font-mono); color: var(--accent); }
+.install__minutes .install__file { justify-self: start; }
+.install__why::first-letter { text-transform: uppercase; }
+.install__why { display: block; grid-column: 2; font-size: var(--t-small); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+@media (min-width: 640px) { .install__minutes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  /* one row, one height (taste SR-7): the items stretch to the tallest */
+  .install__minutes { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; }
+  .install__minutes li { align-items: start; }
+  /* the tab row sits on the h2's line, at the right edge: one grid over the .wrap, the Tabs box dissolved into it */
+  main > section.section.install:not(.hero) > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr;
+    grid-template-areas: "head tabs" "panel panel" "first first"; column-gap: var(--gutter); }
+  main > section.section.install > .wrap > .section-head { grid-area: head; margin-bottom: 0; align-self: center; }
+  .install__tabs { display: contents; }
+  .install__tabs > [role="tablist"] { grid-area: tabs; align-self: center; }
+  .install__tabs > .tabs__panels { grid-area: panel; margin-top: var(--s-7); }
+  /* the list follows the panel: pinned to the foot, a one-line tab (Claude app) would leave a hole above it */
+  .install__first { grid-area: first; align-self: start; margin-top: var(--s-7); }
+}
+@media (max-width: 1279px) { .install__steps { gap: var(--s-4); } .install__alt { margin-top: var(--s-4); } }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .install__first { margin-top: var(--s-5); }
+  .install__steps { gap: var(--s-3); }
+  /* one row per file: the numeral, the badge and its line side by side */
+  .install__minutes { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-1); }
+  .install__minutes li { grid-template-columns: 24px max-content minmax(0, 1fr); column-gap: var(--s-3); align-items: center; }
+  .install__why { grid-column: 3; grid-row: 1; }
+}
+/* short laptop screens (1366x768, 1024x768): the same section, a little closer together */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .install__steps { gap: var(--s-3); }
+  .install__alt { margin-top: var(--s-3); }
+  .install__tabs > .tabs__panels { margin-top: var(--s-5); }
+  .install__first { margin-top: var(--s-3); gap: var(--s-2); }
+  .install__step .install__words, .install__alt > .install__text, .install__row > .install__text, .install__row > .install__words { padding-top: var(--s-2); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .install__why { font-size: var(--t-label); } }
+/* tall desktop screens: the steps take the air, so the pinned list below doesn't leave a hole */
+@media (min-width: 1280px) and (min-height: 860px) {
+  .install__steps { gap: var(--s-6); }
+  .install__alt { margin-top: var(--s-6); }
+  .install__tabs > .tabs__panels { margin-top: var(--s-8); }
+}
+@media (max-width: 639px) {
+  /* the three tool names on one line at 390 (taste tab-wrap): a little less padding in each pill */
+  .install__tabs .tab { padding-inline: var(--s-3); }
+  .install__download .btn { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) [data-picked] .install__tabs .tabs__panels > [role="tabpanel"]:not([hidden]) { animation: how-in 160ms var(--ease); }
+}
+
+/* ---------------------------------------------------------------- code block (ui/CodeBlock)
+ * One card of the page's card family, made compact: a slim bar (what it is, Copy) over the command. `.card.codeblock`
+ * outranks the taste `.card` padding; the command never wraps and scrolls sideways inside the card.
+ */
+.card.codeblock { margin: 0; padding: 0; gap: 0; overflow: hidden; min-width: 0; }
+.codeblock__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4); border-bottom: 1px solid var(--line); }
+.codeblock__title { font-size: var(--t-label); color: var(--muted); }
+.codeblock__pre { margin: 0; padding: var(--s-3) var(--s-4); overflow-x: auto; white-space: pre;
+  font-size: var(--t-small); line-height: 1.6; color: var(--ink); }
+.card.codeblock--inline { flex-direction: row; align-items: flex-start; }
+.codeblock__pre.is-wrapped { white-space: pre-wrap; overflow-wrap: anywhere; }
+.codeblock--inline .codeblock__pre { flex: 1 1 auto; min-width: 0; padding-block: var(--s-3); }
+.codeblock__copy { flex: none; display: flex; align-items: center; min-height: calc(var(--t-small) * 1.6 + 2 * var(--s-3)); padding-right: var(--s-2); }
+@media (max-width: 639px) {
+  /* a phone gives the command the card's whole width; Copy goes under it, on the right */
+  .card.codeblock--inline { flex-direction: column; align-items: stretch; }
+  /* long commands wrap on a phone instead of scrolling (a line scrolled out of view reads as cut); Copy copies it whole */
+  .codeblock__pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .codeblock--inline .codeblock__copy { justify-content: flex-end; min-height: 0; margin-top: calc(-1 * var(--s-3)); padding: 0 var(--s-2) var(--s-1); }
+}
+
+/* ── tools (spec 011, #tools): the taste hub, text only ─────────────────────────── */
+.section.tools { --h: 1; }
+main > section.section.tools:not(.hero) > .wrap { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); }
+main > section.section.tools > .wrap > .tools__panel { align-self: stretch; }
+.tools__dg .dg-label { font-family: var(--font-mono); }
+.tools__dg .tools__fallback { display: grid; gap: var(--s-4); align-content: center; min-height: 100%; padding: var(--s-6); }
+.tools__list { display: grid; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 640px) { .tools__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tools__list li { display: grid; gap: var(--s-1); }
+.tools__sub { color: var(--muted); }
+.tools__line { color: var(--ink); max-width: 60ch; margin: 0; }
+main > section.section.tools > .wrap > .tools__panel--flow { display: none; }
+@media (max-width: 639px) {
+  main > section.section.tools > .wrap > .tools__panel--hub { display: none; }
+  main > section.section.tools > .wrap > .tools__panel--flow { display: block; }
+}
+
+/* ---------------------------------------------------------------- faq (spec 012)
+ * The taste `faq` recipe: from 1024 the split (heading, grey line and link on span 5; the list on span 7), every
+ * answer open. The list is `.faq-list`, with the look of system.css's `.faq` (a 1px rule closing each row, the
+ * question at the lead size, the answer in the ink at 64ch): system.js locks every `.faq` <details> open, and below
+ * 1024 this one is an accordion (F1), all closed. There the chevron turns 180deg over 160ms and an opened answer fades
+ * in, rising 4px (the how-in keyframes). Nothing animates height; everything rests under reduced motion.
+ */
+.section.faq-section { --h: 2; }
+main > section.section.faq-section:not(.hero) > .wrap { align-content: start; }
+main > section.section.faq-section > .wrap > .faq__head { margin-bottom: 0; align-content: start; justify-items: start; }
+.faq__line { margin: 0; }
+.faq-list > details { display: grid; gap: var(--s-2); padding: var(--s-5) 0; border-bottom: 1px solid var(--line); }
+.faq-list > details:first-child { padding-top: 0; }
+.faq-list .faq__sum { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); list-style: none; }
+.faq-list .faq__sum::-webkit-details-marker { display: none; }
+.faq-list .faq__q { font: 500 var(--t-lead)/1.4 var(--font-text); letter-spacing: 0; margin: 0; color: var(--ink); }
+.faq-list .faq__a { margin: 0; color: var(--ink); max-width: 64ch; }
+.faq-list .faq__chev { display: none; flex: none; color: var(--muted); transition: rotate 160ms var(--ease); }
+
+@media (min-width: 1024px) {
+  /* every answer shows, with or without JS (FaqOpen keeps `open` in step); the summary is a label, not a control */
+  .faq-list > details::details-content { content-visibility: visible; }
+}
+/* the summary stops being a control only where CSS can show the answer: a browser without ::details-content and
+   without JS keeps a working <details> */
+@supports selector(::details-content) {
+  @media (min-width: 1024px) { .faq-list .faq__sum { pointer-events: none; cursor: text; } }
+}
+/* from 1280 the split sits on the page's one pair of lines (the hero's: the right column starts at column 7, SR-8) */
+@media (min-width: 1280px) {
+  main > section.section.faq-section > .wrap > .faq-list { grid-column: 7 / span 6; }
+}
+/* 1024–1279: six columns are too narrow for nine answers in two screens, so the heading stacks above the list
+   (no split, so no second pair of lines) and the rows sit closer */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  main > section.section.faq-section > .wrap > :is(.faq__head, .faq-list) { grid-column: 1 / -1; }
+  main > section.section.faq-section > .wrap > .faq__head {
+    margin-bottom: var(--s-5); max-width: none; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-6); row-gap: var(--s-2); align-items: end;
+  }
+  main > section.section.faq-section > .wrap > .faq__head > h2 { grid-row: 1 / 3; }
+  main > section.section.faq-section > .wrap > .faq__head > :not(h2) { grid-column: 2; }
+  .faq-list > details { padding: var(--s-4) 0; }
+  .faq-list .faq__a { max-width: 72ch; }
+}
+@media (max-width: 1023px) {
+  /* closed rows: one screen, growing as rows open */
+  .section.faq-section { --h: 1; --hm: 1; }
+  main > section.section.faq-section > .wrap > .faq__head { margin-bottom: var(--s-5); }
+  .faq-list > details { padding: 0; gap: 0; }
+  .faq-list > details:first-child { border-top: 1px solid var(--line); }
+  .faq-list .faq__sum { cursor: pointer; min-height: 44px; align-items: center; padding: var(--s-4) 0; }
+  .faq-list .faq__a { padding-bottom: var(--s-5); }
+  .faq-list .faq__chev { display: block; }
+  .faq-list > details[open] .faq__chev { rotate: 180deg; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .faq-list > details[open] > .faq__a { animation: how-in 160ms var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) { .faq__chev { transition: none; } }
+@media (max-width: 639px) {
+  /* a phone: closer rows, so the nine closed questions and the heading make one screen */
+  .faq-list .faq__sum { padding: var(--s-3) 0; }
+}
+
+/* ---------------------------------------------------------------- close and footer (spec 013)
+   The taste footer.closing: close-type (the h2, one line, the big button across the .wrap) and footer-columns
+   (the company block, "The kit", the legal row with the credits line last). Motion is the taste layer's: the button
+   steps and presses, every link draws its underline (the legal row's as .m-link--bare); nothing enters on scroll. */
+/* "Star on GitHub": the quiet second ask under the big button (spec 013, C1) */
+footer.closing .closing__star { margin: 0; }
+/* the legal row's links rest in its grey and turn to the ink as their underline draws */
+footer.closing .footer__legal a:is(:hover, :focus-visible) { color: var(--ink); }
+/* on a phone system.css makes these links flex boxes (44px targets), which drops the space before a file name */
+footer.closing .footer__legal a:has(> code.file) { column-gap: .3em; }
+/* From 1280 system.css fixes the close and footer at one screen and lets the close's row shrink to nothing, so on a
+   short window (under ~850px tall) the footer's columns were drawn over the close (bug, 2026-12-27). It now keeps at
+   least one screen and grows with its content there too, as it already does from 640 to 1279. */
+@media (min-width: 1280px) {
+  html footer.closing { height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  html body footer.closing > .wrap { flex: 1 0 auto; height: auto; grid-template-rows: minmax(min-content, 1fr) auto; }
+}
+/* the close's one button at the normal size beside its link (maintainer, 2026-12-27: the full-width bar is gone) */
+footer.closing .closing__cta > .btn-row { margin-top: var(--s-2); }
+/* "The kit" starts on the hero's right line (column 7), as every split on the page does (split-pair) */
+@media (min-width: 1024px) {
+  footer.closing .closing__links > .grid > .closing__brand { grid-column: 1 / span 5; }
+  footer.closing .closing__links > .grid > .closing__kit { grid-column: 7 / -1; }
+}
+/* 1024–1279: the five links in one row, so the close and its links keep one screen */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  footer.closing .closing__kit ul { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { html body footer.closing > .wrap { row-gap: var(--s-6); } }
+
+/* ---------------------------------------------------------------- page weight (spec 014, kit v0.2.0)
+ * Below the hero the browser lays out a section only once it nears the screen. Until then its height is its
+ * screens (--h; --hm on a phone), the system's own section heights; the estimate is the content box, so the
+ * section's padding (--padt, --padb) comes off it and a link to #install lands where it would without this.
+ * Rendering is unchanged once on screen (spec 014, 2026-12-10: mobile Performance with every section mounted).
+ */
+main > section:not(.hero) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(var(--h, 1) * 100svh - var(--padt) - var(--padb));
+}
+@media (max-width: 639px) {
+  main > section:not(.hero) { contain-intrinsic-size: auto calc(var(--hm, var(--h, 1)) * 100svh - var(--padt) - var(--padb)); }
+  /* the open first layer and the template list run past their screens on a phone: laid out as usual there */
+  main > section:is(#layers, #templates) { content-visibility: visible; }
+}
+
+/* ---------------------------------------------------------------- the statement (spec 015, #context)
+ * The dealt word-highlight moment on the taste page model's markup: a small label over the kit's own words, which
+ * rest at half ink and turn to ink as they cross the middle of the screen (the moment's CSS and script). The block
+ * sits in the middle of its one screen, so nothing leaves an empty half (taste section-air).
+ */
+main > section.section.statement > .wrap { justify-content: center; gap: var(--s-4); }
+.statement__label { margin: 0; color: var(--muted); }
+.statement .mo-wh__text { margin: 0; }
+
+/* Spec 001 box 5 (maintainer, 2026-12-15): the iris moment's ring grows by width and height, which Chrome counts as
+   layout shift while a visitor scrolls (CLS 0.15–0.22 from 640px). The same 1px accent circle is painted here
+   instead, from the moment's own --mo-cx, --mo-cy and --mo-r on the same stage, so nothing moves in layout.
+   The kit's files are untouched; the ring element stays in the DOM, hidden. */
+.mo-io > .mo-io__stage > .mo-io__ring { display: none; }
+.mo-io > .mo-io__stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--mo-cx) var(--mo-cy),
+    transparent calc(var(--mo-r) - 1.5px), var(--accent) calc(var(--mo-r) - 1px),
+    var(--accent) var(--mo-r), transparent calc(var(--mo-r) + 0.5px));
+}
