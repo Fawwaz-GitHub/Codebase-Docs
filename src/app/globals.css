@@ -234,6 +234,21 @@ html[data-theme] .tabs-stack:has(#tab-ba-after[aria-selected="true"]) #panel-ba-
   .ba.tabs-stack > .tabs__panels { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
   html[data-theme] .ba.tabs-stack > .tabs__panels > [role="tabpanel"] { display: block !important; }
 }
+/* from 1024 with the real captures in: the two panels share rows (label, screenshot, notes, text), so both
+   columns' notes and text start on one line whatever each screenshot's shape, and the text takes the room left in
+   the section's two screens (the taste .fill) instead of leaving it empty under the caption (polish, 2026-12-27) */
+@media (min-width: 1024px) {
+  .before-after--media .ba.fill { display: flex; flex-direction: column; }
+  .before-after--media .ba.fill > .tabs__panels { flex: 1 1 0; min-height: 0; row-gap: var(--s-4); grid-template-rows: auto auto auto minmax(calc(8 * 1.5em), 1fr); }
+  html .before-after--media .ba.fill > .tabs__panels > [role="tabpanel"] { display: grid !important; grid-row: 1 / span 4; grid-template-rows: subgrid; min-height: 0; }
+  .before-after--media .ba__panel { grid-row: 1 / span 4; grid-template-rows: subgrid; gap: inherit; min-height: 0; }
+  .before-after--media .ba__frame { align-self: start; }
+  .before-after--media .ba__panel > .snippets { max-height: none; min-height: 0; }
+}
+/* below 1024 one panel shows at a time and the section grows with it: no fill */
+@media (max-width: 1023px) {
+  main > section > .wrap > .ba.fill { flex: none; }
+}
 
 /* screens: a screenshot, its notes and its text don't fit one screen beside the other panel (from 1024),
    nor stacked without JS; with the tabs one panel shows at a time, so one screen holds it */
@@ -278,9 +293,17 @@ html:not([data-theme]) main > :is(section.how, section.install) { height: auto; 
 .snippets { max-height: calc(12 * 1.5em); overflow: auto; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: var(--t-small); line-height: 1.5; }
 .snippets > * + * { margin-top: var(--s-2); }
 .snippets :is(h4, h5, h6) { font: 500 var(--t-small)/1.4 var(--font-text); }
+/* a heading sits closer to its own text than to the text before it (system.css gives h5 a bottom margin) (polish) */
+.snippets :is(h4, h5, h6) { margin-bottom: 0; }
+.snippets > * + :is(h4, h5, h6) { margin-top: var(--s-4); }
 .snippets :is(pre, code) { font-family: var(--font-mono); }
 .snippets pre { overflow-x: auto; white-space: pre; }
-.snippets :is(ul, ol) { padding-left: 2ch; }
+.snippets :is(ul, ol) { padding-left: 2.5ch; }
+/* the system resets list markers; in rendered Markdown they carry the structure, so they come back in the grey (polish) */
+.snippets ul { list-style: disc; }
+.snippets ol { list-style: decimal; }
+.snippets ul ul { list-style: circle; }
+.snippets li::marker { color: var(--muted); }
 
 .ba__caption { margin-top: var(--s-6); color: var(--muted); font-size: var(--t-small); }
 
@@ -463,7 +486,8 @@ html:not(.mo-js) .tpl__wait, html.mo-js .tpl:not(.tpl--failed) .tpl__nojs, .tpl-
 .gallery__item:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--ink) 5%, transparent); }
 .gallery__item[aria-current="true"] { background: color-mix(in oklab, var(--ink) 7%, transparent); }
 .gallery__item[aria-current="true"]::before { transform: scaleY(1); }
-.gallery__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+/* the phase sits at the row's right end, so the phases form one column whatever the file name's width (polish) */
+.gallery__name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .gallery__phase { font-size: var(--t-label); color: var(--muted); }
 .gallery__why { font-size: var(--t-small); line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 /* A tinted row (hover, focus, the open template) takes the muted grey under AA (4.1:1), so its grey text turns to the ink. */
@@ -864,6 +888,8 @@ main > section.section.faq-section > .wrap > .faq__head { margin-bottom: 0; alig
 footer.closing .closing__star { margin: 0; }
 /* the legal row's links rest in its grey and turn to the ink as their underline draws */
 footer.closing .footer__legal a:is(:hover, :focus-visible) { color: var(--ink); }
+/* on a phone system.css makes these links flex boxes (44px targets), which drops the space before a file name */
+footer.closing .footer__legal a:has(> code.file) { column-gap: .3em; }
 /* "The kit" starts on the hero's right line (column 7), as every split on the page does (split-pair) */
 @media (min-width: 1024px) {
   footer.closing .closing__links > .grid > .closing__brand { grid-column: 1 / span 5; }

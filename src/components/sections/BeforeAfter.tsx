@@ -26,10 +26,11 @@ export function BeforeAfter({ demo, data, claimReal }: BeforeAfterProps) {
     label: LABEL[panel],
     content: <PanelView panel={panel} media={demo[panel]} notes={data.annotations.filter((a) => a.panel === panel)} />,
   }));
+  const hasMedia = Boolean(demo.before.image || demo.after.image);
   return (
     // with a real screenshot in, the section takes two screens where both panels show (globals.css)
     <section
-      className={`section before-after${demo.before.image || demo.after.image ? " before-after--media" : ""}`}
+      className={`section before-after${hasMedia ? " before-after--media" : ""}`}
       id="before-after"
       aria-labelledby="before-after-h"
     >
@@ -37,7 +38,7 @@ export function BeforeAfter({ demo, data, claimReal }: BeforeAfterProps) {
         <div className="section-head">
           <h2 id="before-after-h">The same prompt, with and without docs.</h2>
         </div>
-        <Tabs label="Agent output" items={items} stackWithoutJs className="ba" />
+        <Tabs label="Agent output" items={items} stackWithoutJs className={hasMedia ? "ba fill" : "ba"} />
         <p className="ba__caption">
           {claimReal ? (
             <>
